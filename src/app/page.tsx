@@ -39,13 +39,13 @@ import { MySchedule } from "@/components/MySchedule";
 import { Repertorio } from "@/components/Repertorio";
 import { SundayDetail } from "@/components/SundayDetail";
 import { Tour } from "@/components/Tour";
-import type { Problem } from "@/domain/assistant";
+import type { Problem } from "@/lib/types";
 import type {
   Hymn,
   Instrument,
   Musician,
   ResponseStatus,
-} from "@/domain/types";
+} from "@/lib/types";
 
 type Tab = "inicio" | "escalas" | "minha" | "hinos" | "equipe" | "ajuda";
 type ViewMode = "calendar" | "list";

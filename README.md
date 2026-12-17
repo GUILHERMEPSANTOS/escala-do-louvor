@@ -1,4 +1,4 @@
-# Hinos de Domingo da Igreja — Node.js + Next.js + React
+# Hinos de Domingo da Igreja — React + .NET + PostgreSQL
 
 Aplicativo para montar as escalas de hinos dos domingos da igreja: escolhe
 2 hinos por domingo variando o repertório, casa os hinos com a palavra do
@@ -8,15 +8,59 @@ e exporta a escala em Excel.
 Este projeto é a versão em código aberto (para estudar, rodar e evoluir)
 do aplicativo usado pela equipe, atualizado para a versão atual do app
 (painel de trabalho, montagem guiada, modo voluntário, assistente e design
-system profissional). Stack: **Node.js**, **Next.js (App Router)**,
-**React** e **TypeScript**, seguindo as diretrizes de engenharia do
-Guilherme (Clean Code, KISS, DRY, SOLID/YAGNI quando agregam valor,
-separação de responsabilidades, tipagem explícita sem `any`, componentes
-pequenos, testes nas regras de negócio e sem overengineering).
+system profissional). Stack: **Next.js (App Router)**, **React** e
+**TypeScript** no frontend; **C#/.NET 9** (ASP.NET Core) e **PostgreSQL**
+no backend, seguindo as diretrizes de engenharia do Guilherme (Clean
+Code, KISS, DRY, SOLID/YAGNI quando agregam valor, separação de
+responsabilidades, tipagem explícita sem `any`, componentes pequenos,
+testes nas regras de negócio e sem overengineering).
+
+O backend nasceu como Route Handlers do Next.js com persistência em
+arquivo JSON e foi migrado para .NET + PostgreSQL preservando os mesmos
+contratos HTTP/JSON e o mesmo algoritmo de escala. O diagnóstico da
+migração (arquitetura anterior, mapa de regras, decisões e riscos) está
+em `docs/diagnostico-e-migracao.md`.
 
 ## Como rodar
 
-Pré-requisito: Node.js 20 ou mais recente.
+### Backend + banco (Docker Compose)
+
+Pré-requisito: Docker com Compose.
+
+```bash
+docker compose up --build   # PostgreSQL em :5432 e API em http://localhost:5080
+```
+
+A API aplica as migrations e o seed (3 hinos e 12 músicos/cantores) na
+subida. Documentação interativa em http://localhost:5080/swagger e
+saúde em http://localhost:5080/health. As credenciais padrão são de
+desenvolvimento; ajuste `POSTGRES_PASSWORD` em um `.env` (ver
+`.env.example`) para qualquer outro ambiente.
+
+### Backend sem Docker
+
+Pré-requisitos: .NET SDK 9 e um PostgreSQL acessível.
+
+```bash
+cd backend
+dotnet run --project src/EscalaDoLouvor.Api   # API em http://localhost:5080
+```
+
+A connection string fica em `ConnectionStrings:Default`
+(`appsettings.json`) ou na variável `ConnectionStrings__Default`.
+Migrations novas:
+
+```bash
+cd backend
+dotnet tool restore   # instala o dotnet-ef local (primeira vez)
+dotnet ef migrations add NomeDaMigration \
+  --project src/EscalaDoLouvor.Infrastructure --output-dir Persistence/Migrations
+dotnet ef database update --project src/EscalaDoLouvor.Infrastructure
+```
+
+### Frontend
+
+Pré-requisito: Node.js 20 ou mais recente, com o backend rodando.
 
 ```bash
 npm install     # instala as dependências
@@ -26,12 +70,24 @@ npm run dev     # sobe o aplicativo em http://localhost:3000
 Outros comandos:
 
 ```bash
-npm test          # testes unitários do domínio + integração da API
 npm run typecheck # checagem de tipos (tsc --noEmit)
 npm run lint      # ESLint
 npm run build     # build de produção
 npm start         # roda o build de produção
 ```
+
+### Testes do backend
+
+```bash
+cd backend
+dotnet test   # unitários (domínio) + integração (HTTP + PostgreSQL)
+```
+
+Os testes de integração sobem um PostgreSQL descartável com
+Testcontainers (requer Docker). Sem Docker, aponte
+`ESCALA_TEST_CONNECTION` para um PostgreSQL local (connection string
+administrativa do banco `postgres`); a suíte cria e apaga um banco
+temporário sozinha.
 
 ## O que o aplicativo faz
 
@@ -73,42 +129,60 @@ contraste ≥4.5:1. Os tokens ficam em `src/app/globals.css`.
 ## Arquitetura
 
 ```
-src/
-  domain/    Regras de negócio puras, sem framework:
-             - types.ts    tipos do domínio (Hymn, Musician, SundayPlan,
-                           VolunteerResponse)
-             - schedule.ts geração de escalas (trimestre, mês, data),
-                           palavra do líder, rodízio, preservação de
-                           domingos confirmados
-             - assistant.ts explicações, detecção de problemas,
-                           sugestão de substituto, perguntas e resumo
-                           para WhatsApp
-             - excel.ts    linhas das abas Escala, Repertório e Equipe
-             - seed.ts     dados reais (3 hinos com tons G/F e
-                           palavras-chave, 12 músicos/cantores)
-  server/    Camada de aplicação (só roda no servidor):
-             - service.ts  casos de uso; delega as regras ao domínio
-             - store.ts    persistência em arquivo JSON (com migração
-                           simples de estados antigos)
-             - validation.ts validação de entrada e erros estruturados
-             - http.ts     leitura de JSON e respostas de erro
-  app/
-    api/     Route Handlers do Next.js (runtime Node): handlers finos
-             que traduzem HTTP para a camada de serviço
-    page.tsx Abas Início, Escalas, Minha escala, Hinos, Equipe e Ajuda;
-             toast com Desfazer, diálogo de WhatsApp, tour
+backend/
+  src/EscalaDoLouvor.Domain/        Regras de negócio puras, sem EF nem HTTP:
+             - Hymn, Musician, SundayPlan, VolunteerResponse (entidades
+               com invariantes: 2 hinos por domingo, ninguém em duas
+               funções, snapshot ao confirmar)
+             - ScheduleGenerator: geração (trimestre/mês/data), palavra
+               do líder, equilíbrio de uso, rodízio justo, preservação
+               de domingos confirmados
+             - SubstituteSuggester, ProblemDetector, PlanExplainer,
+               AssistantQuestions, WhatsAppSummaryBuilder
+             - ExcelRows: conteúdo das abas Escala, Repertório e Equipe
+             - Result/Error: Result Pattern (Validation, NotFound,
+               Conflict, Unauthorized, Forbidden, Failure)
+             - SeedData: dados reais (3 hinos com tons G/F e
+               palavras-chave, 12 músicos/cantores)
+  src/EscalaDoLouvor.Application/   Casos de uso por operação (gerar,
+             ajustar domingo, CRUD, respostas, assistente, exportar),
+             DTOs do contrato HTTP e validação com FluentValidation
+  src/EscalaDoLouvor.Infrastructure/ EF Core + Npgsql (configurações por
+             entidade, migrations, índices, transações), repositórios,
+             seed idempotente e exportador Excel com ClosedXML
+  src/EscalaDoLouvor.Api/           Controllers finos, ProblemDetails,
+             middleware global de exceções, Swagger e CORS
+  tests/     xUnit v3: unitários do domínio (inclui os 20 testes de
+             domínio originais portados) e integração HTTP + PostgreSQL
+             (inclui os 7 testes de API originais portados)
+src/ (frontend)
+  app/       page.tsx: abas Início, Escalas, Minha escala, Hinos,
+             Equipe e Ajuda; toast com Desfazer, diálogo de WhatsApp, tour
   components/ Componentes React pequenos: Dashboard, GuidedGenerate,
              CalendarView, SundayDetail, MySchedule, AssistantPanel,
              Repertorio, Equipe, Tour
-  lib/       Cliente da API (api.ts) e formatação (format.ts)
-tests/
-  domain/    Testes unitários das regras de escala e do assistente
-  api/       Testes de integração dos Route Handlers
+  lib/       Cliente da API (api.ts), tipos do contrato (types.ts) e
+             formatação (format.ts)
 ```
 
-Separação de responsabilidades: os Route Handlers não contêm regra de
-negócio; o serviço orquestra; o domínio decide. A interface só apresenta
-e coleta entradas — nenhuma regra de escala mora em componente.
+Separação de responsabilidades: os controllers não contêm regra de
+negócio; os casos de uso orquestram; o domínio decide. A interface só
+apresenta e coleta entradas — nenhuma regra de escala mora em componente
+nem em controller. Erros de negócio usam o Result Pattern e viram
+ProblemDetails (RFC 7807) numa única estratégia: Validation → 400,
+NotFound → 404, Conflict → 409, Unauthorized → 401, Forbidden → 403,
+Failure → 500, sempre com a mensagem em português em `detail`/`message`
+e o código estável em `code`. Exceções inesperadas viram um 500 genérico
+sem stack trace (o detalhe fica só no log do servidor).
+
+Bibliotecas do backend, cada uma com um motivo concreto: **EF Core +
+Npgsql** (persistência relacional com migrations), **EFCore.NamingConventions**
+(snake_case no PostgreSQL), **FluentValidation** (validação de entrada
+com as mensagens originais), **ClosedXML** (gerar o .xlsx),
+**Swashbuckle** (Swagger), **xUnit v3 + Microsoft Testing Platform**
+(testes) e **Testcontainers** (PostgreSQL descartável nos testes de
+integração). Sem MediatR: os casos de uso são classes simples chamadas
+pelos controllers.
 
 ## API
 
@@ -129,7 +203,10 @@ e coleta entradas — nenhuma regra de escala mora em componente.
 | PUT | `/api/unavailable` | Define as datas indisponíveis de uma pessoa |
 | GET/POST | `/api/export` | Baixa o `.xlsx` (POST aceita `{ dates: [...] }`; sem datas, exporta tudo) |
 
-Erros retornam JSON estruturado: `{ "error": { "message": "...", "status": 400 } }`.
+Erros retornam ProblemDetails (RFC 7807) com `detail`/`message` em
+português, `status` e `code` estável — por exemplo, excluir um hino já
+usado em alguma escala retorna **409 Conflict**. A porta da API é a
+**5080** e o CORS libera a origem do frontend (`http://localhost:3000`).
 
 ## Regras de negócio
 
@@ -158,15 +235,22 @@ Exemplo garantido por teste: com a palavra **"Poder"**, domingo
 
 ## Dados e persistência
 
-A persistência é um **arquivo JSON** em `data/state.json`, criado na
-primeira execução a partir dos dados de `src/domain/seed.ts`: 3 hinos
-(Ele é exaltado em **G**, Na unção de Deus em **F**, Vem cantar louvores
-com tom a definir), palavras-chave carregadas e os 12 músicos e cantores.
-O `data/state.json` é dado de runtime e fica fora do Git (`.gitignore`);
-o seed no código é a fonte dos dados iniciais. É uma escolha simples e
-transparente para estudo local; para produção, troque `src/server/store.ts`
-por um banco de dados (SQLite, Postgres) sem tocar no domínio. A variável
-`HINOS_DATA_FILE` muda o caminho do arquivo (usada nos testes).
+A persistência é **PostgreSQL** via EF Core, com uma tabela por agregado
+(`hymns`, `musicians`, `sunday_plans`, `sunday_plan_assignments`,
+`musician_unavailabilities`, `volunteer_responses`), FKs com cascatas
+equivalentes ao comportamento original, índices nas consultas reais
+(ex.: resposta única por data+músico+função) e transações na geração de
+período. O seed idempotente insere os dados reais na primeira subida:
+3 hinos (Ele é exaltado em **G**, Na unção de Deus em **F**, Vem cantar
+louvores com tom a definir), palavras-chave carregadas e os 12 músicos e
+cantores.
+
+Os contadores de uso (`timesUsed`, `timesScheduled` e últimas datas) são
+**derivados das escalas** no momento da leitura, nunca gravados — assim
+não divergem da escala real. Confirmar um domingo grava um **snapshot**
+do conteúdo confirmado (hinos, equipe, palavra do líder e instante) e
+protege o domingo de regeneração; o snapshot é registro interno e não
+altera nenhuma resposta da API.
 
 ## Exportação em Excel
 
@@ -187,22 +271,29 @@ vezes cantado) e **Equipe** (nomes, funções, vezes escalado).
 - **React:** componentes pequenos, Hooks corretos, estado perto de onde
   é usado, estados de carregamento/erro/vazio, HTML semântico e layout
   responsivo.
-- **Testes:** unitários cobrem as regras de escala e do assistente
-  (substituto, problemas, explicações); integração cobre geração,
-  preservação de confirmados, respostas/assistente, erros de validação
-  e o `.xlsx`.
+- **Testes:** os 27 testes originais foram portados para xUnit
+  (20 de domínio + 7 de API) e a suíte cresceu com invariantes do
+  domínio, Result Pattern, validadores, CRUD, conflitos e
+  ProblemDetails; a integração roda contra HTTP e PostgreSQL reais.
 - **Segurança:** validação de entrada na API, erros estruturados sem
   stack trace, logs sem dados sensíveis.
-- **Dependências mínimas e justificadas:** Next.js/React (a stack
-  pedida), `xlsx` (gerar o arquivo Excel), `lucide-react` (ícones do
-  design system) e `@fontsource-variable/inter` (fonte Inter local, sem
-  depender de rede no build); o resto é ferramenta de desenvolvimento
-  (TypeScript, Vitest, ESLint).
+- **Dependências mínimas e justificadas:** no frontend, Next.js/React,
+  `lucide-react` (ícones do design system) e
+  `@fontsource-variable/inter` (fonte Inter local, sem depender de rede
+  no build); no backend, as bibliotecas listadas na Arquitetura, cada
+  uma resolvendo um problema concreto (persistência, validação, Excel,
+  Swagger, testes).
 
 ## Limitações conhecidas
 
 - Sem autenticação: pensado para uso local/estudo. Para publicar,
-  adicione login e troque a persistência JSON por um banco de dados.
+  adicione login (o `ErrorType` já prevê 401/403) e restrinja o CORS e
+  o Swagger, que hoje ficam abertos para facilitar o estudo local.
+- IDs são gerados pelo banco (identidade) e não são reutilizados após
+  exclusão — diferente do `max + 1` da versão JSON, e mais seguro.
+- `unavailable` só inclui no JSON quem tem pelo menos uma data
+  indisponível (a versão JSON gravava a chave com lista vazia); a
+  interface trata a ausência como lista vazia.
 - Com apenas 3 hinos, um trimestre tem 26 espaços, então alguma
   repetição é inevitável — o algoritmo equilibra o uso (diferença máxima
   de 2) e a variedade melhora ao cadastrar mais hinos.

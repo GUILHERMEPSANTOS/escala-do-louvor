@@ -1,0 +1,43 @@
+# Escala do Louvor: PostgreSQL + API .NET.
+# Uso local:  docker compose up --build
+# As credenciais abaixo são só de desenvolvimento; para qualquer outro
+# ambiente, defina POSTGRES_PASSWORD em um arquivo .env (ver .env.example).
+services:
+  postgres:
+    image: postgres:17
+    container_name: escala-louvor-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-escala_louvor}
+      POSTGRES_USER: ${POSTGRES_USER:-escala}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-escala_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - escala-louvor-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-escala} -d ${POSTGRES_DB:-escala_louvor}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: escala-louvor-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:5080
+      # "Hoje" da escala (mês atual, domingo próximo) segue o fuso da equipe.
+      TZ: America/Sao_Paulo
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-escala_louvor};Username=${POSTGRES_USER:-escala};Password=${POSTGRES_PASSWORD:-escala_dev}
+    ports:
+      - "5080:5080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  escala-louvor-postgres-data:

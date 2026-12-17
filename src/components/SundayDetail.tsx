@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Info, MessageCircle } from "lucide-react";
-import { INSTRUMENTS, type Hymn, type Musician, type SundayPlan } from "@/domain/types";
+import { INSTRUMENTS, type Hymn, type Musician, type SundayPlan } from "@/lib/types";
 import { formatDate, hymnKeyLabel, musicianName, planSummary } from "@/lib/format";
 import { assistantExplain } from "@/lib/api";
 

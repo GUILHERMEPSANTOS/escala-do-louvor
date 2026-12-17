@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { INSTRUMENTS, type Instrument, type Musician } from "@/domain/types";
+import { INSTRUMENTS, type Instrument, type Musician } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 
 interface EquipeProps {

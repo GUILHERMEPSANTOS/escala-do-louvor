@@ -5,3 +5,6 @@ data/state.json
 .env*.local
 *.tsbuildinfo
 next-env.d.ts
+backend/**/bin/
+backend/**/obj/
+.env

@@ -1,0 +1,8 @@
+<Project>
+  <!-- EFCore.NamingConventions referencia o EF Relational 9.0.1 e o restante
+       da solução usa 9.0.14; o NuGet unifica para 9.0.14 e o MSB3277 é só
+       ruído de unificação de versão. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+</Project>

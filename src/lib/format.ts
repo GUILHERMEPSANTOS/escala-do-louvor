@@ -1,5 +1,5 @@
-import type { Hymn, Musician, SundayPlan } from "@/domain/types";
-import { INSTRUMENTS } from "@/domain/types";
+import type { Hymn, Musician, SundayPlan } from "@/lib/types";
+import { INSTRUMENTS } from "@/lib/types";
 
 const MONTH_NAMES = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",

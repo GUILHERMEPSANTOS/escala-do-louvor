@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Hymn } from "@/domain/types";
+import type { Hymn } from "@/lib/types";
 
 interface RepertorioProps {
   hymns: Hymn[];

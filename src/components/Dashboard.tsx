@@ -7,8 +7,8 @@ import {
   MessageCircle,
   Wrench,
 } from "lucide-react";
-import { INSTRUMENTS, type Hymn, type Musician, type SundayPlan } from "@/domain/types";
-import type { Problem } from "@/domain/assistant";
+import { INSTRUMENTS, type Hymn, type Musician, type SundayPlan } from "@/lib/types";
+import type { Problem } from "@/lib/types";
 import { assistantProblems } from "@/lib/api";
 import { formatDate, hymnKeyLabel, musicianName } from "@/lib/format";
 

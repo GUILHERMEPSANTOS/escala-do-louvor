@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Hymn, SundayPlan } from "@/domain/types";
+import type { Hymn, SundayPlan } from "@/lib/types";
 import { hymnTitle, monthName } from "@/lib/format";
 
 interface CalendarViewProps {

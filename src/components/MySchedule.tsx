@@ -10,7 +10,7 @@ import {
   type ResponseStatus,
   type SundayPlan,
   type VolunteerResponse,
-} from "@/domain/types";
+} from "@/lib/types";
 import { formatDate, hymnKeyLabel, hymnTitle } from "@/lib/format";
 
 interface MyScheduleProps {
