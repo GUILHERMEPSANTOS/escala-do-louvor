@@ -14,7 +14,7 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "hymns",
+                name: "hinos",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
@@ -27,21 +27,21 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_hymns", x => x.id);
+                    table.PrimaryKey("pk_hinos", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "musicians",
+                name: "musicos",
                 columns: table => new
                 {
                     id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     name = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
-                    instruments = table.Column<List<string>>(type: "text[]", nullable: false)
+                    instrumentos = table.Column<List<string>>(type: "text[]", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_musicians", x => x.id);
+                    table.PrimaryKey("pk_musicos", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
@@ -52,7 +52,7 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     date = table.Column<DateOnly>(type: "date", nullable: false),
                     musico_id = table.Column<int>(type: "integer", nullable: false),
-                    instrument = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    instrumento = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     status = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false)
                 },
                 constraints: table =>
@@ -78,15 +78,15 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_sunday_plans", x => x.date);
                     table.ForeignKey(
-                        name: "fk_sunday_plans_hymns_first_hymn_id",
+                        name: "fk_sunday_plans_hinos_primeiro_hino_id",
                         column: x => x.primeiro_hino_id,
-                        principalTable: "hymns",
+                        principalTable: "hinos",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "fk_sunday_plans_hymns_second_hymn_id",
+                        name: "fk_sunday_plans_hinos_segundo_hino_id",
                         column: x => x.segundo_hino_id,
-                        principalTable: "hymns",
+                        principalTable: "hinos",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -102,9 +102,9 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_musician_unavailabilities", x => new { x.musico_id, x.date });
                     table.ForeignKey(
-                        name: "fk_musician_unavailabilities_musicians_musician_id",
+                        name: "fk_musician_unavailabilities_musicos_musico_id",
                         column: x => x.musico_id,
-                        principalTable: "musicians",
+                        principalTable: "musicos",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -114,20 +114,20 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     data_escala = table.Column<DateOnly>(type: "date", nullable: false),
-                    instrument = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    instrumento = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     musico_id = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_sunday_plan_assignments", x => new { x.data_escala, x.instrument });
+                    table.PrimaryKey("pk_sunday_plan_assignments", x => new { x.data_escala, x.instrumento });
                     table.ForeignKey(
-                        name: "fk_sunday_plan_assignments_musicians_musician_id",
+                        name: "fk_sunday_plan_assignments_musicos_musico_id",
                         column: x => x.musico_id,
-                        principalTable: "musicians",
+                        principalTable: "musicos",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "fk_sunday_plan_assignments_sunday_plans_plan_date",
+                        name: "fk_sunday_plan_assignments_sunday_plans_data_escala",
                         column: x => x.data_escala,
                         principalTable: "sunday_plans",
                         principalColumn: "date",
@@ -140,28 +140,28 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 column: "date");
 
             migrationBuilder.CreateIndex(
-                name: "ix_sunday_plan_assignments_musician_id",
+                name: "ix_sunday_plan_assignments_musico_id",
                 table: "sunday_plan_assignments",
                 column: "musico_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_sunday_plans_first_hymn_id",
+                name: "ix_sunday_plans_primeiro_hino_id",
                 table: "sunday_plans",
                 column: "primeiro_hino_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_sunday_plans_second_hymn_id",
+                name: "ix_sunday_plans_segundo_hino_id",
                 table: "sunday_plans",
                 column: "segundo_hino_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_volunteer_responses_date_musician_id_instrument",
+                name: "ix_volunteer_responses_date_musico_id_instrumento",
                 table: "volunteer_responses",
-                columns: new[] { "date", "musico_id", "instrument" },
+                columns: new[] { "date", "musico_id", "instrumento" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "ix_volunteer_responses_musician_id",
+                name: "ix_volunteer_responses_musico_id",
                 table: "volunteer_responses",
                 column: "musico_id");
         }
@@ -179,13 +179,13 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                 name: "volunteer_responses");
 
             migrationBuilder.DropTable(
-                name: "musicians");
+                name: "musicos");
 
             migrationBuilder.DropTable(
                 name: "sunday_plans");
 
             migrationBuilder.DropTable(
-                name: "hymns");
+                name: "hinos");
         }
     }
 }

@@ -18,7 +18,7 @@ public enum StatusEscala
 /// </summary>
 public sealed class EscalaDomingo
 {
-    private readonly List<AlocacaoEscalaDomingo> _assignments = [];
+    private readonly List<AlocacaoEscalaDomingo> _alocacoes = [];
 
     private EscalaDomingo()
     {
@@ -51,7 +51,7 @@ public sealed class EscalaDomingo
 
     public StatusEscala Status { get; private set; }
 
-    public IReadOnlyList<AlocacaoEscalaDomingo> Alocacoes => _assignments;
+    public IReadOnlyList<AlocacaoEscalaDomingo> Alocacoes => _alocacoes;
 
     /// <summary>Snapshot do conteúdo no momento da confirmação; nulo em rascunho.</summary>
     public SnapshotConfirmacao? Confirmacao { get; private set; }
@@ -107,11 +107,11 @@ public sealed class EscalaDomingo
     public void DefinirPalavraDoLider(string palavraDoLider) => PalavraDoLider = palavraDoLider;
 
     public int? MusicoPara(Instrumento instrumento) =>
-        _assignments.FirstOrDefault(item => item.Instrumento == instrumento)?.MusicoId;
+        _alocacoes.FirstOrDefault(item => item.Instrumento == instrumento)?.MusicoId;
 
     /// <summary>Equipe como dicionário função → músico (só funções preenchidas).</summary>
     public IReadOnlyDictionary<Instrumento, int> AlocacoesPorInstrumento() =>
-        _assignments.ToDictionary(item => item.Instrumento, item => item.MusicoId);
+        _alocacoes.ToDictionary(item => item.Instrumento, item => item.MusicoId);
 
     /// <summary>
     /// Confirma o domingo: grava o snapshot do conteúdo atual e marca o
@@ -136,13 +136,13 @@ public sealed class EscalaDomingo
 
     private void ApplyAssignments(IReadOnlyDictionary<Instrumento, int> alocacoes)
     {
-        _assignments.RemoveAll(item => !alocacoes.ContainsKey(item.Instrumento));
+        _alocacoes.RemoveAll(item => !alocacoes.ContainsKey(item.Instrumento));
         foreach (var (instrumento, musicoId) in alocacoes)
         {
-            var existente = _assignments.FirstOrDefault(item => item.Instrumento == instrumento);
+            var existente = _alocacoes.FirstOrDefault(item => item.Instrumento == instrumento);
             if (existente is null)
             {
-                _assignments.Add(new AlocacaoEscalaDomingo(Date, instrumento, musicoId));
+                _alocacoes.Add(new AlocacaoEscalaDomingo(Date, instrumento, musicoId));
             }
             else
             {
@@ -222,8 +222,8 @@ public sealed class AlocacaoEscalaDomingo
 /// </summary>
 public sealed class SnapshotConfirmacao
 {
-    private readonly List<int> _hymnIds = [];
-    private readonly Dictionary<string, int> _assignments = [];
+    private readonly List<int> _hinosIds = [];
+    private readonly Dictionary<string, int> _alocacoes = [];
 
     private SnapshotConfirmacao()
     {
@@ -238,10 +238,10 @@ public sealed class SnapshotConfirmacao
     {
         ConfirmadoEmUtc = confirmadoEmUtc;
         PalavraDoLider = palavraDoLider;
-        _hymnIds.AddRange(hinosIds);
+        _hinosIds.AddRange(hinosIds);
         foreach (var (instrumento, musicoId) in alocacoes)
         {
-            _assignments[Instrumentos.ParaNome(instrumento)] = musicoId;
+            _alocacoes[Instrumentos.ParaNome(instrumento)] = musicoId;
         }
     }
 
@@ -249,8 +249,8 @@ public sealed class SnapshotConfirmacao
 
     public string PalavraDoLider { get; private set; }
 
-    public IReadOnlyList<int> HinosIds => _hymnIds;
+    public IReadOnlyList<int> HinosIds => _hinosIds;
 
     /// <summary>Equipe confirmada, por nome da função.</summary>
-    public IReadOnlyDictionary<string, int> Alocacoes => _assignments;
+    public IReadOnlyDictionary<string, int> Alocacoes => _alocacoes;
 }

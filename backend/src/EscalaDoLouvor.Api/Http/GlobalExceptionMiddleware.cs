@@ -15,7 +15,7 @@ public sealed class GlobalExceptionMiddleware(
     {
         try
         {
-            await next(httpContext);
+            await proximo(httpContext);
         }
         catch (Exception exception)
         {

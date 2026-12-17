@@ -23,6 +23,68 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("EscalaDoLouvor.Domain.AlocacaoEscalaDomingo", b =>
+                {
+                    b.Property<DateOnly>("DataEscala")
+                        .HasColumnType("date")
+                        .HasColumnName("data_escala");
+
+                    b.Property<string>("Instrumento")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("instrumento");
+
+                    b.Property<int>("MusicoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("musico_id");
+
+                    b.HasKey("DataEscala", "Instrumento")
+                        .HasName("pk_sunday_plan_assignments");
+
+                    b.HasIndex("MusicoId")
+                        .HasDatabaseName("ix_sunday_plan_assignments_musico_id");
+
+                    b.ToTable("sunday_plan_assignments", (string)null);
+                });
+
+            modelBuilder.Entity("EscalaDoLouvor.Domain.EscalaDomingo", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("PalavraDoLider")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("palavra_do_lider");
+
+                    b.Property<int>("PrimeiroHinoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("primeiro_hino_id");
+
+                    b.Property<int>("SegundoHinoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("segundo_hino_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Date")
+                        .HasName("pk_sunday_plans");
+
+                    b.HasIndex("PrimeiroHinoId")
+                        .HasDatabaseName("ix_sunday_plans_primeiro_hino_id");
+
+                    b.HasIndex("SegundoHinoId")
+                        .HasDatabaseName("ix_sunday_plans_segundo_hino_id");
+
+                    b.ToTable("sunday_plans", (string)null);
+                });
+
             modelBuilder.Entity("EscalaDoLouvor.Domain.Hino", b =>
                 {
                     b.Property<int>("Id")
@@ -32,15 +94,21 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Letra")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("letra");
+
                     b.PrimitiveCollection<string[]>("PalavrasChave")
                         .IsRequired()
                         .HasColumnType("character varying(120)[]")
                         .HasColumnName("palavras_chave");
 
-                    b.Property<string>("Letra")
+                    b.Property<string>("Titulo")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("letra");
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("titulo");
 
                     b.Property<string>("TomMusical")
                         .IsRequired()
@@ -54,42 +122,10 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("tom_referencia");
 
-                    b.Property<string>("Titulo")
-                        .IsRequired()
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)")
-                        .HasColumnName("titulo");
-
                     b.HasKey("Id")
-                        .HasName("pk_hymns");
+                        .HasName("pk_hinos");
 
-                    b.ToTable("hymns", (string)null);
-                });
-
-            modelBuilder.Entity("EscalaDoLouvor.Domain.Musico", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<List<string>>("Instrumentos")
-                        .IsRequired()
-                        .HasColumnType("text[]")
-                        .HasColumnName("instruments");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_musicians");
-
-                    b.ToTable("musicians", (string)null);
+                    b.ToTable("hinos", (string)null);
                 });
 
             modelBuilder.Entity("EscalaDoLouvor.Domain.IndisponibilidadeMusico", b =>
@@ -111,66 +147,30 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                     b.ToTable("musician_unavailabilities", (string)null);
                 });
 
-            modelBuilder.Entity("EscalaDoLouvor.Domain.EscalaDomingo", b =>
+            modelBuilder.Entity("EscalaDoLouvor.Domain.Musico", b =>
                 {
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date")
-                        .HasColumnName("date");
-
-                    b.Property<int>("PrimeiroHinoId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasColumnName("primeiro_hino_id");
+                        .HasColumnName("id");
 
-                    b.Property<string>("PalavraDoLider")
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<List<string>>("Instrumentos")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("palavra_do_lider");
+                        .HasColumnType("text[]")
+                        .HasColumnName("instrumentos");
 
-                    b.Property<int>("SegundoHinoId")
-                        .HasColumnType("integer")
-                        .HasColumnName("segundo_hino_id");
-
-                    b.Property<string>("Status")
+                    b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
 
-                    b.HasKey("Date")
-                        .HasName("pk_sunday_plans");
+                    b.HasKey("Id")
+                        .HasName("pk_musicos");
 
-                    b.HasIndex("PrimeiroHinoId")
-                        .HasDatabaseName("ix_sunday_plans_first_hymn_id");
-
-                    b.HasIndex("SegundoHinoId")
-                        .HasDatabaseName("ix_sunday_plans_second_hymn_id");
-
-                    b.ToTable("sunday_plans", (string)null);
-                });
-
-            modelBuilder.Entity("EscalaDoLouvor.Domain.AlocacaoEscalaDomingo", b =>
-                {
-                    b.Property<DateOnly>("DataEscala")
-                        .HasColumnType("date")
-                        .HasColumnName("data_escala");
-
-                    b.Property<string>("Instrumento")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("instrument");
-
-                    b.Property<int>("MusicoId")
-                        .HasColumnType("integer")
-                        .HasColumnName("musico_id");
-
-                    b.HasKey("DataEscala", "Instrumento")
-                        .HasName("pk_sunday_plan_assignments");
-
-                    b.HasIndex("MusicoId")
-                        .HasDatabaseName("ix_sunday_plan_assignments_musician_id");
-
-                    b.ToTable("sunday_plan_assignments", (string)null);
+                    b.ToTable("musicos", (string)null);
                 });
 
             modelBuilder.Entity("EscalaDoLouvor.Domain.RespostaVoluntario", b =>
@@ -190,7 +190,7 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
-                        .HasColumnName("instrument");
+                        .HasColumnName("instrumento");
 
                     b.Property<int>("MusicoId")
                         .HasColumnType("integer")
@@ -206,23 +206,30 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                         .HasName("pk_volunteer_responses");
 
                     b.HasIndex("MusicoId")
-                        .HasDatabaseName("ix_volunteer_responses_musician_id");
+                        .HasDatabaseName("ix_volunteer_responses_musico_id");
 
                     b.HasIndex("Date", "MusicoId", "Instrumento")
                         .IsUnique()
-                        .HasDatabaseName("ix_volunteer_responses_date_musician_id_instrument");
+                        .HasDatabaseName("ix_volunteer_responses_date_musico_id_instrumento");
 
                     b.ToTable("volunteer_responses", (string)null);
                 });
 
-            modelBuilder.Entity("EscalaDoLouvor.Domain.IndisponibilidadeMusico", b =>
+            modelBuilder.Entity("EscalaDoLouvor.Domain.AlocacaoEscalaDomingo", b =>
                 {
+                    b.HasOne("EscalaDoLouvor.Domain.EscalaDomingo", null)
+                        .WithMany("Alocacoes")
+                        .HasForeignKey("DataEscala")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sunday_plan_assignments_sunday_plans_data_escala");
+
                     b.HasOne("EscalaDoLouvor.Domain.Musico", null)
-                        .WithMany("Unavailabilities")
+                        .WithMany()
                         .HasForeignKey("MusicoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_musician_unavailabilities_musicians_musician_id");
+                        .HasConstraintName("fk_sunday_plan_assignments_musicos_musico_id");
                 });
 
             modelBuilder.Entity("EscalaDoLouvor.Domain.EscalaDomingo", b =>
@@ -232,31 +239,31 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                         .HasForeignKey("PrimeiroHinoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_sunday_plans_hymns_first_hymn_id");
+                        .HasConstraintName("fk_sunday_plans_hinos_primeiro_hino_id");
 
                     b.HasOne("EscalaDoLouvor.Domain.Hino", null)
                         .WithMany()
                         .HasForeignKey("SegundoHinoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_sunday_plans_hymns_second_hymn_id");
+                        .HasConstraintName("fk_sunday_plans_hinos_segundo_hino_id");
 
-                    b.OwnsOne("EscalaDoLouvor.Domain.SnapshotConfirmacao", "Confirmation", b1 =>
+                    b.OwnsOne("EscalaDoLouvor.Domain.SnapshotConfirmacao", "Confirmacao", b1 =>
                         {
-                            b1.Property<DateOnly>("SundayPlanDate")
+                            b1.Property<DateOnly>("EscalaDomingoDate")
                                 .HasColumnType("date")
                                 .HasColumnName("date");
 
-                            b1.Property<string>("Assignments")
+                            b1.Property<string>("Alocacoes")
                                 .IsRequired()
                                 .HasColumnType("jsonb")
                                 .HasColumnName("confirmation_assignments");
 
-                            b1.Property<DateTimeOffset>("ConfirmedAtUtc")
+                            b1.Property<DateTimeOffset>("ConfirmadoEmUtc")
                                 .HasColumnType("timestamp with time zone")
                                 .HasColumnName("confirmation_confirmed_at_utc");
 
-                            b1.PrimitiveCollection<int[]>("HymnIds")
+                            b1.PrimitiveCollection<int[]>("HinosIds")
                                 .IsRequired()
                                 .HasColumnType("integer[]")
                                 .HasColumnName("confirmation_hymn_ids");
@@ -267,43 +274,36 @@ namespace EscalaDoLouvor.Infrastructure.Persistence.Migrations
                                 .HasColumnType("character varying(200)")
                                 .HasColumnName("confirmation_leader_words");
 
-                            b1.HasKey("SundayPlanDate");
+                            b1.HasKey("EscalaDomingoDate");
 
                             b1.ToTable("sunday_plans");
 
                             b1.WithOwner()
-                                .HasForeignKey("SundayPlanDate")
+                                .HasForeignKey("EscalaDomingoDate")
                                 .HasConstraintName("fk_sunday_plans_sunday_plans_date");
                         });
 
-                    b.Navigation("Confirmation");
+                    b.Navigation("Confirmacao");
                 });
 
-            modelBuilder.Entity("EscalaDoLouvor.Domain.AlocacaoEscalaDomingo", b =>
+            modelBuilder.Entity("EscalaDoLouvor.Domain.IndisponibilidadeMusico", b =>
                 {
                     b.HasOne("EscalaDoLouvor.Domain.Musico", null)
-                        .WithMany()
+                        .WithMany("Indisponibilidades")
                         .HasForeignKey("MusicoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_sunday_plan_assignments_musicians_musician_id");
-
-                    b.HasOne("EscalaDoLouvor.Domain.EscalaDomingo", null)
-                        .WithMany("Assignments")
-                        .HasForeignKey("DataEscala")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_sunday_plan_assignments_sunday_plans_plan_date");
-                });
-
-            modelBuilder.Entity("EscalaDoLouvor.Domain.Musico", b =>
-                {
-                    b.Navigation("Unavailabilities");
+                        .HasConstraintName("fk_musician_unavailabilities_musicos_musico_id");
                 });
 
             modelBuilder.Entity("EscalaDoLouvor.Domain.EscalaDomingo", b =>
                 {
-                    b.Navigation("Assignments");
+                    b.Navigation("Alocacoes");
+                });
+
+            modelBuilder.Entity("EscalaDoLouvor.Domain.Musico", b =>
+                {
+                    b.Navigation("Indisponibilidades");
                 });
 #pragma warning restore 612, 618
         }

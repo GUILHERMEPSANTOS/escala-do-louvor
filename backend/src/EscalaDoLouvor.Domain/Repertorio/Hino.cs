@@ -9,7 +9,7 @@ namespace EscalaDoLouvor.Domain;
 /// </summary>
 public sealed class Hino
 {
-    private readonly List<string> _keywords = [];
+    private readonly List<string> _palavrasChave = [];
 
     private Hino()
     {
@@ -32,7 +32,7 @@ public sealed class Hino
         TomMusical = tomMusical;
         TomReferencia = tomReferencia;
         Letra = letra;
-        _keywords.AddRange(palavrasChave);
+        _palavrasChave.AddRange(palavrasChave);
     }
 
     public int Id { get; private set; }
@@ -47,7 +47,7 @@ public sealed class Hino
 
     public string Letra { get; private set; }
 
-    public IReadOnlyList<string> PalavrasChave => _keywords;
+    public IReadOnlyList<string> PalavrasChave => _palavrasChave;
 
     public static Result<Hino> Create(
         string titulo,
@@ -83,8 +83,8 @@ public sealed class Hino
         TomMusical = tomMusical;
         TomReferencia = tomReferencia;
         Letra = letra;
-        _keywords.Clear();
-        _keywords.AddRange(palavrasChave);
+        _palavrasChave.Clear();
+        _palavrasChave.AddRange(palavrasChave);
         return Result.Success();
     }
 

@@ -9,8 +9,8 @@ namespace EscalaDoLouvor.Domain;
 /// </summary>
 public sealed class Musico
 {
-    private readonly List<Instrumento> _instruments = [];
-    private readonly List<IndisponibilidadeMusico> _unavailabilities = [];
+    private readonly List<Instrumento> _instrumentos = [];
+    private readonly List<IndisponibilidadeMusico> _indisponibilidades = [];
 
     private Musico()
     {
@@ -21,16 +21,16 @@ public sealed class Musico
     {
         Id = id;
         Name = nome;
-        _instruments.AddRange(instruments);
+        _instrumentos.AddRange(instruments);
     }
 
     public int Id { get; private set; }
 
     public string Name { get; private set; }
 
-    public IReadOnlyList<Instrumento> Instrumentos => _instruments;
+    public IReadOnlyList<Instrumento> Instrumentos => _instrumentos;
 
-    public IReadOnlyList<IndisponibilidadeMusico> Indisponibilidades => _unavailabilities;
+    public IReadOnlyList<IndisponibilidadeMusico> Indisponibilidades => _indisponibilidades;
 
     public static Result<Musico> Create(
         string nome,
@@ -57,26 +57,26 @@ public sealed class Musico
         }
 
         Name = nome;
-        _instruments.Clear();
-        _instruments.AddRange(distintos);
+        _instrumentos.Clear();
+        _instrumentos.AddRange(distintos);
         return Result.Success();
     }
 
-    public bool Toca(Instrumento instrumento) => _instruments.Contains(instrumento);
+    public bool Toca(Instrumento instrumento) => _instrumentos.Contains(instrumento);
 
     public bool EstaIndisponivelEm(DateOnly data) =>
-        _unavailabilities.Any(item => item.Date == data);
+        _indisponibilidades.Any(item => item.Date == data);
 
     /// <summary>Substitui o conjunto de datas indisponíveis (sem duplicatas, ordenado).</summary>
     public void DefinirDatasIndisponiveis(IEnumerable<DateOnly> datas)
     {
         var ordenados = datas.Distinct().OrderBy(data => data).ToList();
-        _unavailabilities.RemoveAll(item => !ordenados.Contains(item.Date));
+        _indisponibilidades.RemoveAll(item => !ordenados.Contains(item.Date));
         foreach (var data in ordenados)
         {
             if (!EstaIndisponivelEm(data))
             {
-                _unavailabilities.Add(new IndisponibilidadeMusico(Id, data));
+                _indisponibilidades.Add(new IndisponibilidadeMusico(Id, data));
             }
         }
     }

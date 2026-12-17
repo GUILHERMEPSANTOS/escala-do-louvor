@@ -27,10 +27,10 @@ public sealed class MusicoConfiguration : IEntityTypeConfiguration<Musico>
                 0, (hash, instrumento) => HashCode.Combine(hash, instrumento.GetHashCode())),
             instruments => instruments.ToList());
         builder.Property(musico => musico.Instrumentos)
-            .HasField("_instruments")
+            .HasField("_instrumentos")
             .UsePropertyAccessMode(PropertyAccessMode.Field)
             .HasConversion(instrumentsConverter, instrumentsComparer)
-            .HasColumnType("texto[]")
+            .HasColumnType("text[]")
             .IsRequired();
 
         builder.HasMany(musico => musico.Indisponibilidades)
