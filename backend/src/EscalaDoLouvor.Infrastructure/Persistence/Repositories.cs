@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Application.Abstractions;
+﻿using EscalaDoLouvor.Application.Abstractions;
 using EscalaDoLouvor.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,111 +10,111 @@ namespace EscalaDoLouvor.Infrastructure.Persistence;
 /// leituras somente-leitura usam AsNoTracking para não materializar
 /// estado desnecessário.
 /// </summary>
-public sealed class HymnRepository(AppDbContext dbContext) : IHymnRepository
+public sealed class HinoRepository(AppDbContext dbContext) : IHinoRepository
 {
-    public async Task<IReadOnlyList<Hymn>> GetAllAsync(CancellationToken cancellationToken) =>
-        await dbContext.Hymns.OrderBy(hymn => hymn.Id).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<Hino>> GetAllAsync(CancellationToken cancellationToken) =>
+        await dbContext.Hinos.OrderBy(hino => hino.Id).ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Hymn>> GetAllReadOnlyAsync(
+    public async Task<IReadOnlyList<Hino>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Hymns.AsNoTracking().OrderBy(hymn => hymn.Id)
+        await dbContext.Hinos.AsNoTracking().OrderBy(hino => hino.Id)
             .ToListAsync(cancellationToken);
 
-    public Task<Hymn?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-        dbContext.Hymns.FirstOrDefaultAsync(hymn => hymn.Id == id, cancellationToken);
+    public Task<Hino?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+        dbContext.Hinos.FirstOrDefaultAsync(hino => hino.Id == id, cancellationToken);
 
     public Task<int> CountAsync(CancellationToken cancellationToken) =>
-        dbContext.Hymns.CountAsync(cancellationToken);
+        dbContext.Hinos.CountAsync(cancellationToken);
 
-    public void Add(Hymn hymn) => dbContext.Hymns.Add(hymn);
+    public void Add(Hino hino) => dbContext.Hinos.Add(hino);
 
-    public void Remove(Hymn hymn) => dbContext.Hymns.Remove(hymn);
+    public void Remove(Hino hino) => dbContext.Hinos.Remove(hino);
 }
 
-public sealed class MusicianRepository(AppDbContext dbContext) : IMusicianRepository
+public sealed class MusicoRepository(AppDbContext dbContext) : IMusicoRepository
 {
-    public async Task<IReadOnlyList<Musician>> GetAllAsync(
+    public async Task<IReadOnlyList<Musico>> GetAllAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Musicians
-            .Include(musician => musician.Unavailabilities)
-            .OrderBy(musician => musician.Id)
+        await dbContext.Musicos
+            .Include(musico => musico.Indisponibilidades)
+            .OrderBy(musico => musico.Id)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Musician>> GetAllReadOnlyAsync(
+    public async Task<IReadOnlyList<Musico>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Musicians
+        await dbContext.Musicos
             .AsNoTracking()
-            .Include(musician => musician.Unavailabilities)
-            .OrderBy(musician => musician.Id)
+            .Include(musico => musico.Indisponibilidades)
+            .OrderBy(musico => musico.Id)
             .ToListAsync(cancellationToken);
 
-    public Task<Musician?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-        dbContext.Musicians
-            .Include(musician => musician.Unavailabilities)
-            .FirstOrDefaultAsync(musician => musician.Id == id, cancellationToken);
+    public Task<Musico?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
+        dbContext.Musicos
+            .Include(musico => musico.Indisponibilidades)
+            .FirstOrDefaultAsync(musico => musico.Id == id, cancellationToken);
 
-    public void Add(Musician musician) => dbContext.Musicians.Add(musician);
+    public void Add(Musico musico) => dbContext.Musicos.Add(musico);
 
-    public void Remove(Musician musician) => dbContext.Musicians.Remove(musician);
+    public void Remove(Musico musico) => dbContext.Musicos.Remove(musico);
 }
 
-public sealed class PlanRepository(AppDbContext dbContext) : IPlanRepository
+public sealed class EscalaRepository(AppDbContext dbContext) : IEscalaRepository
 {
-    public async Task<IReadOnlyList<SundayPlan>> GetAllAsync(
+    public async Task<IReadOnlyList<EscalaDomingo>> GetAllAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Plans
-            .Include(plan => plan.Assignments)
+        await dbContext.Escalas
+            .Include(plan => plan.Alocacoes)
             .OrderBy(plan => plan.Date)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<SundayPlan>> GetAllReadOnlyAsync(
+    public async Task<IReadOnlyList<EscalaDomingo>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Plans
+        await dbContext.Escalas
             .AsNoTracking()
-            .Include(plan => plan.Assignments)
+            .Include(plan => plan.Alocacoes)
             .OrderBy(plan => plan.Date)
             .ToListAsync(cancellationToken);
 
-    public Task<SundayPlan?> GetByDateAsync(
+    public Task<EscalaDomingo?> GetByDateAsync(
         DateOnly date,
         CancellationToken cancellationToken) =>
-        dbContext.Plans
-            .Include(plan => plan.Assignments)
+        dbContext.Escalas
+            .Include(plan => plan.Alocacoes)
             .FirstOrDefaultAsync(plan => plan.Date == date, cancellationToken);
 
-    public Task<bool> AnyPlanUsesHymnAsync(int hymnId, CancellationToken cancellationToken) =>
-        dbContext.Plans.AnyAsync(
-            plan => plan.FirstHymnId == hymnId || plan.SecondHymnId == hymnId,
+    public Task<bool> AnyPlanUsesHymnAsync(int hinoId, CancellationToken cancellationToken) =>
+        dbContext.Escalas.AnyAsync(
+            plan => plan.PrimeiroHinoId == hinoId || plan.SegundoHinoId == hinoId,
             cancellationToken);
 
-    public void Add(SundayPlan plan) => dbContext.Plans.Add(plan);
+    public void Add(EscalaDomingo plan) => dbContext.Escalas.Add(plan);
 
-    public void Remove(SundayPlan plan) => dbContext.Plans.Remove(plan);
+    public void Remove(EscalaDomingo plan) => dbContext.Escalas.Remove(plan);
 }
 
-public sealed class VolunteerResponseRepository(AppDbContext dbContext)
-    : IVolunteerResponseRepository
+public sealed class RespostaVoluntarioRepository(AppDbContext dbContext)
+    : IRespostaVoluntarioRepository
 {
-    public async Task<IReadOnlyList<VolunteerResponse>> GetAllReadOnlyAsync(
+    public async Task<IReadOnlyList<RespostaVoluntario>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Responses.AsNoTracking().OrderBy(response => response.Id)
+        await dbContext.Respostas.AsNoTracking().OrderBy(response => response.Id)
             .ToListAsync(cancellationToken);
 
     public async Task ReplaceAsync(
-        VolunteerResponse response,
+        RespostaVoluntario response,
         CancellationToken cancellationToken)
     {
-        var existing = await dbContext.Responses.FirstOrDefaultAsync(
+        var existing = await dbContext.Respostas.FirstOrDefaultAsync(
             item => item.Date == response.Date
-                && item.MusicianId == response.MusicianId
-                && item.Instrument == response.Instrument,
+                && item.MusicoId == response.MusicoId
+                && item.Instrumento == response.Instrumento,
             cancellationToken);
         if (existing is not null)
         {
-            dbContext.Responses.Remove(existing);
+            dbContext.Respostas.Remove(existing);
         }
 
-        dbContext.Responses.Add(response);
+        dbContext.Respostas.Add(response);
     }
 }
 

@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain.Common;
+﻿using EscalaDoLouvor.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EscalaDoLouvor.Api.Http;
@@ -25,7 +25,7 @@ public static class ProblemDetailsFactory
     public static ProblemDetails FromError(Error error, HttpContext httpContext)
     {
         var status = StatusCodeFor(error.Type);
-        var problem = new ProblemDetails
+        var problema = new ProblemDetails
         {
             Type = $"https://httpstatuses.com/{status}",
             Title = TitleFor(error.Type),
@@ -33,14 +33,14 @@ public static class ProblemDetailsFactory
             Detail = error.Message,
             Instance = httpContext.Request.Path,
         };
-        problem.Extensions["code"] = error.Code;
-        problem.Extensions["message"] = error.Message;
+        problema.Extensions["code"] = error.Code;
+        problema.Extensions["message"] = error.Message;
         if (error.Errors is { Count: > 0 })
         {
-            problem.Extensions["errors"] = error.Errors;
+            problema.Extensions["errors"] = error.Errors;
         }
 
-        return problem;
+        return problema;
     }
 
     public static ProblemDetails InternalError(HttpContext httpContext) =>
@@ -79,15 +79,15 @@ public static class ResultExtensions
             return new ObjectResult(result.Value) { StatusCode = successStatusCode };
         }
 
-        return Problem(result.Error!, httpContext);
+        return Problema(result.Error!, httpContext);
     }
 
-    public static IActionResult Problem(Error error, HttpContext httpContext)
+    public static IActionResult Problema(Error error, HttpContext httpContext)
     {
-        var problem = ProblemDetailsFactory.FromError(error, httpContext);
-        return new ObjectResult(problem)
+        var problema = ProblemDetailsFactory.FromError(error, httpContext);
+        return new ObjectResult(problema)
         {
-            StatusCode = problem.Status,
+            StatusCode = problema.Status,
             ContentTypes = { "application/problem+json" },
         };
     }

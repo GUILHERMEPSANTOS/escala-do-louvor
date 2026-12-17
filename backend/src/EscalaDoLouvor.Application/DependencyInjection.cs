@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Application.Dtos;
+﻿using EscalaDoLouvor.Application.Dtos;
 using EscalaDoLouvor.Application.UseCases;
 using EscalaDoLouvor.Application.Validation;
 using FluentValidation;
@@ -23,21 +23,21 @@ public static class DependencyInjection
         services.AddScoped<IValidator<AssistantRequestDto>, AssistantRequestValidator>();
         services.AddScoped<IValidator<ExportRequestDto>, ExportRequestValidator>();
 
-        services.AddScoped<PlanAssignmentValidator>();
-        services.AddScoped<GetStateUseCase>();
-        services.AddScoped<GeneratePlansUseCase>();
-        services.AddScoped<UpdatePlanUseCase>();
-        services.AddScoped<CreateHymnUseCase>();
-        services.AddScoped<UpdateHymnUseCase>();
-        services.AddScoped<DeleteHymnUseCase>();
-        services.AddScoped<CreateMusicianUseCase>();
-        services.AddScoped<UpdateMusicianUseCase>();
-        services.AddScoped<DeleteMusicianUseCase>();
-        services.AddScoped<SetUnavailableUseCase>();
-        services.AddScoped<SetResponseUseCase>();
-        services.AddScoped<ApplySubstituteUseCase>();
-        services.AddScoped<AssistantUseCase>();
-        services.AddScoped<ExportExcelUseCase>();
+        services.AddScoped<AlocacaoEscalaValidator>();
+        services.AddScoped<ObterEstadoUseCase>();
+        services.AddScoped<GerarEscalasUseCase>();
+        services.AddScoped<AtualizarEscalaUseCase>();
+        services.AddScoped<CriarHinoUseCase>();
+        services.AddScoped<AtualizarHinoUseCase>();
+        services.AddScoped<RemoverHinoUseCase>();
+        services.AddScoped<CriarMusicoUseCase>();
+        services.AddScoped<AtualizarMusicoUseCase>();
+        services.AddScoped<RemoverMusicoUseCase>();
+        services.AddScoped<DefinirIndisponibilidadeUseCase>();
+        services.AddScoped<RegistrarRespostaUseCase>();
+        services.AddScoped<AplicarSubstitutoUseCase>();
+        services.AddScoped<AssistenteUseCase>();
+        services.AddScoped<ExportarExcelUseCase>();
 
         return services;
     }

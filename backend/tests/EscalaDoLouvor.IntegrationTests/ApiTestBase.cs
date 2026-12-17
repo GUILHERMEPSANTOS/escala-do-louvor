@@ -1,4 +1,4 @@
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -36,13 +36,13 @@ public abstract class ApiTestBase(ApiFixture fixture)
         return document.RootElement.Clone();
     }
 
-    protected async Task<JsonElement> GenerateQuarterAsync(string leaderWords)
+    protected async Task<JsonElement> GenerateQuarterAsync(string palavraDoLider)
     {
         var response = await Client.PostAsync(
             "/api/generate",
-            JsonBody(new { mode = "quarter", date = "2026-12-20", leaderWords }));
+            JsonBody(new { mode = "quarter", date = "2026-12-20", palavraDoLider }));
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
         var data = await ReadJsonAsync(response);
-        return data.GetProperty("plans");
+        return data.GetProperty("escalas");
     }
 }

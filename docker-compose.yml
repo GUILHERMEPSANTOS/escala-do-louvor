@@ -4,7 +4,7 @@
 # ambiente, defina POSTGRES_PASSWORD em um arquivo .env (ver .env.example).
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17-alpine
     container_name: escala-louvor-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-escala_louvor}
@@ -21,23 +21,22 @@ services:
       retries: 10
     restart: unless-stopped
 
-  api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: escala-louvor-api
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_URLS: http://+:5080
-      # "Hoje" da escala (mês atual, domingo próximo) segue o fuso da equipe.
-      TZ: America/Sao_Paulo
-      ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-escala_louvor};Username=${POSTGRES_USER:-escala};Password=${POSTGRES_PASSWORD:-escala_dev}
-    ports:
-      - "5080:5080"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
+  # api:
+    # build:
+      # context: ./backend
+      # dockerfile: Dockerfile
+    # container_name: escala-louvor-api
+    # environment:
+      # ASPNETCORE_ENVIRONMENT: Production
+      # ASPNETCORE_URLS: http://+:5080     
+      # TZ: America/Sao_Paulo
+      # ConnectionStrings__Default: Host=postgres;Port=5432;Database=${POSTGRES_DB:-escala_louvor};Username=${POSTGRES_USER:-escala};Password=${POSTGRES_PASSWORD:-escala_dev}
+    # ports:
+      # - "5080:5080"
+    # depends_on:
+      # postgres:
+        # condition: service_healthy
+    # restart: unless-stopped
 
 volumes:
   escala-louvor-postgres-data:

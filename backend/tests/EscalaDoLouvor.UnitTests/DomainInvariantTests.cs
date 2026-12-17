@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain;
+﻿using EscalaDoLouvor.Domain;
 using EscalaDoLouvor.Domain.Common;
 
 namespace EscalaDoLouvor.UnitTests;
@@ -15,9 +15,9 @@ public sealed class DomainInvariantTests
     [Fact]
     public void SundayPlan_DataQueNaoEDomingoEFalhaDeValidacao()
     {
-        var result = SundayPlan.CreateDraft(
+        var result = EscalaDomingo.CriarRascunho(
             new DateOnly(2026, 12, 21), "Poder", [1, 2],
-            new Dictionary<Instrument, int>());
+            new Dictionary<Instrumento, int>());
         Assert.True(result.IsFailure);
         Assert.Equal(ErrorType.Validation, result.Error!.Type);
     }
@@ -25,18 +25,18 @@ public sealed class DomainInvariantTests
     [Fact]
     public void SundayPlan_UmHinoSoEFalhaComMensagemOriginal()
     {
-        var result = SundayPlan.CreateDraft(
-            Sunday, "Poder", [1], new Dictionary<Instrument, int>());
+        var result = EscalaDomingo.CriarRascunho(
+            Sunday, "Poder", [1], new Dictionary<Instrumento, int>());
         Assert.True(result.IsFailure);
         Assert.Equal(
-            "O campo \"hymnIds\" deve ter exatamente 2 hinos.", result.Error!.Message);
+            "O campo \"hinosIds\" deve ter exatamente 2 hinos.", result.Error!.Message);
     }
 
     [Fact]
     public void SundayPlan_DoisHinosIguaisEFalhaComMensagemOriginal()
     {
-        var result = SundayPlan.CreateDraft(
-            Sunday, "Poder", [2, 2], new Dictionary<Instrument, int>());
+        var result = EscalaDomingo.CriarRascunho(
+            Sunday, "Poder", [2, 2], new Dictionary<Instrumento, int>());
         Assert.True(result.IsFailure);
         Assert.Equal(
             "Escolha 2 hinos diferentes para o domingo.", result.Error!.Message);
@@ -45,12 +45,12 @@ public sealed class DomainInvariantTests
     [Fact]
     public void SundayPlan_MesmaPessoaEmDuasFuncoesEFalhaComMensagemOriginal()
     {
-        var result = SundayPlan.CreateDraft(
+        var result = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [1, 2],
-            new Dictionary<Instrument, int>
+            new Dictionary<Instrumento, int>
             {
-                [Instrument.Bateria] = 8,
-                [Instrument.Guitarra] = 8,
+                [Instrumento.Bateria] = 8,
+                [Instrumento.Guitarra] = 8,
             });
         Assert.True(result.IsFailure);
         Assert.Equal(
@@ -61,28 +61,28 @@ public sealed class DomainInvariantTests
     [Fact]
     public void SundayPlan_ConfirmarGeraSnapshotEProtegeDeRegeneracao()
     {
-        var plan = SundayPlan.CreateDraft(
+        var plan = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [3, 2],
-            new Dictionary<Instrument, int> { [Instrument.Violao] = 1 }).Value;
+            new Dictionary<Instrumento, int> { [Instrumento.Violao] = 1 }).Value;
         var confirmedAt = new DateTimeOffset(2026, 12, 17, 15, 47, 0, TimeSpan.Zero);
-        plan.Confirm(confirmedAt);
+        plan.Confirmar(confirmedAt);
 
-        Assert.True(plan.IsConfirmed);
-        Assert.NotNull(plan.Confirmation);
-        Assert.Equal(confirmedAt, plan.Confirmation.ConfirmedAtUtc);
-        Assert.Equal("Poder", plan.Confirmation.LeaderWords);
-        Assert.Equal([3, 2], plan.Confirmation.HymnIds);
-        Assert.Equal(1, plan.Confirmation.Assignments["Violão"]);
+        Assert.True(plan.EstaConfirmada);
+        Assert.NotNull(plan.Confirmacao);
+        Assert.Equal(confirmedAt, plan.Confirmacao.ConfirmadoEmUtc);
+        Assert.Equal("Poder", plan.Confirmacao.PalavraDoLider);
+        Assert.Equal([3, 2], plan.Confirmacao.HinosIds);
+        Assert.Equal(1, plan.Confirmacao.Alocacoes["Violão"]);
 
-        plan.ReopenDraft();
-        Assert.False(plan.IsConfirmed);
-        Assert.Null(plan.Confirmation);
+        plan.ReabrirRascunho();
+        Assert.False(plan.EstaConfirmada);
+        Assert.Null(plan.Confirmacao);
     }
 
     [Fact]
     public void Hymn_TituloVazioEFalhaDeValidacao()
     {
-        var result = Hymn.Create(" ", "G", "F", string.Empty, []);
+        var result = Hino.Create(" ", "G", "F", string.Empty, []);
         Assert.True(result.IsFailure);
         Assert.Equal("O campo \"title\" é obrigatório.", result.Error!.Message);
     }
@@ -90,7 +90,7 @@ public sealed class DomainInvariantTests
     [Fact]
     public void Musician_SemFuncaoEFalhaComMensagemOriginal()
     {
-        var result = Musician.Create("Alguém", []);
+        var result = Musico.Create("Alguém", []);
         Assert.True(result.IsFailure);
         Assert.Equal(
             "Informe pelo menos uma função (instrumento ou voz).",
@@ -100,17 +100,17 @@ public sealed class DomainInvariantTests
     [Fact]
     public void Musician_FuncoesDuplicadasSaoRemovidasMantendoAOrdem()
     {
-        var musician = Musician.Create(
+        var musico = Musico.Create(
             "Guilherme",
-            [Instrument.Bateria, Instrument.Guitarra, Instrument.Bateria]).Value;
-        Assert.Equal([Instrument.Bateria, Instrument.Guitarra], musician.Instruments);
+            [Instrumento.Bateria, Instrumento.Guitarra, Instrumento.Bateria]).Value;
+        Assert.Equal([Instrumento.Bateria, Instrumento.Guitarra], musico.Instrumentos);
     }
 
     [Fact]
     public void PickHymns_RepertorioComMenosDe2HinosEFalhaComMensagemOriginal()
     {
-        var result = ScheduleGenerator.PickHymns(
-            [SeedData.Hymns()[0]], new Dictionary<int, HymnUsage>(), "Poder");
+        var result = GeradorEscala.PickHymns(
+            [DadosIniciais.Hinos()[0]], new Dictionary<int, UsoHino>(), "Poder");
         Assert.True(result.IsFailure);
         Assert.Equal(
             "São necessários pelo menos 2 hinos no repertório.",
@@ -126,57 +126,57 @@ public sealed class DomainInvariantTests
         Assert.Null(success.Error);
 
         var failure = Result.Failure<int>(
-            Error.Conflict("hymn.in_use", "Este hino já está em alguma escala."));
+            Error.Conflict("hino.in_use", "Este hino já está em alguma escala."));
         Assert.True(failure.IsFailure);
         Assert.Equal(ErrorType.Conflict, failure.Error!.Type);
-        Assert.Equal("hymn.in_use", failure.Error.Code);
+        Assert.Equal("hino.in_use", failure.Error.Code);
         Assert.Throws<InvalidOperationException>(() => failure.Value);
     }
 
     [Fact]
     public void ScheduleUsage_ContadoresDerivamDasEscalas()
     {
-        var plans = ScheduleGenerator.Generate(
-            new ScheduleGenerationInput(
-                SeedData.Hymns(),
-                SeedData.Musicians(),
+        var escalas = GeradorEscala.Generate(
+            new EntradaGeracaoEscala(
+                DadosIniciais.Hinos(),
+                DadosIniciais.Musicos(),
                 [],
                 new Dictionary<int, IReadOnlySet<DateOnly>>(),
-                new Dictionary<int, HymnUsage>(),
-                new Dictionary<int, MusicianUsage>()),
-            ScheduleCalendar.SundaysOfQuarter(Sunday),
+                new Dictionary<int, UsoHino>(),
+                new Dictionary<int, UsoMusico>()),
+            CalendarioEscala.SundaysOfQuarter(Sunday),
             "Poder").Value;
 
-        var hymnUsage = ScheduleUsage.HymnUsageFrom(plans);
-        Assert.Equal(26, hymnUsage.Values.Sum(usage => usage.TimesUsed));
-        Assert.Equal(plans[^1].Date, hymnUsage[plans[^1].HymnIds[0]].LastUsedDate);
+        var hymnUsage = UsoEscala.HymnUsageFrom(escalas);
+        Assert.Equal(26, hymnUsage.Values.Sum(uso => uso.VezesUsado));
+        Assert.Equal(escalas[^1].Date, hymnUsage[escalas[^1].HinosIds[0]].UltimaDataUso);
 
-        var musicianUsage = ScheduleUsage.MusicianUsageFrom(plans);
-        Assert.Equal(13, musicianUsage[1].TimesScheduled); // Cora toca todo domingo
+        var musicianUsage = UsoEscala.MusicianUsageFrom(escalas);
+        Assert.Equal(13, musicianUsage[1].VezesEscalado); // Cora toca todo domingo
     }
 
     [Fact]
     public void ExcelRows_RepertorioEEquipeTrazemContadoresETons()
     {
-        var hymns = SeedData.Hymns();
-        var musicians = SeedData.Musicians();
-        var hymnUsage = new Dictionary<int, HymnUsage>
+        var hinos = DadosIniciais.Hinos();
+        var musicos = DadosIniciais.Musicos();
+        var hymnUsage = new Dictionary<int, UsoHino>
         {
             [3] = new(5, Sunday),
         };
-        var musicianUsage = new Dictionary<int, MusicianUsage>
+        var musicianUsage = new Dictionary<int, UsoMusico>
         {
             [8] = new(4, Sunday),
         };
 
-        var repertorio = ExcelRows.Repertorio(hymns, hymnUsage);
+        var repertorio = LinhasExcel.Repertorio(hinos, hymnUsage);
         Assert.Equal(
             ["Hino", "Tom da equipe", "Tom de referência", "Palavras-chave", "Vezes cantado"],
             repertorio[0]);
         Assert.Equal("a definir", repertorio[2][1]); // Vem cantar louvores
         Assert.Equal("5", repertorio[3][4]); // Na unção de Deus
 
-        var equipe = ExcelRows.Equipe(musicians, musicianUsage);
+        var equipe = LinhasExcel.Equipe(musicos, musicianUsage);
         var guilherme = equipe.Single(row => row[0] == "Guilherme");
         Assert.Equal("Bateria, Guitarra", guilherme[1]);
         Assert.Equal("4", guilherme[2]);

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 using EscalaDoLouvor.Domain;
 using EscalaDoLouvor.Domain.Common;
@@ -68,13 +68,13 @@ public static partial class InputRules
     }
 
     /// <summary>Texto obrigatório já aparado (trim), como na API original.</summary>
-    public static string Trimmed(string? value) => value?.Trim() ?? string.Empty;
+    public static string Aparado(string? value) => value?.Trim() ?? string.Empty;
 
     /// <summary>Texto opcional sem trim; ausente vira vazio.</summary>
     public static string Optional(string? value) => value ?? string.Empty;
 
     /// <summary>Lista de textos com itens aparados; ausente vira lista vazia.</summary>
-    public static IReadOnlyList<string> TrimmedItems(IReadOnlyList<string>? values) =>
+    public static IReadOnlyList<string> ItensAparados(IReadOnlyList<string>? values) =>
         values is null
             ? []
             : values.Select(value => value.Trim()).ToList();
@@ -83,52 +83,52 @@ public static partial class InputRules
     /// Valida e converte as funções informadas: cada uma precisa ser uma
     /// função conhecida; duplicatas são removidas mantendo a ordem.
     /// </summary>
-    public static Result<IReadOnlyList<Instrument>> ParseInstruments(
+    public static Result<IReadOnlyList<Instrumento>> ConverterInstrumentos(
         IReadOnlyList<string>? values)
     {
-        var instruments = new List<Instrument>();
-        foreach (var value in TrimmedItems(values))
+        var instruments = new List<Instrumento>();
+        foreach (var value in ItensAparados(values))
         {
-            if (!Instruments.TryParse(value, out var instrument))
+            if (!Instrumentos.TryParse(value, out var instrumento))
             {
-                return Result.Failure<IReadOnlyList<Instrument>>(Error.Validation(
-                    "musician.invalid_instrument",
+                return Result.Failure<IReadOnlyList<Instrumento>>(Error.Validation(
+                    "musico.invalid_instrument",
                     $"Função inválida: \"{value}\"."));
             }
 
-            if (!instruments.Contains(instrument))
+            if (!instruments.Contains(instrumento))
             {
-                instruments.Add(instrument);
+                instruments.Add(instrumento);
             }
         }
 
         if (instruments.Count == 0)
         {
-            return Result.Failure<IReadOnlyList<Instrument>>(Error.Validation(
-                "musician.instruments_required",
+            return Result.Failure<IReadOnlyList<Instrumento>>(Error.Validation(
+                "musico.instruments_required",
                 "Informe pelo menos uma função (instrumento ou voz)."));
         }
 
-        return Result.Success<IReadOnlyList<Instrument>>(instruments);
+        return Result.Success<IReadOnlyList<Instrumento>>(instruments);
     }
 
     /// <summary>Lê uma data ISO (AAAA-MM-DD) com as mensagens da API original.</summary>
-    public static Result<DateOnly> ParseIsoDate(string? value, string field)
+    public static Result<DateOnly> ConverterDataIso(string? value, string field)
     {
         if (value is null || !IsoDateRegex().IsMatch(value))
         {
-            return Result.Failure<DateOnly>(AppErrors.IsoDateFormat(field));
+            return Result.Failure<DateOnly>(AppErrors.FormatoDataIsoInvalido(field));
         }
 
         return DateOnly.TryParseExact(
                 value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None,
                 out var date)
             ? Result.Success(date)
-            : Result.Failure<DateOnly>(AppErrors.IsoDateInvalid(field));
+            : Result.Failure<DateOnly>(AppErrors.DataIsoInvalida(field));
     }
 
     /// <summary>Lê um identificador de rota (inteiro positivo).</summary>
-    public static Result<int> ParseId(string? raw, Error invalidError)
+    public static Result<int> ConverterId(string? raw, Error invalidError)
     {
         return int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
             && id > 0

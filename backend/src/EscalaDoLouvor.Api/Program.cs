@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using EscalaDoLouvor.Api.Http;
 using EscalaDoLouvor.Application;
 using EscalaDoLouvor.Infrastructure;
@@ -31,12 +31,12 @@ builder.Services
 // mesma estratégia ProblemDetails das demais respostas de erro.
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
-    options.InvalidModelStateResponseFactory = context =>
+    options.InvalidModelStateResponseFactory = contexto =>
     {
-        var problem = ProblemDetailsFactory.InvalidBody(context.HttpContext);
-        return new ObjectResult(problem)
+        var problema = ProblemDetailsFactory.InvalidBody(contexto.HttpContext);
+        return new ObjectResult(problema)
         {
-            StatusCode = problem.Status,
+            StatusCode = problema.Status,
             ContentTypes = { "application/problem+json" },
         };
     };

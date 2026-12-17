@@ -4,5 +4,9 @@
        ruído de unificação de versão. -->
   <PropertyGroup>
     <NoWarn>$(NoWarn);MSB3277</NoWarn>
+    <!-- O repositório Git usa hashes SHA-256 (64 chars), que o SourceLink do SDK .NET 9
+         ainda rejeita ao validar SourceRoot.RevisionId (espera SHA-1 de 40 chars). -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 </Project>

@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain;
+﻿using EscalaDoLouvor.Domain;
 
 namespace EscalaDoLouvor.UnitTests;
 
@@ -8,102 +8,102 @@ namespace EscalaDoLouvor.UnitTests;
 /// </summary>
 public sealed class AssistantTests
 {
-    private static readonly IReadOnlyDictionary<Instrument, int> Team =
-        new Dictionary<Instrument, int>
+    private static readonly IReadOnlyDictionary<Instrumento, int> Team =
+        new Dictionary<Instrumento, int>
         {
-            [Instrument.Violao] = 1,
-            [Instrument.Teclado] = 3,
-            [Instrument.Baixo] = 5,
-            [Instrument.Bateria] = 6,
-            [Instrument.Guitarra] = 8,
-            [Instrument.Voz] = 9,
+            [Instrumento.Violao] = 1,
+            [Instrumento.Teclado] = 3,
+            [Instrumento.Baixo] = 5,
+            [Instrumento.Bateria] = 6,
+            [Instrumento.Guitarra] = 8,
+            [Instrumento.Voz] = 9,
         };
 
-    private static SundayPlan Plan(
+    private static EscalaDomingo Plan(
         string date,
-        IReadOnlyList<int> hymnIds,
-        IReadOnlyDictionary<Instrument, int> assignments,
+        IReadOnlyList<int> hinosIds,
+        IReadOnlyDictionary<Instrumento, int> alocacoes,
         bool confirmed = false)
     {
-        var plan = SundayPlan.CreateDraft(
-            DateOnly.Parse(date), "Unção", hymnIds, assignments).Value;
+        var plan = EscalaDomingo.CriarRascunho(
+            DateOnly.Parse(date), "Unção", hinosIds, alocacoes).Value;
         if (confirmed)
         {
-            plan.Confirm(DateTimeOffset.UtcNow);
+            plan.Confirmar(DateTimeOffset.UtcNow);
         }
 
         return plan;
     }
 
-    private static AssistantContext Context(
-        IReadOnlyList<SundayPlan> plans,
-        IReadOnlyDictionary<int, IReadOnlySet<DateOnly>>? unavailable = null,
-        IReadOnlyList<VolunteerResponse>? responses = null) =>
+    private static ContextoAssistente Context(
+        IReadOnlyList<EscalaDomingo> escalas,
+        IReadOnlyDictionary<int, IReadOnlySet<DateOnly>>? indisponiveis = null,
+        IReadOnlyList<RespostaVoluntario>? respostas = null) =>
         new(
-            SeedData.Hymns(),
-            SeedData.Musicians(),
-            plans,
-            unavailable ?? new Dictionary<int, IReadOnlySet<DateOnly>>(),
-            responses ?? [],
+            DadosIniciais.Hinos(),
+            DadosIniciais.Musicos(),
+            escalas,
+            indisponiveis ?? new Dictionary<int, IReadOnlySet<DateOnly>>(),
+            respostas ?? [],
             new DateOnly(2026, 12, 17));
 
     [Fact]
     public void SuggestSubstitute_SugereOOutroTecladistaQuandoOEscaladoRecusa()
     {
-        var context = Context(
+        var contexto = Context(
             [Plan("2026-12-20", [3, 1], Team)],
-            responses:
+            respostas:
             [
-                new VolunteerResponse(
-                    new DateOnly(2026, 12, 20), 3, Instrument.Teclado,
-                    ResponseStatus.Cannot),
+                new RespostaVoluntario(
+                    new DateOnly(2026, 12, 20), 3, Instrumento.Teclado,
+                    StatusResposta.Cannot),
             ]);
 
-        var suggestion = SubstituteSuggester.Suggest(
-            context, new DateOnly(2026, 12, 20), Instrument.Teclado);
-        Assert.Equal("Samuel", suggestion?.Name);
+        var sugestao = SugestorSubstituto.Suggest(
+            contexto, new DateOnly(2026, 12, 20), Instrumento.Teclado);
+        Assert.Equal("Samuel", sugestao?.Name);
     }
 
     [Fact]
     public void SuggestSubstitute_NaoSugereQuemJaEstaEmOutraFuncaoNoDomingo()
     {
-        var context = Context([Plan("2026-12-20", [3, 1], Team)]);
+        var contexto = Context([Plan("2026-12-20", [3, 1], Team)]);
         // Guilherme (8) está na guitarra; para bateria resta Heitor.
-        var suggestion = SubstituteSuggester.Suggest(
-            context, new DateOnly(2026, 12, 20), Instrument.Bateria);
-        Assert.Equal("Heitor", suggestion?.Name);
+        var sugestao = SugestorSubstituto.Suggest(
+            contexto, new DateOnly(2026, 12, 20), Instrumento.Bateria);
+        Assert.Equal("Heitor", sugestao?.Name);
     }
 
     [Fact]
     public void DetectProblems_DetectaIndisponivelEscaladoEOfereceConserto()
     {
-        var unavailable = new Dictionary<int, IReadOnlySet<DateOnly>>
+        var indisponiveis = new Dictionary<int, IReadOnlySet<DateOnly>>
         {
             [3] = new HashSet<DateOnly> { new(2026, 12, 20) },
         };
-        var context = Context([Plan("2026-12-20", [3, 1], Team)], unavailable);
+        var contexto = Context([Plan("2026-12-20", [3, 1], Team)], indisponiveis);
 
-        var problems = ProblemDetector.Detect(context);
-        var found = problems.SingleOrDefault(
-            problem => problem.Kind == ProblemKinds.UnavailableScheduled);
+        var problemas = DetectorProblemas.Detect(contexto);
+        var found = problemas.SingleOrDefault(
+            problema => problema.Kind == TiposProblema.UnavailableScheduled);
         Assert.NotNull(found);
-        Assert.Contains("Samuel", found.Fix?.Label);
+        Assert.Contains("Samuel", found.Correcao?.Rotulo);
     }
 
     [Fact]
     public void DetectProblems_DetectaHinoSemTomEDomingoProximoSemConfirmar()
     {
-        var context = Context([Plan("2026-12-20", [3, 2], Team)]);
+        var contexto = Context([Plan("2026-12-20", [3, 2], Team)]);
 
-        var problems = ProblemDetector.Detect(context);
-        Assert.Contains(problems, problem => problem.Kind == ProblemKinds.HymnMissingKey);
-        Assert.Contains(problems, problem => problem.Kind == ProblemKinds.UnconfirmedSoon);
+        var problemas = DetectorProblemas.Detect(contexto);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HymnMissingKey);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.UnconfirmedSoon);
     }
 
     [Fact]
     public void DetectProblems_DetectaRepeticaoEmDomingosSeguidosESobrecarga()
     {
-        var plans = new[]
+        var escalas = new[]
         {
             Plan("2026-12-20", [3, 1], Team),
             Plan("2026-12-27", [3, 2], Team),
@@ -111,17 +111,17 @@ public sealed class AssistantTests
             Plan("2027-01-10", [1, 3], Team),
         };
 
-        var problems = ProblemDetector.Detect(Context(plans));
-        Assert.Contains(problems, problem => problem.Kind == ProblemKinds.HymnRepeated);
-        Assert.Contains(problems, problem => problem.Kind == ProblemKinds.MusicianOverloaded);
+        var problemas = DetectorProblemas.Detect(Context(escalas));
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HymnRepeated);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.MusicianOverloaded);
     }
 
     [Fact]
     public void ExplainPlan_ExplicaAEscolhaDoHinoCitandoAPalavraDoLider()
     {
-        var context = Context([Plan("2026-12-20", [3, 1], Team)]);
+        var contexto = Context([Plan("2026-12-20", [3, 1], Team)]);
 
-        var lines = PlanExplainer.ExplainPlan(context, new DateOnly(2026, 12, 20));
+        var lines = ExplicadorEscala.ExplicarEscala(contexto, new DateOnly(2026, 12, 20));
         Assert.Contains("Na unção de Deus", lines[0]);
         Assert.Contains("Unção", lines[0]);
     }
@@ -129,22 +129,22 @@ public sealed class AssistantTests
     [Fact]
     public void AskAssistant_RespondeQuemEstaSobrecarregado()
     {
-        var context = Context(
+        var contexto = Context(
         [
             Plan("2026-12-20", [3, 1], Team),
             Plan("2026-12-27", [1, 2], Team),
         ]);
 
-        var answer = AssistantQuestions.Answer(context, "Quem está sobrecarregado?");
+        var answer = PerguntasAssistente.Resposta(contexto, "Quem está sobrecarregado?");
         Assert.Contains("domingo", answer);
     }
 
     [Fact]
     public void WhatsAppSummary_TrazHinosComTonsEEquipe()
     {
-        var context = Context([Plan("2026-12-20", [3, 1], Team, confirmed: true)]);
+        var contexto = Context([Plan("2026-12-20", [3, 1], Team, confirmed: true)]);
 
-        var text = WhatsAppSummaryBuilder.Build(context, new DateOnly(2026, 12, 20));
+        var text = ConstrutorResumoWhatsApp.Build(contexto, new DateOnly(2026, 12, 20));
         Assert.Contains("Na unção de Deus — tom F", text);
         Assert.Contains("Ele é exaltado — tom G", text);
         Assert.Contains("Teclado: André", text);

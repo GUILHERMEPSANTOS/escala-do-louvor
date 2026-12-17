@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Application.Abstractions;
+﻿using EscalaDoLouvor.Application.Abstractions;
 using EscalaDoLouvor.Infrastructure.Excel;
 using EscalaDoLouvor.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -16,10 +16,10 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 
-        services.AddScoped<IHymnRepository, HymnRepository>();
-        services.AddScoped<IMusicianRepository, MusicianRepository>();
-        services.AddScoped<IPlanRepository, PlanRepository>();
-        services.AddScoped<IVolunteerResponseRepository, VolunteerResponseRepository>();
+        services.AddScoped<IHinoRepository, HinoRepository>();
+        services.AddScoped<IMusicoRepository, MusicoRepository>();
+        services.AddScoped<IEscalaRepository, EscalaRepository>();
+        services.AddScoped<IRespostaVoluntarioRepository, RespostaVoluntarioRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IExcelExporter, ClosedXmlExcelExporter>();
 

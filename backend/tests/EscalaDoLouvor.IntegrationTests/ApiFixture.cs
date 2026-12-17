@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Infrastructure.Persistence;
+﻿using EscalaDoLouvor.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +43,7 @@ public sealed class ApiFixture : IAsyncLifetime
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await dbContext.Database.ExecuteSqlRawAsync(
             "TRUNCATE TABLE volunteer_responses, sunday_plan_assignments, "
-            + "musician_unavailabilities, sunday_plans, musicians, hymns "
+            + "musician_unavailabilities, sunday_plans, musicos, hinos "
             + "RESTART IDENTITY CASCADE");
         await DatabaseSeeder.SeedAsync(dbContext, CancellationToken.None);
     }

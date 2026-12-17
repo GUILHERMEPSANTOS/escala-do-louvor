@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain;
+﻿using EscalaDoLouvor.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EscalaDoLouvor.Infrastructure.Persistence;
@@ -15,16 +15,16 @@ public static class DatabaseSeeder
         CancellationToken cancellationToken)
     {
         var seededHymns = false;
-        if (!await dbContext.Hymns.AnyAsync(cancellationToken))
+        if (!await dbContext.Hinos.AnyAsync(cancellationToken))
         {
-            dbContext.Hymns.AddRange(SeedData.Hymns());
+            dbContext.Hinos.AddRange(DadosIniciais.Hinos());
             seededHymns = true;
         }
 
         var seededMusicians = false;
-        if (!await dbContext.Musicians.AnyAsync(cancellationToken))
+        if (!await dbContext.Musicos.AnyAsync(cancellationToken))
         {
-            dbContext.Musicians.AddRange(SeedData.Musicians());
+            dbContext.Musicos.AddRange(DadosIniciais.Musicos());
             seededMusicians = true;
         }
 
@@ -35,16 +35,16 @@ public static class DatabaseSeeder
         if (seededHymns)
         {
             await dbContext.Database.ExecuteSqlRawAsync(
-                "SELECT setval(pg_get_serial_sequence('hymns', 'id'), "
-                + "(SELECT MAX(id) FROM hymns))",
+                "SELECT setval(pg_get_serial_sequence('hinos', 'id'), "
+                + "(SELECT MAX(id) FROM hinos))",
                 cancellationToken);
         }
 
         if (seededMusicians)
         {
             await dbContext.Database.ExecuteSqlRawAsync(
-                "SELECT setval(pg_get_serial_sequence('musicians', 'id'), "
-                + "(SELECT MAX(id) FROM musicians))",
+                "SELECT setval(pg_get_serial_sequence('musicos', 'id'), "
+                + "(SELECT MAX(id) FROM musicos))",
                 cancellationToken);
         }
     }

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace EscalaDoLouvor.Api.Http;
 
@@ -30,11 +30,11 @@ public sealed class GlobalExceptionMiddleware(
                 throw;
             }
 
-            var problem = ProblemDetailsFactory.InternalError(httpContext);
-            httpContext.Response.StatusCode = problem.Status!.Value;
+            var problema = ProblemDetailsFactory.InternalError(httpContext);
+            httpContext.Response.StatusCode = problema.Status!.Value;
             httpContext.Response.ContentType = "application/problem+json";
             await httpContext.Response.WriteAsync(
-                JsonSerializer.Serialize(problem, JsonOptions()),
+                JsonSerializer.Serialize(problema, JsonOptions()),
                 httpContext.RequestAborted);
         }
     }

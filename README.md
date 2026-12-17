@@ -67,6 +67,7 @@ dotnet ef database update --project src/EscalaDoLouvor.Infrastructure
 Pré-requisito: Node.js 20 ou mais recente, com o backend rodando.
 
 ```bash
+cd frontend
 npm install     # instala as dependências
 npm run dev     # sobe o aplicativo em http://localhost:3000
 ```
@@ -128,7 +129,7 @@ hierarquia por peso e cor; superfícies separadas por borda de 1px (sombra
 só em diálogos e toast); raios contidos (8px em controles, 12px em
 superfícies); selos de status discretos (rascunho âmbar, confirmado verde);
 ícones Lucide de traço fino sempre com texto; alvos de toque ≥44px e
-contraste ≥4.5:1. Os tokens ficam em `src/app/globals.css`.
+contraste ≥4.5:1. Os tokens ficam em `frontend/src/app/globals.css`.
 
 ## Arquitetura
 
@@ -159,14 +160,15 @@ backend/
   tests/     xUnit v3: unitários do domínio (inclui os 20 testes de
              domínio originais portados) e integração HTTP + PostgreSQL
              (inclui os 7 testes de API originais portados)
-src/ (frontend)
-  app/       page.tsx: abas Início, Escalas, Minha escala, Hinos,
-             Equipe e Ajuda; toast com Desfazer, diálogo de WhatsApp, tour
-  components/ Componentes React pequenos: Dashboard, GuidedGenerate,
-             CalendarView, SundayDetail, MySchedule, AssistantPanel,
-             Repertorio, Equipe, Tour
-  lib/       Cliente da API (api.ts), tipos do contrato (types.ts) e
-             formatação (format.ts)
+frontend/
+  src/
+    app/       page.tsx: abas Início, Escalas, Minha escala, Hinos,
+               Equipe e Ajuda; toast com Desfazer, diálogo de WhatsApp, tour
+    components/ Componentes React pequenos: Dashboard, GuidedGenerate,
+               CalendarView, SundayDetail, MySchedule, AssistantPanel,
+               Repertorio, Equipe, Tour
+    lib/       Cliente da API (api.ts), tipos do contrato (types.ts) e
+               formatação (format.ts)
 ```
 
 Separação de responsabilidades: os controllers não contêm regra de

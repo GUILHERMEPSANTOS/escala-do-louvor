@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Application.Dtos;
+﻿using EscalaDoLouvor.Application.Dtos;
 using EscalaDoLouvor.Application.Validation;
 
 namespace EscalaDoLouvor.UnitTests;
@@ -39,7 +39,7 @@ public sealed class ValidatorTests
             .ToResult();
         Assert.True(result.IsFailure);
         Assert.Equal(
-            "O campo \"keywords\" deve conter apenas textos válidos.",
+            "O campo \"palavrasChave\" deve conter apenas textos válidos.",
             result.Error!.Message);
     }
 
@@ -57,7 +57,7 @@ public sealed class ValidatorTests
     [Fact]
     public void ParseInstruments_FuncaoDesconhecidaUsaMensagemOriginal()
     {
-        var result = InputRules.ParseInstruments(["Flauta"]);
+        var result = InputRules.ConverterInstrumentos(["Flauta"]);
         Assert.True(result.IsFailure);
         Assert.Equal("Função inválida: \"Flauta\".", result.Error!.Message);
     }
@@ -65,7 +65,7 @@ public sealed class ValidatorTests
     [Fact]
     public void ParseIsoDate_FormatoErradoUsaMensagemOriginal()
     {
-        var result = InputRules.ParseIsoDate("20/12/2026", "date");
+        var result = InputRules.ConverterDataIso("20/12/2026", "date");
         Assert.True(result.IsFailure);
         Assert.Equal(
             "O campo \"date\" deve ser uma data no formato AAAA-MM-DD.",
@@ -75,7 +75,7 @@ public sealed class ValidatorTests
     [Fact]
     public void ParseIsoDate_DataInexistenteUsaMensagemOriginal()
     {
-        var result = InputRules.ParseIsoDate("2026-02-30", "date");
+        var result = InputRules.ConverterDataIso("2026-02-30", "date");
         Assert.True(result.IsFailure);
         Assert.Equal("O campo \"date\" não é uma data válida.", result.Error!.Message);
     }
@@ -87,6 +87,6 @@ public sealed class ValidatorTests
         var result = validator.Validate(new AssistantRequestDto("ask", null, null))
             .ToResult();
         Assert.True(result.IsFailure);
-        Assert.Equal("O campo \"question\" é obrigatório.", result.Error!.Message);
+        Assert.Equal("O campo \"pergunta\" é obrigatório.", result.Error!.Message);
     }
 }

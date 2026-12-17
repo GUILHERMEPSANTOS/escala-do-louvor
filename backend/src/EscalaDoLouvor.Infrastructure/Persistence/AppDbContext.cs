@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain;
+﻿using EscalaDoLouvor.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace EscalaDoLouvor.Infrastructure.Persistence;
@@ -7,13 +7,13 @@ namespace EscalaDoLouvor.Infrastructure.Persistence;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : DbContext(options)
 {
-    public DbSet<Hymn> Hymns => Set<Hymn>();
+    public DbSet<Hino> Hinos => Set<Hino>();
 
-    public DbSet<Musician> Musicians => Set<Musician>();
+    public DbSet<Musico> Musicos => Set<Musico>();
 
-    public DbSet<SundayPlan> Plans => Set<SundayPlan>();
+    public DbSet<EscalaDomingo> Escalas => Set<EscalaDomingo>();
 
-    public DbSet<VolunteerResponse> Responses => Set<VolunteerResponse>();
+    public DbSet<RespostaVoluntario> Respostas => Set<RespostaVoluntario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

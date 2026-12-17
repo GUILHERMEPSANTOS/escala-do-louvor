@@ -1,4 +1,4 @@
-using EscalaDoLouvor.Domain;
+﻿using EscalaDoLouvor.Domain;
 
 namespace EscalaDoLouvor.Application.Abstractions;
 
@@ -9,58 +9,58 @@ namespace EscalaDoLouvor.Application.Abstractions;
 /// forma determinística (ids e datas), porque o algoritmo de escala
 /// depende dessa ordem nos desempates.
 /// </summary>
-public interface IHymnRepository
+public interface IHinoRepository
 {
-    Task<IReadOnlyList<Hymn>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Hino>> GetAllAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Hymn>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Hino>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
 
-    Task<Hymn?> GetByIdAsync(int id, CancellationToken cancellationToken);
+    Task<Hino?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
     Task<int> CountAsync(CancellationToken cancellationToken);
 
-    void Add(Hymn hymn);
+    void Add(Hino hino);
 
-    void Remove(Hymn hymn);
+    void Remove(Hino hino);
 }
 
-public interface IMusicianRepository
+public interface IMusicoRepository
 {
     /// <summary>Músicos com suas indisponibilidades, ordenados por id.</summary>
-    Task<IReadOnlyList<Musician>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Musico>> GetAllAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Musician>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<Musico>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
 
-    Task<Musician?> GetByIdAsync(int id, CancellationToken cancellationToken);
+    Task<Musico?> GetByIdAsync(int id, CancellationToken cancellationToken);
 
-    void Add(Musician musician);
+    void Add(Musico musico);
 
-    void Remove(Musician musician);
+    void Remove(Musico musico);
 }
 
-public interface IPlanRepository
+public interface IEscalaRepository
 {
     /// <summary>Escalas com suas atribuições, ordenadas por data.</summary>
-    Task<IReadOnlyList<SundayPlan>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<EscalaDomingo>> GetAllAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<SundayPlan>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<EscalaDomingo>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
 
-    Task<SundayPlan?> GetByDateAsync(DateOnly date, CancellationToken cancellationToken);
+    Task<EscalaDomingo?> GetByDateAsync(DateOnly date, CancellationToken cancellationToken);
 
-    Task<bool> AnyPlanUsesHymnAsync(int hymnId, CancellationToken cancellationToken);
+    Task<bool> AnyPlanUsesHymnAsync(int hinoId, CancellationToken cancellationToken);
 
-    void Add(SundayPlan plan);
+    void Add(EscalaDomingo plan);
 
-    void Remove(SundayPlan plan);
+    void Remove(EscalaDomingo plan);
 }
 
-public interface IVolunteerResponseRepository
+public interface IRespostaVoluntarioRepository
 {
-    Task<IReadOnlyList<VolunteerResponse>> GetAllReadOnlyAsync(
+    Task<IReadOnlyList<RespostaVoluntario>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken);
 
     /// <summary>Registra a resposta substituindo a anterior do mesmo trio (data, músico, função).</summary>
-    Task ReplaceAsync(VolunteerResponse response, CancellationToken cancellationToken);
+    Task ReplaceAsync(RespostaVoluntario response, CancellationToken cancellationToken);
 }
 
 /// <summary>Confirma as mudanças e delimita transações dos casos de uso.</summary>

@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.Json;
 
 namespace EscalaDoLouvor.IntegrationTests;
@@ -17,34 +17,34 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var state = await ReadJsonAsync(response);
-        Assert.Equal(3, state.GetProperty("hymns").GetArrayLength());
-        Assert.Equal(12, state.GetProperty("musicians").GetArrayLength());
-        Assert.Equal(0, state.GetProperty("plans").GetArrayLength());
+        Assert.Equal(3, state.GetProperty("hinos").GetArrayLength());
+        Assert.Equal(12, state.GetProperty("musicos").GetArrayLength());
+        Assert.Equal(0, state.GetProperty("escalas").GetArrayLength());
     }
 
     [Fact]
     public async Task TrimestreComPoder_Gera20DeDezembroComNaUncaoDeDeusEVemCantarLouvores()
     {
-        var plans = await GenerateQuarterAsync("Poder");
-        Assert.Equal(13, plans.GetArrayLength());
-        Assert.Equal("2026-12-20", plans[0].GetProperty("date").GetString());
+        var escalas = await GenerateQuarterAsync("Poder");
+        Assert.Equal(13, escalas.GetArrayLength());
+        Assert.Equal("2026-12-20", escalas[0].GetProperty("date").GetString());
         Assert.Equal(
             [3, 2],
-            plans[0].GetProperty("hymnIds").EnumerateArray()
+            escalas[0].GetProperty("hinosIds").EnumerateArray()
                 .Select(id => id.GetInt32()).ToArray());
     }
 
     [Fact]
     public async Task ModoInvalido_RetornaErro400Estruturado()
     {
-        var response = await Client.PostAsync("/api/generate", JsonBody(new { mode = "ano", leaderWords = string.Empty }), TestContext.Current.CancellationToken);
+        var response = await Client.PostAsync("/api/generate", JsonBody(new { mode = "ano", palavraDoLider = string.Empty }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var problem = await ReadJsonAsync(response);
-        Assert.Contains("mode", problem.GetProperty("message").GetString());
-        Assert.Equal(400, problem.GetProperty("status").GetInt32());
+        var problema = await ReadJsonAsync(response);
+        Assert.Contains("mode", problema.GetProperty("message").GetString());
+        Assert.Equal(400, problema.GetProperty("status").GetInt32());
         Assert.Equal(
-            "application/problem+json",
+            "application/problema+json",
             response.Content.Headers.ContentType?.MediaType);
     }
 
@@ -53,35 +53,35 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var confirmResponse = await Client.PatchAsync("/api/plans/2026-12-20", JsonBody(new { status = "confirmed" }), TestContext.Current.CancellationToken);
+        var confirmResponse = await Client.PatchAsync("/api/escalas/2026-12-20", JsonBody(new { status = "confirmed" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, confirmResponse.StatusCode);
 
-        var plans = await GenerateQuarterAsync("Unção");
-        Assert.Equal("confirmed", plans[0].GetProperty("status").GetString());
-        Assert.Equal("Poder", plans[0].GetProperty("leaderWords").GetString());
-        Assert.Equal("Unção", plans[1].GetProperty("leaderWords").GetString());
+        var escalas = await GenerateQuarterAsync("Unção");
+        Assert.Equal("confirmed", escalas[0].GetProperty("status").GetString());
+        Assert.Equal("Poder", escalas[0].GetProperty("palavraDoLider").GetString());
+        Assert.Equal("Unção", escalas[1].GetProperty("palavraDoLider").GetString());
     }
 
     [Fact]
     public async Task NaoPosso_SugereSubstitutoDaMesmaFuncao()
     {
-        var plans = await GenerateQuarterAsync("Unção");
-        var tecladoId = plans[0].GetProperty("assignments")
+        var escalas = await GenerateQuarterAsync("Unção");
+        var tecladoId = escalas[0].GetProperty("alocacoes")
             .GetProperty("Teclado").GetInt32();
 
-        var response = await Client.PostAsync("/api/responses", JsonBody(new
+        var response = await Client.PostAsync("/api/respostas", JsonBody(new
         {
             date = "2026-12-20",
-            musicianId = tecladoId,
-            instrument = "Teclado",
+            musicoId = tecladoId,
+            instrumento = "Teclado",
             status = "cannot",
         }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var data = await ReadJsonAsync(response);
-        var suggestion = data.GetProperty("suggestion");
-        Assert.NotEqual(JsonValueKind.Null, suggestion.ValueKind);
-        Assert.NotEqual(string.Empty, suggestion.GetProperty("name").GetString());
+        var sugestao = data.GetProperty("sugestao");
+        Assert.NotEqual(JsonValueKind.Null, sugestao.ValueKind);
+        Assert.NotEqual(string.Empty, sugestao.GetProperty("name").GetString());
     }
 
     [Fact]
@@ -89,11 +89,11 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Unção");
 
-        var problemsResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "problems" }), TestContext.Current.CancellationToken);
+        var problemsResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "problemas" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, problemsResponse.StatusCode);
-        var problems = await ReadJsonAsync(problemsResponse);
+        var problemas = await ReadJsonAsync(problemsResponse);
         Assert.Equal(
-            JsonValueKind.Array, problems.GetProperty("problems").ValueKind);
+            JsonValueKind.Array, problemas.GetProperty("problemas").ValueKind);
 
         var explainResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "explain", date = "2026-12-20" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, explainResponse.StatusCode);

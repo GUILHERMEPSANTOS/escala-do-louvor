@@ -1,52 +1,52 @@
-namespace EscalaDoLouvor.Application.Dtos;
+﻿namespace EscalaDoLouvor.Application.Dtos;
 
 /// <summary>
 /// Corpos de requisição. Campos anuláveis distinguem "ausente" de
 /// "presente", como a API original fazia com <c>undefined</c>.
 /// </summary>
 public sealed record GenerateRequestDto(
-    string? Mode,
+    string? Modo,
     string? Date,
-    int? Year,
-    int? Month,
-    string? LeaderWords);
+    int? Ano,
+    int? Mes,
+    string? PalavraDoLider);
 
 public sealed record UpdatePlanRequestDto(
-    IReadOnlyList<int>? HymnIds,
-    IReadOnlyDictionary<string, int?>? Assignments,
-    string? LeaderWords,
+    IReadOnlyList<int>? HinosIds,
+    IReadOnlyDictionary<string, int?>? Alocacoes,
+    string? PalavraDoLider,
     string? Status);
 
 public sealed record HymnRequestDto(
-    string? Title,
-    string? MusicalKey,
-    string? ReferenceKey,
-    string? Lyrics,
-    IReadOnlyList<string>? Keywords);
+    string? Titulo,
+    string? TomMusical,
+    string? TomReferencia,
+    string? Letra,
+    IReadOnlyList<string>? PalavrasChave);
 
 public sealed record MusicianRequestDto(
     string? Name,
-    IReadOnlyList<string>? Instruments);
+    IReadOnlyList<string>? Instrumentos);
 
 public sealed record SetUnavailableRequestDto(
-    int? MusicianId,
-    IReadOnlyList<string>? Dates);
+    int? MusicoId,
+    IReadOnlyList<string>? Datas);
 
 public sealed record SetResponseRequestDto(
     string? Date,
-    int? MusicianId,
-    string? Instrument,
+    int? MusicoId,
+    string? Instrumento,
     string? Status);
 
 public sealed record ApplySubstituteRequestDto(
     string? Date,
-    string? Instrument,
-    int? MusicianId);
+    string? Instrumento,
+    int? MusicoId);
 
 public sealed record AssistantRequestDto(
     string? Kind,
     string? Date,
-    string? Question);
+    string? Pergunta);
 
 public sealed record ExportRequestDto(
-    IReadOnlyList<string>? Dates);
+    IReadOnlyList<string>? Datas);
