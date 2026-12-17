@@ -23,12 +23,12 @@ public static class UsoEscala
         IEnumerable<EscalaDomingo> escalas)
     {
         var uso = new Dictionary<int, UsoHino>();
-        foreach (var plan in escalas.OrderBy(plan => plan.Date))
+        foreach (var escala in escalas.OrderBy(escala => escala.Date))
         {
-            foreach (var hinoId in plan.HinosIds)
+            foreach (var hinoId in escala.HinosIds)
             {
-                var current = uso.GetValueOrDefault(hinoId, UsoHino.Empty);
-                uso[hinoId] = new UsoHino(current.VezesUsado + 1, plan.Date);
+                var atual = uso.GetValueOrDefault(hinoId, UsoHino.Empty);
+                uso[hinoId] = new UsoHino(atual.VezesUsado + 1, escala.Date);
             }
         }
 
@@ -39,12 +39,12 @@ public static class UsoEscala
         IEnumerable<EscalaDomingo> escalas)
     {
         var uso = new Dictionary<int, UsoMusico>();
-        foreach (var plan in escalas.OrderBy(plan => plan.Date))
+        foreach (var escala in escalas.OrderBy(escala => escala.Date))
         {
-            foreach (var musicoId in plan.AlocacoesPorInstrumento().Values)
+            foreach (var musicoId in escala.AlocacoesPorInstrumento().Values)
             {
-                var current = uso.GetValueOrDefault(musicoId, UsoMusico.Empty);
-                uso[musicoId] = new UsoMusico(current.VezesEscalado + 1, plan.Date);
+                var atual = uso.GetValueOrDefault(musicoId, UsoMusico.Empty);
+                uso[musicoId] = new UsoMusico(atual.VezesEscalado + 1, escala.Date);
             }
         }
 

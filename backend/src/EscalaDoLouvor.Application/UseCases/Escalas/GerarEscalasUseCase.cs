@@ -23,45 +23,45 @@ public sealed class GerarEscalasUseCase(
     TimeProvider timeProvider)
 {
     public async Task<Result<GenerateResponseDto>> ExecuteAsync(
-        GenerateRequestDto request,
+        GenerateRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<GenerateResponseDto>(validation.Error!);
         }
 
-        var sundays = DomingosPara(request);
-        if (sundays.IsFailure)
+        var domingos = DomingosPara(requisicao);
+        if (domingos.IsFailure)
         {
-            return Result.Failure<GenerateResponseDto>(sundays.Error!);
+            return Result.Failure<GenerateResponseDto>(domingos.Error!);
         }
 
-        if (sundays.Value.Count == 0)
+        if (domingos.Value.Count == 0)
         {
             return Result.Failure<GenerateResponseDto>(AppErrors.SemDomingosNoPeriodo());
         }
 
-        var allHymns = await hinos.GetAllAsync(cancellationToken);
-        var allMusicians = await musicos.GetAllAsync(cancellationToken);
-        var allPlans = await escalas.GetAllAsync(cancellationToken);
-        var targetDates = sundays.Value.ToHashSet();
+        var todosHinos = await hinos.GetAllAsync(cancellationToken);
+        var todosMusicos = await musicos.GetAllAsync(cancellationToken);
+        var todasEscalas = await escalas.GetAllAsync(cancellationToken);
+        var datasAlvo = domingos.Value.ToHashSet();
 
-        var history = allPlans.Where(plan => !targetDates.Contains(plan.Date)).ToList();
-        var input = new EntradaGeracaoEscala(
-            allHymns,
-            allMusicians,
-            allPlans,
-            EstadoMapper.MapaIndisponibilidades(allMusicians),
-            UsoEscala.HymnUsageFrom(history),
-            UsoEscala.MusicianUsageFrom(history));
+        var historico = todasEscalas.Where(escala => !datasAlvo.Contains(escala.Date)).ToList();
+        var entrada = new EntradaGeracaoEscala(
+            todosHinos,
+            todosMusicos,
+            todasEscalas,
+            EstadoMapper.MapaIndisponibilidades(todosMusicos),
+            UsoEscala.HymnUsageFrom(historico),
+            UsoEscala.MusicianUsageFrom(historico));
 
         var generated = GeradorEscala.Generate(
-            input,
-            sundays.Value,
-            InputRules.Optional(request.PalavraDoLider));
+            entrada,
+            domingos.Value,
+            InputRules.Optional(requisicao.PalavraDoLider));
         if (generated.IsFailure)
         {
             return Result.Failure<GenerateResponseDto>(generated.Error!);
@@ -69,15 +69,15 @@ public sealed class GerarEscalasUseCase(
 
         await unitOfWork.ExecuteInTransactionAsync(async () =>
         {
-            foreach (var draft in allPlans.Where(
-                plan => targetDates.Contains(plan.Date) && !plan.EstaConfirmada))
+            foreach (var draft in todasEscalas.Where(
+                escala => datasAlvo.Contains(escala.Date) && !escala.EstaConfirmada))
             {
                 escalas.Remove(draft);
             }
 
-            foreach (var plan in generated.Value.Where(plan => !plan.EstaConfirmada))
+            foreach (var escala in generated.Value.Where(escala => !escala.EstaConfirmada))
             {
-                escalas.Add(plan);
+                escalas.Add(escala);
             }
 
             await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -87,33 +87,33 @@ public sealed class GerarEscalasUseCase(
             generated.Value.Select(EstadoMapper.ToDto).ToList()));
     }
 
-    private Result<IReadOnlyList<DateOnly>> DomingosPara(GenerateRequestDto request)
+    private Result<IReadOnlyList<DateOnly>> DomingosPara(GenerateRequestDto requisicao)
     {
-        if (request.Modo == "quarter")
+        if (requisicao.Modo == "quarter")
         {
-            var date = InputRules.ConverterDataIso(request.Date, "date");
-            return date.IsFailure
-                ? Result.Failure<IReadOnlyList<DateOnly>>(date.Error!)
-                : Result.Success(CalendarioEscala.SundaysOfQuarter(date.Value));
+            var data = InputRules.ConverterDataIso(requisicao.Date, "data");
+            return data.IsFailure
+                ? Result.Failure<IReadOnlyList<DateOnly>>(data.Error!)
+                : Result.Success(CalendarioEscala.SundaysOfQuarter(data.Value));
         }
 
-        if (request.Modo == "date")
+        if (requisicao.Modo == "data")
         {
-            var date = InputRules.ConverterDataIso(request.Date, "date");
-            return date.IsFailure
-                ? Result.Failure<IReadOnlyList<DateOnly>>(date.Error!)
+            var data = InputRules.ConverterDataIso(requisicao.Date, "data");
+            return data.IsFailure
+                ? Result.Failure<IReadOnlyList<DateOnly>>(data.Error!)
                 : Result.Success<IReadOnlyList<DateOnly>>(
-                    [CalendarioEscala.SundayOfWeek(date.Value)]);
+                    [CalendarioEscala.SundayOfWeek(data.Value)]);
         }
 
-        if (request.Ano is null || request.Mes is null
-            || request.Mes < 1 || request.Mes > 12)
+        if (requisicao.Ano is null || requisicao.Mes is null
+            || requisicao.Mes < 1 || requisicao.Mes > 12)
         {
             return Result.Failure<IReadOnlyList<DateOnly>>(AppErrors.ParametrosMesInvalidos());
         }
 
-        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var hoje = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
         return Result.Success(CalendarioEscala.SundaysOfMonth(
-            request.Ano.Value, request.Mes.Value, today));
+            requisicao.Ano.Value, requisicao.Mes.Value, hoje));
     }
 }

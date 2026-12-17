@@ -12,15 +12,15 @@ public sealed class HymnRequestValidator : AbstractValidator<HymnRequestDto>
 {
     public HymnRequestValidator()
     {
-        RuleFor(request => request.Titulo)
-            .RequiredString("title", 160);
-        RuleFor(request => request.TomMusical)
+        RuleFor(requisicao => requisicao.Titulo)
+            .RequiredString("titulo", 160);
+        RuleFor(requisicao => requisicao.TomMusical)
             .OptionalString("tomMusical", 20);
-        RuleFor(request => request.TomReferencia)
+        RuleFor(requisicao => requisicao.TomReferencia)
             .OptionalString("tomReferencia", 20);
-        RuleFor(request => request.Letra)
+        RuleFor(requisicao => requisicao.Letra)
             .OptionalString("letra");
-        RuleFor(request => request.PalavrasChave)
+        RuleFor(requisicao => requisicao.PalavrasChave)
             .StringArray("palavrasChave");
     }
 }
@@ -29,9 +29,9 @@ public sealed class MusicianRequestValidator : AbstractValidator<MusicianRequest
 {
     public MusicianRequestValidator()
     {
-        RuleFor(request => request.Name)
-            .RequiredString("name", 120);
-        RuleFor(request => request.Instrumentos)
+        RuleFor(requisicao => requisicao.Name)
+            .RequiredString("nome", 120);
+        RuleFor(requisicao => requisicao.Instrumentos)
             .StringArray("instruments", maxItems: 6);
     }
 }
@@ -40,10 +40,10 @@ public sealed class GenerateRequestValidator : AbstractValidator<GenerateRequest
 {
     public GenerateRequestValidator()
     {
-        RuleFor(request => request.Modo)
-            .Must(mode => mode is "quarter" or "month" or "date")
-            .WithMessage("O campo \"mode\" deve ser \"quarter\", \"month\" ou \"date\".");
-        RuleFor(request => request.PalavraDoLider)
+        RuleFor(requisicao => requisicao.Modo)
+            .Must(modo => modo is "quarter" or "mes" or "data")
+            .WithMessage("O campo \"modo\" deve ser \"quarter\", \"mes\" ou \"data\".");
+        RuleFor(requisicao => requisicao.PalavraDoLider)
             .OptionalString("palavraDoLider", 200);
     }
 }
@@ -52,9 +52,9 @@ public sealed class UpdatePlanRequestValidator : AbstractValidator<UpdatePlanReq
 {
     public UpdatePlanRequestValidator()
     {
-        RuleFor(request => request.PalavraDoLider)
+        RuleFor(requisicao => requisicao.PalavraDoLider)
             .OptionalString("palavraDoLider", 200);
-        RuleFor(request => request.Status)
+        RuleFor(requisicao => requisicao.Status)
             .Must(status => status is null or "draft" or "confirmed")
             .WithMessage("O campo \"status\" deve ser \"draft\" ou \"confirmed\".");
     }
@@ -65,11 +65,11 @@ public sealed class SetUnavailableRequestValidator
 {
     public SetUnavailableRequestValidator()
     {
-        RuleFor(request => request.MusicoId)
+        RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
             .WithMessage("O campo \"musicoId\" deve ser um número inteiro.");
-        RuleFor(request => request.Datas)
-            .StringArray("dates");
+        RuleFor(requisicao => requisicao.Datas)
+            .StringArray("datas");
     }
 }
 
@@ -77,7 +77,7 @@ public sealed class SetResponseRequestValidator : AbstractValidator<SetResponseR
 {
     public SetResponseRequestValidator()
     {
-        RuleFor(request => request.MusicoId)
+        RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
             .WithMessage("O campo \"musicoId\" deve ser um número inteiro.");
     }
@@ -88,7 +88,7 @@ public sealed class ApplySubstituteRequestValidator
 {
     public ApplySubstituteRequestValidator()
     {
-        RuleFor(request => request.MusicoId)
+        RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
             .WithMessage("O campo \"musicoId\" deve ser um número inteiro.");
     }
@@ -98,16 +98,16 @@ public sealed class AssistantRequestValidator : AbstractValidator<AssistantReque
 {
     public AssistantRequestValidator()
     {
-        RuleFor(request => request.Kind)
-            .Must(kind => kind is "problemas" or "explain" or "ask" or "whatsapp")
+        RuleFor(requisicao => requisicao.Kind)
+            .Must(tipo => tipo is "problemas" or "explain" or "ask" or "whatsapp")
             .WithMessage(
-                "O campo \"kind\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".");
-        RuleFor(request => request.Date)
-            .RequiredString("date", 10)
-            .When(request => request.Kind is "explain" or "whatsapp");
-        RuleFor(request => request.Pergunta)
+                "O campo \"tipo\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".");
+        RuleFor(requisicao => requisicao.Date)
+            .RequiredString("data", 10)
+            .When(requisicao => requisicao.Kind is "explain" or "whatsapp");
+        RuleFor(requisicao => requisicao.Pergunta)
             .RequiredString("pergunta", 500)
-            .When(request => request.Kind is "ask");
+            .When(requisicao => requisicao.Kind is "ask");
     }
 }
 
@@ -115,7 +115,7 @@ public sealed class ExportRequestValidator : AbstractValidator<ExportRequestDto>
 {
     public ExportRequestValidator()
     {
-        RuleFor(request => request.Datas)
-            .StringArray("dates");
+        RuleFor(requisicao => requisicao.Datas)
+            .StringArray("datas");
     }
 }

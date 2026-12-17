@@ -1,4 +1,4 @@
-using ClosedXML.Excel;
+﻿using ClosedXML.Excel;
 using EscalaDoLouvor.Application.Abstractions;
 
 namespace EscalaDoLouvor.Infrastructure.Excel;
@@ -27,10 +27,10 @@ public sealed class ClosedXmlExcelExporter : IExcelExporter
 
     private static void AddSheet(
         XLWorkbook workbook,
-        string name,
+        string nome,
         IReadOnlyList<IReadOnlyList<string>> rows)
     {
-        var sheet = workbook.Worksheets.Add(name);
+        var sheet = workbook.Worksheets.Add(nome);
         for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
         {
             var row = rows[rowIndex];

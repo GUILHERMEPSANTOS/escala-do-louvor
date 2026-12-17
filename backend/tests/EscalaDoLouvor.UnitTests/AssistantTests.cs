@@ -20,19 +20,19 @@ public sealed class AssistantTests
         };
 
     private static EscalaDomingo Plan(
-        string date,
+        string data,
         IReadOnlyList<int> hinosIds,
         IReadOnlyDictionary<Instrumento, int> alocacoes,
         bool confirmed = false)
     {
-        var plan = EscalaDomingo.CriarRascunho(
-            DateOnly.Parse(date), "Unção", hinosIds, alocacoes).Value;
+        var escala = EscalaDomingo.CriarRascunho(
+            DateOnly.Parse(data), "Unção", hinosIds, alocacoes).Value;
         if (confirmed)
         {
-            plan.Confirmar(DateTimeOffset.UtcNow);
+            escala.Confirmar(DateTimeOffset.UtcNow);
         }
 
-        return plan;
+        return escala;
     }
 
     private static ContextoAssistente Context(
@@ -121,9 +121,9 @@ public sealed class AssistantTests
     {
         var contexto = Context([Plan("2026-12-20", [3, 1], Team)]);
 
-        var lines = ExplicadorEscala.ExplicarEscala(contexto, new DateOnly(2026, 12, 20));
-        Assert.Contains("Na unção de Deus", lines[0]);
-        Assert.Contains("Unção", lines[0]);
+        var linhas = ExplicadorEscala.ExplicarEscala(contexto, new DateOnly(2026, 12, 20));
+        Assert.Contains("Na unção de Deus", linhas[0]);
+        Assert.Contains("Unção", linhas[0]);
     }
 
     [Fact]
@@ -144,9 +144,9 @@ public sealed class AssistantTests
     {
         var contexto = Context([Plan("2026-12-20", [3, 1], Team, confirmed: true)]);
 
-        var text = ConstrutorResumoWhatsApp.Build(contexto, new DateOnly(2026, 12, 20));
-        Assert.Contains("Na unção de Deus — tom F", text);
-        Assert.Contains("Ele é exaltado — tom G", text);
-        Assert.Contains("Teclado: André", text);
+        var texto = ConstrutorResumoWhatsApp.Build(contexto, new DateOnly(2026, 12, 20));
+        Assert.Contains("Na unção de Deus — tom F", texto);
+        Assert.Contains("Ele é exaltado — tom G", texto);
+        Assert.Contains("Teclado: André", texto);
     }
 }

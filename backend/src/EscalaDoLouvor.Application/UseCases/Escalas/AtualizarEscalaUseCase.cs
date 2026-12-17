@@ -9,7 +9,7 @@ using FluentValidation;
 namespace EscalaDoLouvor.Application.UseCases;
 
 /// <summary>
-/// Ajuste manual de um domingo (PATCH /api/escalas/{date}): hinos, equipe,
+/// Ajuste manual de um domingo (PATCH /api/escalas/{data}): hinos, equipe,
 /// palavra do líder e status. A data é ajustada para o domingo da semana.
 /// Todas as validações acontecem antes de aplicar qualquer mudança.
 /// </summary>
@@ -22,34 +22,34 @@ public sealed class AtualizarEscalaUseCase(
     TimeProvider timeProvider)
 {
     public async Task<Result<SundayPlanDto>> ExecuteAsync(
-        string date,
-        UpdatePlanRequestDto request,
+        string data,
+        UpdatePlanRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<SundayPlanDto>(validation.Error!);
         }
 
-        var parsedDate = InputRules.ConverterDataIso(date, "date");
+        var parsedDate = InputRules.ConverterDataIso(data, "data");
         if (parsedDate.IsFailure)
         {
             return Result.Failure<SundayPlanDto>(parsedDate.Error!);
         }
 
-        var sunday = CalendarioEscala.SundayOfWeek(parsedDate.Value);
-        var plan = await escalas.GetByDateAsync(sunday, cancellationToken);
-        if (plan is null)
+        var domingo = CalendarioEscala.SundayOfWeek(parsedDate.Value);
+        var escala = await escalas.GetByDateAsync(domingo, cancellationToken);
+        if (escala is null)
         {
             return Result.Failure<SundayPlanDto>(AppErrors.EscalaNaoEncontrada());
         }
 
         IReadOnlyList<int>? hinosIds = null;
-        if (request.HinosIds is not null)
+        if (requisicao.HinosIds is not null)
         {
-            var checkedHymns = await ValidarHinosIdsAsync(request.HinosIds, cancellationToken);
+            var checkedHymns = await ValidarHinosIdsAsync(requisicao.HinosIds, cancellationToken);
             if (checkedHymns.IsFailure)
             {
                 return Result.Failure<SundayPlanDto>(checkedHymns.Error!);
@@ -59,10 +59,10 @@ public sealed class AtualizarEscalaUseCase(
         }
 
         IReadOnlyDictionary<Instrumento, int>? alocacoes = null;
-        if (request.Alocacoes is not null)
+        if (requisicao.Alocacoes is not null)
         {
             var checkedAssignments = await assignmentValidator.ValidateAsync(
-                request.Alocacoes, cancellationToken);
+                requisicao.Alocacoes, cancellationToken);
             if (checkedAssignments.IsFailure)
             {
                 return Result.Failure<SundayPlanDto>(checkedAssignments.Error!);
@@ -73,30 +73,30 @@ public sealed class AtualizarEscalaUseCase(
 
         if (hinosIds is not null)
         {
-            plan.SubstituirHinos(hinosIds);
+            escala.SubstituirHinos(hinosIds);
         }
 
         if (alocacoes is not null)
         {
-            plan.SubstituirAlocacoes(alocacoes);
+            escala.SubstituirAlocacoes(alocacoes);
         }
 
-        if (request.PalavraDoLider is not null)
+        if (requisicao.PalavraDoLider is not null)
         {
-            plan.DefinirPalavraDoLider(request.PalavraDoLider);
+            escala.DefinirPalavraDoLider(requisicao.PalavraDoLider);
         }
 
-        if (request.Status == "confirmed")
+        if (requisicao.Status == "confirmed")
         {
-            plan.Confirmar(timeProvider.GetUtcNow());
+            escala.Confirmar(timeProvider.GetUtcNow());
         }
-        else if (request.Status == "draft")
+        else if (requisicao.Status == "draft")
         {
-            plan.ReabrirRascunho();
+            escala.ReabrirRascunho();
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success(EstadoMapper.ToDto(plan));
+        return Result.Success(EstadoMapper.ToDto(escala));
     }
 
     private async Task<Result<IReadOnlyList<int>>> ValidarHinosIdsAsync(
@@ -106,14 +106,14 @@ public sealed class AtualizarEscalaUseCase(
         if (hinosIds.Count != 2)
         {
             return Result.Failure<IReadOnlyList<int>>(Error.Validation(
-                "plan.hymn_ids_count",
+                "escala.hymn_ids_count",
                 "O campo \"hinosIds\" deve ter exatamente 2 hinos."));
         }
 
         if (hinosIds[0] == hinosIds[1])
         {
             return Result.Failure<IReadOnlyList<int>>(Error.Validation(
-                "plan.hymns_distinct",
+                "escala.hymns_distinct",
                 "Escolha 2 hinos diferentes para o domingo."));
         }
 

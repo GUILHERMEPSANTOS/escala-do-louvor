@@ -28,40 +28,40 @@ public static class GeradorEscala
     /// preservados exatamente como estão; só os rascunhos são remontados.
     /// </summary>
     public static Result<IReadOnlyList<EscalaDomingo>> Generate(
-        EntradaGeracaoEscala input,
-        IReadOnlyList<DateOnly> sundays,
+        EntradaGeracaoEscala entrada,
+        IReadOnlyList<DateOnly> domingos,
         string palavraDoLider)
     {
-        var existingByDate = input.ExistingPlans.ToDictionary(plan => plan.Date);
-        var hymnUsage = input.Hinos.ToDictionary(
+        var existingByDate = entrada.ExistingPlans.ToDictionary(escala => escala.Date);
+        var hymnUsage = entrada.Hinos.ToDictionary(
             hino => hino.Id,
-            hino => input.InitialHymnUsage.GetValueOrDefault(hino.Id, UsoHino.Empty));
-        var musicianUsage = input.Musicos.ToDictionary(
+            hino => entrada.InitialHymnUsage.GetValueOrDefault(hino.Id, UsoHino.Empty));
+        var musicianUsage = entrada.Musicos.ToDictionary(
             musico => musico.Id,
-            musico => input.InitialMusicianUsage.GetValueOrDefault(
+            musico => entrada.InitialMusicianUsage.GetValueOrDefault(
                 musico.Id, UsoMusico.Empty));
 
         var escalas = new List<EscalaDomingo>();
-        foreach (var date in sundays.OrderBy(sunday => sunday))
+        foreach (var data in domingos.OrderBy(domingo => domingo))
         {
-            if (existingByDate.TryGetValue(date, out var existing) && existing.EstaConfirmada)
+            if (existingByDate.TryGetValue(data, out var existente) && existente.EstaConfirmada)
             {
-                escalas.Add(existing);
-                RegisterUsage(existing, hymnUsage, musicianUsage);
+                escalas.Add(existente);
+                RegisterUsage(existente, hymnUsage, musicianUsage);
                 continue;
             }
 
-            var picked = PickHymns(input.Hinos, hymnUsage, palavraDoLider);
-            if (picked.IsFailure)
+            var escolhidos = PickHymns(entrada.Hinos, hymnUsage, palavraDoLider);
+            if (escolhidos.IsFailure)
             {
-                return Result.Failure<IReadOnlyList<EscalaDomingo>>(picked.Error!);
+                return Result.Failure<IReadOnlyList<EscalaDomingo>>(escolhidos.Error!);
             }
 
             var created = EscalaDomingo.CriarRascunho(
-                date,
+                data,
                 palavraDoLider,
-                picked.Value,
-                BuildTeam(input.Musicos, musicianUsage, date, input.Indisponiveis));
+                escolhidos.Value,
+                BuildTeam(entrada.Musicos, musicianUsage, data, entrada.Indisponiveis));
             if (created.IsFailure)
             {
                 return Result.Failure<IReadOnlyList<EscalaDomingo>>(created.Error!);
@@ -131,7 +131,7 @@ public static class GeradorEscala
     public static IReadOnlyDictionary<Instrumento, int> BuildTeam(
         IReadOnlyList<Musico> musicos,
         IReadOnlyDictionary<int, UsoMusico> uso,
-        DateOnly date,
+        DateOnly data,
         IReadOnlyDictionary<int, IReadOnlySet<DateOnly>> indisponiveis)
     {
         var alocacoes = new Dictionary<Instrumento, int>();
@@ -143,8 +143,8 @@ public static class GeradorEscala
                 .Where(musico =>
                     musico.Toca(instrumento)
                     && !alreadyAssigned.Contains(musico.Id)
-                    && !(indisponiveis.TryGetValue(musico.Id, out var dates)
-                        && dates.Contains(date)))
+                    && !(indisponiveis.TryGetValue(musico.Id, out var datas)
+                        && datas.Contains(data)))
                 .OrderBy(musico =>
                     uso.GetValueOrDefault(musico.Id, UsoMusico.Empty).VezesEscalado)
                 .ThenBy(
@@ -164,21 +164,21 @@ public static class GeradorEscala
     }
 
     private static void RegisterUsage(
-        EscalaDomingo plan,
+        EscalaDomingo escala,
         Dictionary<int, UsoHino> hymnUsage,
         Dictionary<int, UsoMusico> musicianUsage)
     {
-        foreach (var hinoId in plan.HinosIds)
+        foreach (var hinoId in escala.HinosIds)
         {
-            var current = hymnUsage.GetValueOrDefault(hinoId, UsoHino.Empty);
-            hymnUsage[hinoId] = new UsoHino(current.VezesUsado + 1, plan.Date);
+            var atual = hymnUsage.GetValueOrDefault(hinoId, UsoHino.Empty);
+            hymnUsage[hinoId] = new UsoHino(atual.VezesUsado + 1, escala.Date);
         }
 
-        foreach (var musicoId in plan.AlocacoesPorInstrumento().Values)
+        foreach (var musicoId in escala.AlocacoesPorInstrumento().Values)
         {
-            var current = musicianUsage.GetValueOrDefault(musicoId, UsoMusico.Empty);
+            var atual = musicianUsage.GetValueOrDefault(musicoId, UsoMusico.Empty);
             musicianUsage[musicoId] =
-                new UsoMusico(current.VezesEscalado + 1, plan.Date);
+                new UsoMusico(atual.VezesEscalado + 1, escala.Date);
         }
     }
 }

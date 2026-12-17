@@ -11,53 +11,53 @@ public static partial class PerguntasAssistente
 {
     public static string Resposta(ContextoAssistente contexto, string pergunta)
     {
-        var text = NormalizadorTexto.Normalize(pergunta);
+        var texto = NormalizadorTexto.Normalize(pergunta);
         var escalas = contexto.EscalasOrdenadas();
-        var next = escalas.FirstOrDefault(plan => plan.Date >= contexto.Today)
+        var proximo = escalas.FirstOrDefault(escala => escala.Date >= contexto.Today)
             ?? escalas.LastOrDefault();
 
-        if (text.Contains("sobrecarreg", StringComparison.Ordinal))
+        if (texto.Contains("sobrecarreg", StringComparison.Ordinal))
         {
             return ResponderSobrecarga(contexto);
         }
 
-        if (text.Contains("problema", StringComparison.Ordinal)
-            || text.Contains("errado", StringComparison.Ordinal)
-            || text.Contains("conferir", StringComparison.Ordinal))
+        if (texto.Contains("problema", StringComparison.Ordinal)
+            || texto.Contains("errado", StringComparison.Ordinal)
+            || texto.Contains("conferir", StringComparison.Ordinal))
         {
             return ResponderProblemas(contexto);
         }
 
-        if (text.Contains("por que", StringComparison.Ordinal)
-            || text.Contains("porque", StringComparison.Ordinal)
-            || text.Contains("explica", StringComparison.Ordinal))
+        if (texto.Contains("por que", StringComparison.Ordinal)
+            || texto.Contains("porque", StringComparison.Ordinal)
+            || texto.Contains("explica", StringComparison.Ordinal))
         {
-            return next is null
+            return proximo is null
                 ? "Ainda não há escala montada para explicar."
-                : $"Sobre o domingo {DetectorProblemas.FormatarData(next.Date)}:\n{string.Join("\n", ExplicadorEscala.ExplicarEscala(contexto, next.Date))}";
+                : $"Sobre o domingo {DetectorProblemas.FormatarData(proximo.Date)}:\n{string.Join("\n", ExplicadorEscala.ExplicarEscala(contexto, proximo.Date))}";
         }
 
-        if (text.Contains("whatsapp", StringComparison.Ordinal)
-            || text.Contains("resumo", StringComparison.Ordinal)
-            || text.Contains("mensagem", StringComparison.Ordinal))
+        if (texto.Contains("whatsapp", StringComparison.Ordinal)
+            || texto.Contains("resumo", StringComparison.Ordinal)
+            || texto.Contains("mensagem", StringComparison.Ordinal))
         {
-            return next is null
+            return proximo is null
                 ? "Ainda não há escala montada para resumir."
-                : ConstrutorResumoWhatsApp.Build(contexto, next.Date);
+                : ConstrutorResumoWhatsApp.Build(contexto, proximo.Date);
         }
 
-        if (text.Contains("hino", StringComparison.Ordinal)
-            || text.Contains("suger", StringComparison.Ordinal))
+        if (texto.Contains("hino", StringComparison.Ordinal)
+            || texto.Contains("suger", StringComparison.Ordinal))
         {
             return ResponderSugestaoHinos(contexto, pergunta);
         }
 
-        if (next is not null)
+        if (proximo is not null)
         {
             var titles = string.Join(
                 " e ",
-                next.HinosIds.Select(id => $"\"{contexto.HinoPorId(id)?.Titulo ?? "hino"}\""));
-            return $"O próximo domingo é {DetectorProblemas.FormatarData(next.Date)}, com {titles} ({(next.EstaConfirmada ? "confirmado" : "ainda rascunho")}). Posso explicar a escala, conferir problemas ou montar o resumo para o WhatsApp — é só pedir.";
+                proximo.HinosIds.Select(id => $"\"{contexto.HinoPorId(id)?.Titulo ?? "hino"}\""));
+            return $"O próximo domingo é {DetectorProblemas.FormatarData(proximo.Date)}, com {titles} ({(proximo.EstaConfirmada ? "confirmado" : "ainda rascunho")}). Posso explicar a escala, conferir problemas ou montar o resumo para o WhatsApp — é só pedir.";
         }
 
         return "Ainda não há escalas montadas. Monte o primeiro trimestre na aba Escalas e eu ajudo a conferir tudo.";
@@ -96,11 +96,11 @@ public static partial class PerguntasAssistente
     {
         // Extrai o tema da pergunta ("sugere um hino sobre fé" → "fé"),
         // como na expressão regular original: só a primeira ocorrência.
-        var words = ThemePrefixRegex().Replace(pergunta, string.Empty, 1);
+        var palavras = ThemePrefixRegex().Replace(pergunta, string.Empty, 1);
         var ranked = contexto.Hinos
             .Select(hino => (
                 Hino: hino,
-                Score: CombinadorPalavraDoLider.Score(hino, words),
+                Score: CombinadorPalavraDoLider.Score(hino, palavras),
                 Count: contexto.ContagemHino(hino.Id)))
             .OrderByDescending(item => item.Score)
             .ThenBy(item => item.Count)
@@ -112,7 +112,7 @@ public static partial class PerguntasAssistente
         }
 
         var matchNote = first.Score > 0 ? " (combina com a palavra)" : string.Empty;
-        return $"Para \"{words.Trim()}\", minha sugestão é \"{first.Hino.Titulo}\"{matchNote}, usado {first.Count} vez(es) no período.";
+        return $"Para \"{palavras.Trim()}\", minha sugestão é \"{first.Hino.Titulo}\"{matchNote}, usado {first.Count} vez(es) no período.";
     }
 
     [GeneratedRegex(@".*?(?:palavra|sobre|de)\s+", RegexOptions.IgnoreCase)]

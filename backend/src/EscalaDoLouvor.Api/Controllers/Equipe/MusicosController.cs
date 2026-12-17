@@ -17,11 +17,11 @@ public sealed class MusicosController(
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] MusicianRequestDto request,
+        [FromBody] MusicianRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await createMusician.ExecuteAsync(request, cancellationToken);
-        return result.ToActionResult(HttpContext, StatusCodes.Status201Created);
+        var resultado = await createMusician.ExecuteAsync(requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext, StatusCodes.Status201Created);
     }
 
     [HttpPut("{id}")]
@@ -30,11 +30,11 @@ public sealed class MusicosController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
         string id,
-        [FromBody] MusicianRequestDto request,
+        [FromBody] MusicianRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await updateMusician.ExecuteAsync(id, request, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await updateMusician.ExecuteAsync(id, requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 
     [HttpDelete("{id}")]
@@ -44,7 +44,7 @@ public sealed class MusicosController(
         string id,
         CancellationToken cancellationToken)
     {
-        var result = await deleteMusician.ExecuteAsync(id, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await deleteMusician.ExecuteAsync(id, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

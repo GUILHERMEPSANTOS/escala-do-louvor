@@ -22,10 +22,10 @@ public sealed class AssistenteUseCase(
     TimeProvider timeProvider)
 {
     public async Task<Result<AssistantProblemsDto>> ProblemasAsync(
-        AssistantRequestDto request,
+        AssistantRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var contexto = await MontarContextoAsync(request, cancellationToken);
+        var contexto = await MontarContextoAsync(requisicao, cancellationToken);
         return contexto.IsFailure
             ? Result.Failure<AssistantProblemsDto>(contexto.Error!)
             : Result.Success(new AssistantProblemsDto(
@@ -35,55 +35,55 @@ public sealed class AssistenteUseCase(
     }
 
     public async Task<Result<AssistantExplainDto>> ExplicarAsync(
-        AssistantRequestDto request,
+        AssistantRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var contexto = await MontarContextoAsync(request, cancellationToken);
+        var contexto = await MontarContextoAsync(requisicao, cancellationToken);
         if (contexto.IsFailure)
         {
             return Result.Failure<AssistantExplainDto>(contexto.Error!);
         }
 
-        var date = DomingoPara(request);
-        return date.IsFailure
-            ? Result.Failure<AssistantExplainDto>(date.Error!)
+        var data = DomingoPara(requisicao);
+        return data.IsFailure
+            ? Result.Failure<AssistantExplainDto>(data.Error!)
             : Result.Success(new AssistantExplainDto(
-                ExplicadorEscala.ExplicarEscala(contexto.Value, date.Value)));
+                ExplicadorEscala.ExplicarEscala(contexto.Value, data.Value)));
     }
 
     public async Task<Result<AssistantAskDto>> PerguntarAsync(
-        AssistantRequestDto request,
+        AssistantRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var contexto = await MontarContextoAsync(request, cancellationToken);
+        var contexto = await MontarContextoAsync(requisicao, cancellationToken);
         return contexto.IsFailure
             ? Result.Failure<AssistantAskDto>(contexto.Error!)
             : Result.Success(new AssistantAskDto(
-                PerguntasAssistente.Resposta(contexto.Value, request.Pergunta!)));
+                PerguntasAssistente.Resposta(contexto.Value, requisicao.Pergunta!)));
     }
 
     public async Task<Result<AssistantWhatsAppDto>> WhatsAppAsync(
-        AssistantRequestDto request,
+        AssistantRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var contexto = await MontarContextoAsync(request, cancellationToken);
+        var contexto = await MontarContextoAsync(requisicao, cancellationToken);
         if (contexto.IsFailure)
         {
             return Result.Failure<AssistantWhatsAppDto>(contexto.Error!);
         }
 
-        var date = DomingoPara(request);
-        return date.IsFailure
-            ? Result.Failure<AssistantWhatsAppDto>(date.Error!)
+        var data = DomingoPara(requisicao);
+        return data.IsFailure
+            ? Result.Failure<AssistantWhatsAppDto>(data.Error!)
             : Result.Success(new AssistantWhatsAppDto(
-                ConstrutorResumoWhatsApp.Build(contexto.Value, date.Value)));
+                ConstrutorResumoWhatsApp.Build(contexto.Value, data.Value)));
     }
 
     private async Task<Result<ContextoAssistente>> MontarContextoAsync(
-        AssistantRequestDto request,
+        AssistantRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
@@ -99,9 +99,9 @@ public sealed class AssistenteUseCase(
         return Result.Success(contexto);
     }
 
-    private static Result<DateOnly> DomingoPara(AssistantRequestDto request)
+    private static Result<DateOnly> DomingoPara(AssistantRequestDto requisicao)
     {
-        var parsed = InputRules.ConverterDataIso(request.Date, "date");
+        var parsed = InputRules.ConverterDataIso(requisicao.Date, "data");
         return parsed.IsFailure
             ? Result.Failure<DateOnly>(parsed.Error!)
             : Result.Success(CalendarioEscala.SundayOfWeek(parsed.Value));

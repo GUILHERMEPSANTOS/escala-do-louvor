@@ -6,9 +6,9 @@ namespace EscalaDoLouvor.Domain;
 /// <summary>Normalização de texto para comparações sem acento nem caixa.</summary>
 public static class NormalizadorTexto
 {
-    public static string Normalize(string text)
+    public static string Normalize(string texto)
     {
-        var decomposed = text.ToLowerInvariant().Normalize(NormalizationForm.FormD);
+        var decomposed = texto.ToLowerInvariant().Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(decomposed.Length);
         foreach (var character in decomposed)
         {
@@ -32,15 +32,15 @@ public static class CombinadorPalavraDoLider
     /// </summary>
     public static int Score(Hino hino, string palavraDoLider)
     {
-        var words = NormalizadorTexto.Normalize(palavraDoLider)
+        var palavras = NormalizadorTexto.Normalize(palavraDoLider)
             .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0)
+        if (palavras.Length == 0)
         {
             return 0;
         }
 
         var haystack = NormalizadorTexto.Normalize(
             $"{string.Join(" ", hino.PalavrasChave)} {hino.Letra}");
-        return words.Count(word => haystack.Contains(word, StringComparison.Ordinal));
+        return palavras.Count(palavra => haystack.Contains(palavra, StringComparison.Ordinal));
     }
 }

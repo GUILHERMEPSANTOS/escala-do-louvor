@@ -21,14 +21,14 @@ public sealed class Hino
 
     private Hino(
         int id,
-        string title,
+        string titulo,
         string tomMusical,
         string tomReferencia,
         string letra,
         IEnumerable<string> palavrasChave)
     {
         Id = id;
-        Titulo = title;
+        Titulo = titulo;
         TomMusical = tomMusical;
         TomReferencia = tomReferencia;
         Letra = letra;
@@ -50,36 +50,36 @@ public sealed class Hino
     public IReadOnlyList<string> PalavrasChave => _keywords;
 
     public static Result<Hino> Create(
-        string title,
+        string titulo,
         string tomMusical,
         string tomReferencia,
         string letra,
         IEnumerable<string> palavrasChave,
         int id = 0)
     {
-        var error = ValidateTitle(title);
-        if (error is not null)
+        var erro = ValidateTitle(titulo);
+        if (erro is not null)
         {
-            return Result.Failure<Hino>(error);
+            return Result.Failure<Hino>(erro);
         }
 
-        return Result.Success(new Hino(id, title, tomMusical, tomReferencia, letra, palavrasChave));
+        return Result.Success(new Hino(id, titulo, tomMusical, tomReferencia, letra, palavrasChave));
     }
 
     public Result Update(
-        string title,
+        string titulo,
         string tomMusical,
         string tomReferencia,
         string letra,
         IEnumerable<string> palavrasChave)
     {
-        var error = ValidateTitle(title);
-        if (error is not null)
+        var erro = ValidateTitle(titulo);
+        if (erro is not null)
         {
-            return Result.Failure(error);
+            return Result.Failure(erro);
         }
 
-        Titulo = title;
+        Titulo = titulo;
         TomMusical = tomMusical;
         TomReferencia = tomReferencia;
         Letra = letra;
@@ -88,8 +88,8 @@ public sealed class Hino
         return Result.Success();
     }
 
-    private static Error? ValidateTitle(string title) =>
-        string.IsNullOrWhiteSpace(title)
-            ? Error.Validation("hino.title_required", "O campo \"title\" é obrigatório.")
+    private static Error? ValidateTitle(string titulo) =>
+        string.IsNullOrWhiteSpace(titulo)
+            ? Error.Validation("hino.title_required", "O campo \"titulo\" é obrigatório.")
             : null;
 }

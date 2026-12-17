@@ -22,45 +22,45 @@ public sealed class ExportarExcelUseCase(
     public const string FileName = "escala-hinos-de-domingo.xlsx";
 
     public async Task<Result<byte[]>> ExecuteAsync(
-        ExportRequestDto? request,
+        ExportRequestDto? requisicao,
         CancellationToken cancellationToken)
     {
-        var dates = new List<DateOnly>();
-        if (request is not null)
+        var datas = new List<DateOnly>();
+        if (requisicao is not null)
         {
-            var validation = (await validator.ValidateAsync(request, cancellationToken))
+            var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
                 .ToResult();
             if (validation.IsFailure)
             {
                 return Result.Failure<byte[]>(validation.Error!);
             }
 
-            foreach (var raw in InputRules.ItensAparados(request.Datas))
+            foreach (var bruto in InputRules.ItensAparados(requisicao.Datas))
             {
-                var parsed = InputRules.ConverterDataIso(raw, "dates");
+                var parsed = InputRules.ConverterDataIso(bruto, "datas");
                 if (parsed.IsFailure)
                 {
                     return Result.Failure<byte[]>(parsed.Error!);
                 }
 
-                dates.Add(parsed.Value);
+                datas.Add(parsed.Value);
             }
         }
 
-        var allHymns = await hinos.GetAllReadOnlyAsync(cancellationToken);
-        var allMusicians = await musicos.GetAllReadOnlyAsync(cancellationToken);
-        var allPlans = await escalas.GetAllReadOnlyAsync(cancellationToken);
+        var todosHinos = await hinos.GetAllReadOnlyAsync(cancellationToken);
+        var todosMusicos = await musicos.GetAllReadOnlyAsync(cancellationToken);
+        var todasEscalas = await escalas.GetAllReadOnlyAsync(cancellationToken);
 
-        var exportedPlans = (dates.Count == 0
-                ? allPlans
-                : allPlans.Where(plan => dates.Contains(plan.Date)).ToList())
-            .OrderBy(plan => plan.Date)
+        var exportedPlans = (datas.Count == 0
+                ? todasEscalas
+                : todasEscalas.Where(escala => datas.Contains(escala.Date)).ToList())
+            .OrderBy(escala => escala.Date)
             .ToList();
 
         var bytes = exporter.Export(
-            LinhasExcel.Escala(exportedPlans, allHymns, allMusicians),
-            LinhasExcel.Repertorio(allHymns, UsoEscala.HymnUsageFrom(allPlans)),
-            LinhasExcel.Equipe(allMusicians, UsoEscala.MusicianUsageFrom(allPlans)));
+            LinhasExcel.Escala(exportedPlans, todosHinos, todosMusicos),
+            LinhasExcel.Repertorio(todosHinos, UsoEscala.HymnUsageFrom(todasEscalas)),
+            LinhasExcel.Equipe(todosMusicos, UsoEscala.MusicianUsageFrom(todasEscalas)));
         return Result.Success(bytes);
     }
 }

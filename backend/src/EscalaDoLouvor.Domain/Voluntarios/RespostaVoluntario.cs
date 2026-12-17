@@ -19,12 +19,12 @@ public sealed class RespostaVoluntario
     }
 
     public RespostaVoluntario(
-        DateOnly date,
+        DateOnly data,
         int musicoId,
         Instrumento instrumento,
         StatusResposta status)
     {
-        Date = date;
+        Date = data;
         MusicoId = musicoId;
         Instrumento = instrumento;
         Status = status;

@@ -18,26 +18,26 @@ public sealed record ContextoAssistente(
     public Musico? MusicoPorId(int id) =>
         Musicos.FirstOrDefault(musico => musico.Id == id);
 
-    public EscalaDomingo? EscalaPorData(DateOnly date) =>
-        Escalas.FirstOrDefault(plan => plan.Date == date);
+    public EscalaDomingo? EscalaPorData(DateOnly data) =>
+        Escalas.FirstOrDefault(escala => escala.Date == data);
 
     public IReadOnlyList<EscalaDomingo> EscalasOrdenadas() =>
-        Escalas.OrderBy(plan => plan.Date).ToList();
+        Escalas.OrderBy(escala => escala.Date).ToList();
 
     /// <summary>Quantos domingos a pessoa aparece nas escalas do contexto.</summary>
     public int ContagemEscalacoes(int musicoId) => Escalas.Count(
-        plan => plan.AlocacoesPorInstrumento().Values.Contains(musicoId));
+        escala => escala.AlocacoesPorInstrumento().Values.Contains(musicoId));
 
     /// <summary>Quantas vezes o hino aparece nas escalas do contexto.</summary>
-    public int ContagemHino(int hinoId) => Escalas.Count(plan => plan.HinosIds.Contains(hinoId));
+    public int ContagemHino(int hinoId) => Escalas.Count(escala => escala.HinosIds.Contains(hinoId));
 
     /// <summary>Datas em que a pessoa respondeu "Não posso".</summary>
     public IReadOnlySet<DateOnly> DatasRecusadas(int musicoId) => Respostas
-        .Where(response =>
-            response.MusicoId == musicoId && response.Status == StatusResposta.Cannot)
-        .Select(response => response.Date)
+        .Where(resposta =>
+            resposta.MusicoId == musicoId && resposta.Status == StatusResposta.Cannot)
+        .Select(resposta => resposta.Date)
         .ToHashSet();
 
-    public bool EstaIndisponivel(int musicoId, DateOnly date) =>
-        Indisponiveis.TryGetValue(musicoId, out var dates) && dates.Contains(date);
+    public bool EstaIndisponivel(int musicoId, DateOnly data) =>
+        Indisponiveis.TryGetValue(musicoId, out var datas) && datas.Contains(data);
 }

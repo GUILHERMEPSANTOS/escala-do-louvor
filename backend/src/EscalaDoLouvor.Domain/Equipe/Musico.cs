@@ -17,10 +17,10 @@ public sealed class Musico
         Name = string.Empty;
     }
 
-    private Musico(int id, string name, IEnumerable<Instrumento> instruments)
+    private Musico(int id, string nome, IEnumerable<Instrumento> instruments)
     {
         Id = id;
-        Name = name;
+        Name = nome;
         _instruments.AddRange(instruments);
     }
 
@@ -33,59 +33,59 @@ public sealed class Musico
     public IReadOnlyList<IndisponibilidadeMusico> Indisponibilidades => _unavailabilities;
 
     public static Result<Musico> Create(
-        string name,
+        string nome,
         IEnumerable<Instrumento> instruments,
         int id = 0)
     {
-        var distinct = instruments.Distinct().ToList();
-        var error = Validate(name, distinct);
-        if (error is not null)
+        var distintos = instruments.Distinct().ToList();
+        var erro = Validate(nome, distintos);
+        if (erro is not null)
         {
-            return Result.Failure<Musico>(error);
+            return Result.Failure<Musico>(erro);
         }
 
-        return Result.Success(new Musico(id, name, distinct));
+        return Result.Success(new Musico(id, nome, distintos));
     }
 
-    public Result Update(string name, IEnumerable<Instrumento> instruments)
+    public Result Update(string nome, IEnumerable<Instrumento> instruments)
     {
-        var distinct = instruments.Distinct().ToList();
-        var error = Validate(name, distinct);
-        if (error is not null)
+        var distintos = instruments.Distinct().ToList();
+        var erro = Validate(nome, distintos);
+        if (erro is not null)
         {
-            return Result.Failure(error);
+            return Result.Failure(erro);
         }
 
-        Name = name;
+        Name = nome;
         _instruments.Clear();
-        _instruments.AddRange(distinct);
+        _instruments.AddRange(distintos);
         return Result.Success();
     }
 
     public bool Toca(Instrumento instrumento) => _instruments.Contains(instrumento);
 
-    public bool EstaIndisponivelEm(DateOnly date) =>
-        _unavailabilities.Any(item => item.Date == date);
+    public bool EstaIndisponivelEm(DateOnly data) =>
+        _unavailabilities.Any(item => item.Date == data);
 
     /// <summary>Substitui o conjunto de datas indisponíveis (sem duplicatas, ordenado).</summary>
-    public void DefinirDatasIndisponiveis(IEnumerable<DateOnly> dates)
+    public void DefinirDatasIndisponiveis(IEnumerable<DateOnly> datas)
     {
-        var sorted = dates.Distinct().OrderBy(date => date).ToList();
-        _unavailabilities.RemoveAll(item => !sorted.Contains(item.Date));
-        foreach (var date in sorted)
+        var ordenados = datas.Distinct().OrderBy(data => data).ToList();
+        _unavailabilities.RemoveAll(item => !ordenados.Contains(item.Date));
+        foreach (var data in ordenados)
         {
-            if (!EstaIndisponivelEm(date))
+            if (!EstaIndisponivelEm(data))
             {
-                _unavailabilities.Add(new IndisponibilidadeMusico(Id, date));
+                _unavailabilities.Add(new IndisponibilidadeMusico(Id, data));
             }
         }
     }
 
-    private static Error? Validate(string name, IReadOnlyCollection<Instrumento> instruments)
+    private static Error? Validate(string nome, IReadOnlyCollection<Instrumento> instruments)
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(nome))
         {
-            return Error.Validation("musico.name_required", "O campo \"name\" é obrigatório.");
+            return Error.Validation("musico.name_required", "O campo \"nome\" é obrigatório.");
         }
 
         if (instruments.Count == 0)
@@ -106,10 +106,10 @@ public sealed class IndisponibilidadeMusico
     {
     }
 
-    public IndisponibilidadeMusico(int musicoId, DateOnly date)
+    public IndisponibilidadeMusico(int musicoId, DateOnly data)
     {
         MusicoId = musicoId;
-        Date = date;
+        Date = data;
     }
 
     public int MusicoId { get; private set; }

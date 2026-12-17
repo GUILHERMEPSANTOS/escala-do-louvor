@@ -22,22 +22,22 @@ public static class ProblemDetailsFactory
         _ => StatusCodes.Status500InternalServerError,
     };
 
-    public static ProblemDetails FromError(Error error, HttpContext httpContext)
+    public static ProblemDetails FromError(Error erro, HttpContext httpContext)
     {
-        var status = StatusCodeFor(error.Type);
+        var status = StatusCodeFor(erro.Type);
         var problema = new ProblemDetails
         {
             Type = $"https://httpstatuses.com/{status}",
-            Title = TitleFor(error.Type),
+            Title = TitleFor(erro.Type),
             Status = status,
-            Detail = error.Message,
+            Detail = erro.Message,
             Instance = httpContext.Request.Path,
         };
-        problema.Extensions["code"] = error.Code;
-        problema.Extensions["message"] = error.Message;
-        if (error.Errors is { Count: > 0 })
+        problema.Extensions["code"] = erro.Code;
+        problema.Extensions["message"] = erro.Message;
+        if (erro.Errors is { Count: > 0 })
         {
-            problema.Extensions["errors"] = error.Errors;
+            problema.Extensions["errors"] = erro.Errors;
         }
 
         return problema;
@@ -70,21 +70,21 @@ public static class ProblemDetailsFactory
 public static class ResultExtensions
 {
     public static IActionResult ToActionResult<T>(
-        this Result<T> result,
+        this Result<T> resultado,
         HttpContext httpContext,
         int successStatusCode = StatusCodes.Status200OK)
     {
-        if (result.IsSuccess)
+        if (resultado.IsSuccess)
         {
-            return new ObjectResult(result.Value) { StatusCode = successStatusCode };
+            return new ObjectResult(resultado.Value) { StatusCode = successStatusCode };
         }
 
-        return Problema(result.Error!, httpContext);
+        return Problema(resultado.Error!, httpContext);
     }
 
-    public static IActionResult Problema(Error error, HttpContext httpContext)
+    public static IActionResult Problema(Error erro, HttpContext httpContext)
     {
-        var problema = ProblemDetailsFactory.FromError(error, httpContext);
+        var problema = ProblemDetailsFactory.FromError(erro, httpContext);
         return new ObjectResult(problema)
         {
             StatusCode = problema.Status,

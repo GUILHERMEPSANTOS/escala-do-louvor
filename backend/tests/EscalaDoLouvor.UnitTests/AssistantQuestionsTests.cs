@@ -16,9 +16,9 @@ public sealed class AssistantQuestionsTests
         [],
         new DateOnly(2026, 12, 17));
 
-    private static EscalaDomingo Plan(string date, IReadOnlyList<int> hinosIds) =>
+    private static EscalaDomingo Plan(string data, IReadOnlyList<int> hinosIds) =>
         EscalaDomingo.CriarRascunho(
-            DateOnly.Parse(date),
+            DateOnly.Parse(data),
             "Poder",
             hinosIds,
             new Dictionary<Instrumento, int> { [Instrumento.Teclado] = 3 }).Value;
@@ -75,11 +75,11 @@ public sealed class AssistantQuestionsTests
     [Fact]
     public void DetectProblems_RecusaSemTrocaGeraProblemaDeclined()
     {
-        var plan = Plan("2026-12-20", [3, 1]);
+        var escala = Plan("2026-12-20", [3, 1]);
         var contexto = new ContextoAssistente(
             DadosIniciais.Hinos(),
             DadosIniciais.Musicos(),
-            [plan],
+            [escala],
             new Dictionary<int, IReadOnlySet<DateOnly>>(),
             [
                 new RespostaVoluntario(
@@ -98,7 +98,7 @@ public sealed class AssistantQuestionsTests
     [Fact]
     public void ExplainPlan_DomingoNaoMontadoRetornaMensagemOriginal()
     {
-        var lines = ExplicadorEscala.ExplicarEscala(Context([]), new DateOnly(2026, 12, 20));
-        Assert.Equal(["Este domingo ainda não foi montado."], lines);
+        var linhas = ExplicadorEscala.ExplicarEscala(Context([]), new DateOnly(2026, 12, 20));
+        Assert.Equal(["Este domingo ainda não foi montado."], linhas);
     }
 }

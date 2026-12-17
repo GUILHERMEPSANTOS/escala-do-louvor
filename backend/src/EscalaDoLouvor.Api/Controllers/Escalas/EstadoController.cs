@@ -13,7 +13,7 @@ public sealed class EstadoController(ObterEstadoUseCase getState) : ControllerBa
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
-        var result = await getState.ExecuteAsync(cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await getState.ExecuteAsync(cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

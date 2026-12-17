@@ -17,11 +17,11 @@ public sealed class HinosController(
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] HymnRequestDto request,
+        [FromBody] HymnRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await createHymn.ExecuteAsync(request, cancellationToken);
-        return result.ToActionResult(HttpContext, StatusCodes.Status201Created);
+        var resultado = await createHymn.ExecuteAsync(requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext, StatusCodes.Status201Created);
     }
 
     [HttpPut("{id}")]
@@ -30,11 +30,11 @@ public sealed class HinosController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
         string id,
-        [FromBody] HymnRequestDto request,
+        [FromBody] HymnRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await updateHymn.ExecuteAsync(id, request, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await updateHymn.ExecuteAsync(id, requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 
     [HttpDelete("{id}")]
@@ -45,7 +45,7 @@ public sealed class HinosController(
         string id,
         CancellationToken cancellationToken)
     {
-        var result = await deleteHymn.ExecuteAsync(id, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await deleteHymn.ExecuteAsync(id, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

@@ -10,7 +10,7 @@ namespace EscalaDoLouvor.Application.Mapping;
 /// </summary>
 public static class EstadoMapper
 {
-    public static string FormatarData(DateOnly date) => date.ToString("yyyy-MM-dd");
+    public static string FormatarData(DateOnly data) => data.ToString("yyyy-MM-dd");
 
     public static HymnDto ToDto(Hino hino, IReadOnlyDictionary<int, UsoHino> uso)
     {
@@ -39,34 +39,34 @@ public static class EstadoMapper
             musicianUsage.UltimaDataEscalado is { } last ? FormatarData(last) : null);
     }
 
-    public static SundayPlanDto ToDto(EscalaDomingo plan)
+    public static SundayPlanDto ToDto(EscalaDomingo escala)
     {
         var alocacoes = new Dictionary<string, int>();
         foreach (var instrumento in Instrumentos.All)
         {
-            if (plan.MusicoPara(instrumento) is { } musicoId)
+            if (escala.MusicoPara(instrumento) is { } musicoId)
             {
                 alocacoes[Instrumentos.ParaNome(instrumento)] = musicoId;
             }
         }
 
         return new SundayPlanDto(
-            FormatarData(plan.Date),
-            plan.PalavraDoLider,
-            plan.HinosIds.ToList(),
+            FormatarData(escala.Date),
+            escala.PalavraDoLider,
+            escala.HinosIds.ToList(),
             alocacoes,
-            plan.EstaConfirmada ? "confirmed" : "draft");
+            escala.EstaConfirmada ? "confirmed" : "draft");
     }
 
-    public static VolunteerResponseDto ToDto(RespostaVoluntario response) => new(
-        FormatarData(response.Date),
-        response.MusicoId,
-        Instrumentos.ParaNome(response.Instrumento),
-        response.Status == StatusResposta.Can ? "can" : "cannot");
+    public static VolunteerResponseDto ToDto(RespostaVoluntario resposta) => new(
+        FormatarData(resposta.Date),
+        resposta.MusicoId,
+        Instrumentos.ParaNome(resposta.Instrumento),
+        resposta.Status == StatusResposta.Can ? "can" : "cannot");
 
     public static ProblemDto ToDto(Problema problema) => new(
         problema.Kind,
-        problema.Date is { } date ? FormatarData(date) : null,
+        problema.Date is { } data ? FormatarData(data) : null,
         problema.Titulo,
         problema.Detalhe,
         problema.Correcao is null
@@ -92,21 +92,21 @@ public static class EstadoMapper
         var indisponiveis = new Dictionary<string, IReadOnlyList<string>>();
         foreach (var musico in musicos)
         {
-            var dates = musico.Indisponibilidades
+            var datas = musico.Indisponibilidades
                 .Select(item => item.Date)
-                .OrderBy(date => date)
+                .OrderBy(data => data)
                 .Select(FormatarData)
                 .ToList();
-            if (dates.Count > 0)
+            if (datas.Count > 0)
             {
-                indisponiveis[musico.Id.ToString()] = dates;
+                indisponiveis[musico.Id.ToString()] = datas;
             }
         }
 
         return new AppStateDto(
             hinos.Select(hino => ToDto(hino, hymnUsage)).ToList(),
             musicos.Select(musico => ToDto(musico, musicianUsage)).ToList(),
-            escalas.OrderBy(plan => plan.Date).Select(ToDto).ToList(),
+            escalas.OrderBy(escala => escala.Date).Select(ToDto).ToList(),
             indisponiveis,
             respostas.Select(ToDto).ToList());
     }
@@ -124,6 +124,6 @@ public static class EstadoMapper
         IReadOnlyList<Musico> musicos,
         IReadOnlyList<EscalaDomingo> escalas,
         IReadOnlyList<RespostaVoluntario> respostas,
-        DateOnly today) =>
-        new(hinos, musicos, escalas, MapaIndisponibilidades(musicos), respostas, today);
+        DateOnly hoje) =>
+        new(hinos, musicos, escalas, MapaIndisponibilidades(musicos), respostas, hoje);
 }

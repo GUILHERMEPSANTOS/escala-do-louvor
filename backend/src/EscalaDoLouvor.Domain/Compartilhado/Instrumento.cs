@@ -37,18 +37,18 @@ public static class Instrumentos
     };
 
     /// <summary>Converte o nome exibido de volta para a função; lança se desconhecido.</summary>
-    public static Instrumento Parse(string name) =>
-        TryParse(name, out var instrumento)
+    public static Instrumento Parse(string nome) =>
+        TryParse(nome, out var instrumento)
             ? instrumento
-            : throw new InvalidOperationException($"Função desconhecida: {name}");
+            : throw new InvalidOperationException($"Função desconhecida: {nome}");
 
-    public static bool TryParse(string? name, out Instrumento instrumento)
+    public static bool TryParse(string? nome, out Instrumento instrumento)
     {
-        foreach (var candidate in All)
+        foreach (var candidato in All)
         {
-            if (ParaNome(candidate) == name)
+            if (ParaNome(candidato) == nome)
             {
-                instrumento = candidate;
+                instrumento = candidato;
                 return true;
             }
         }

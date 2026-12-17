@@ -22,7 +22,7 @@ public sealed record CorrecaoProblema(
     string Rotulo)
 {
     public const string SubstituteKind = "substitute";
-    public const string ConfirmPlanKind = "confirm-plan";
+    public const string ConfirmPlanKind = "confirm-escala";
 }
 
 /// <summary>Problema encontrado na escala, com explicação e conserto quando há.</summary>
@@ -44,9 +44,9 @@ public static class DetectorProblemas
         var problemas = new List<Problema>();
         var escalas = contexto.EscalasOrdenadas();
 
-        foreach (var plan in escalas)
+        foreach (var escala in escalas)
         {
-            DetectarProblemasEscala(contexto, plan, problemas);
+            DetectarProblemasEscala(contexto, escala, problemas);
         }
 
         DetectarTonsFaltantes(contexto, problemas);
@@ -57,15 +57,15 @@ public static class DetectorProblemas
 
     private static void DetectarProblemasEscala(
         ContextoAssistente contexto,
-        EscalaDomingo plan,
+        EscalaDomingo escala,
         List<Problema> problemas)
     {
-        var dateText = FormatarData(plan.Date);
+        var dateText = FormatarData(escala.Date);
         var seen = new Dictionary<int, Instrumento>();
 
         foreach (var instrumento in Instrumentos.All)
         {
-            var musicoId = plan.MusicoPara(instrumento);
+            var musicoId = escala.MusicoPara(instrumento);
             if (musicoId is null)
             {
                 var hasCandidate = contexto.Musicos.Any(
@@ -74,63 +74,63 @@ public static class DetectorProblemas
                 {
                     problemas.Add(new Problema(
                         TiposProblema.EmptyInstrument,
-                        plan.Date,
+                        escala.Date,
                         $"{Instrumentos.ParaNome(instrumento)} sem ninguém em {dateText}",
                         $"O domingo {dateText} está sem {Instrumentos.ParaNome(instrumento).ToLowerInvariant()}.",
-                        CorrecaoSubstituto(contexto, plan.Date, instrumento)));
+                        CorrecaoSubstituto(contexto, escala.Date, instrumento)));
                 }
 
                 continue;
             }
 
-            var name = contexto.MusicoPorId(musicoId.Value)?.Name ?? "Alguém";
+            var nome = contexto.MusicoPorId(musicoId.Value)?.Name ?? "Alguém";
 
             if (seen.TryGetValue(musicoId.Value, out var previousInstrument))
             {
                 problemas.Add(new Problema(
                     TiposProblema.DoubleInstrument,
-                    plan.Date,
-                    $"{name} em duas funções em {dateText}",
-                    $"{name} está em {Instrumentos.ParaNome(previousInstrument)} e {Instrumentos.ParaNome(instrumento)} no mesmo domingo.",
-                    CorrecaoSubstituto(contexto, plan.Date, instrumento)));
+                    escala.Date,
+                    $"{nome} em duas funções em {dateText}",
+                    $"{nome} está em {Instrumentos.ParaNome(previousInstrument)} e {Instrumentos.ParaNome(instrumento)} no mesmo domingo.",
+                    CorrecaoSubstituto(contexto, escala.Date, instrumento)));
             }
 
             seen[musicoId.Value] = instrumento;
 
-            if (contexto.EstaIndisponivel(musicoId.Value, plan.Date))
+            if (contexto.EstaIndisponivel(musicoId.Value, escala.Date))
             {
                 problemas.Add(new Problema(
                     TiposProblema.UnavailableScheduled,
-                    plan.Date,
-                    $"{name} está indisponível em {dateText}",
-                    $"{name} marcou que não pode em {dateText}, mas está escalado em {Instrumentos.ParaNome(instrumento)}.",
-                    CorrecaoSubstituto(contexto, plan.Date, instrumento)));
+                    escala.Date,
+                    $"{nome} está indisponível em {dateText}",
+                    $"{nome} marcou que não pode em {dateText}, mas está escalado em {Instrumentos.ParaNome(instrumento)}.",
+                    CorrecaoSubstituto(contexto, escala.Date, instrumento)));
             }
 
-            if (contexto.DatasRecusadas(musicoId.Value).Contains(plan.Date))
+            if (contexto.DatasRecusadas(musicoId.Value).Contains(escala.Date))
             {
                 problemas.Add(new Problema(
                     TiposProblema.DeclinedScheduled,
-                    plan.Date,
-                    $"{name} avisou que não pode em {dateText}",
-                    $"{name} respondeu \"Não posso\" para {Instrumentos.ParaNome(instrumento)} em {dateText}.",
-                    CorrecaoSubstituto(contexto, plan.Date, instrumento)));
+                    escala.Date,
+                    $"{nome} avisou que não pode em {dateText}",
+                    $"{nome} respondeu \"Não posso\" para {Instrumentos.ParaNome(instrumento)} em {dateText}.",
+                    CorrecaoSubstituto(contexto, escala.Date, instrumento)));
             }
         }
 
-        if (plan.Status == StatusEscala.Draft && plan.Date >= contexto.Today)
+        if (escala.Status == StatusEscala.Draft && escala.Date >= contexto.Today)
         {
-            var days = plan.Date.DayNumber - contexto.Today.DayNumber;
+            var days = escala.Date.DayNumber - contexto.Today.DayNumber;
             if (days <= 7)
             {
                 problemas.Add(new Problema(
                     TiposProblema.UnconfirmedSoon,
-                    plan.Date,
+                    escala.Date,
                     $"Domingo {dateText} ainda é rascunho",
                     "Falta menos de uma semana e a escala ainda não foi confirmada. A equipe ainda não foi avisada.",
                     new CorrecaoProblema(
                         CorrecaoProblema.ConfirmPlanKind,
-                        plan.Date,
+                        escala.Date,
                         null,
                         null,
                         "Confirmar este domingo")));
@@ -161,11 +161,11 @@ public static class DetectorProblemas
     {
         for (var i = 1; i < escalas.Count; i++)
         {
-            var previous = escalas[i - 1];
-            var current = escalas[i];
-            foreach (var hinoId in current.HinosIds)
+            var anterior = escalas[i - 1];
+            var atual = escalas[i];
+            foreach (var hinoId in atual.HinosIds)
             {
-                if (!previous.HinosIds.Contains(hinoId))
+                if (!anterior.HinosIds.Contains(hinoId))
                 {
                     continue;
                 }
@@ -173,9 +173,9 @@ public static class DetectorProblemas
                 var hino = contexto.HinoPorId(hinoId);
                 problemas.Add(new Problema(
                     TiposProblema.HymnRepeated,
-                    current.Date,
+                    atual.Date,
                     $"\"{hino?.Titulo ?? "Hino"}\" repetido em domingos seguidos",
-                    $"\"{hino?.Titulo ?? "O hino"}\" tocou em {FormatarData(previous.Date)} e de novo em {FormatarData(current.Date)}.",
+                    $"\"{hino?.Titulo ?? "O hino"}\" tocou em {FormatarData(anterior.Date)} e de novo em {FormatarData(atual.Date)}.",
                     null));
             }
         }
@@ -190,9 +190,9 @@ public static class DetectorProblemas
         {
             var streak = 0;
             var maxStreak = 0;
-            foreach (var plan in escalas)
+            foreach (var escala in escalas)
             {
-                if (plan.AlocacoesPorInstrumento().Values.Contains(musico.Id))
+                if (escala.AlocacoesPorInstrumento().Values.Contains(musico.Id))
                 {
                     streak++;
                     maxStreak = Math.Max(maxStreak, streak);
@@ -217,19 +217,19 @@ public static class DetectorProblemas
 
     private static CorrecaoProblema? CorrecaoSubstituto(
         ContextoAssistente contexto,
-        DateOnly date,
+        DateOnly data,
         Instrumento instrumento)
     {
-        var substitute = SugestorSubstituto.Suggest(contexto, date, instrumento);
+        var substitute = SugestorSubstituto.Suggest(contexto, data, instrumento);
         return substitute is null
             ? null
             : new CorrecaoProblema(
                 CorrecaoProblema.SubstituteKind,
-                date,
+                data,
                 instrumento,
                 substitute.Id,
                 $"Trocar por {substitute.Name}");
     }
 
-    internal static string FormatarData(DateOnly date) => date.ToString("yyyy-MM-dd");
+    internal static string FormatarData(DateOnly data) => data.ToString("yyyy-MM-dd");
 }

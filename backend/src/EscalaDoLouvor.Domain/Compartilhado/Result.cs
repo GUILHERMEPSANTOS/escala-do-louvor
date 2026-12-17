@@ -1,4 +1,4 @@
-namespace EscalaDoLouvor.Domain.Common;
+﻿namespace EscalaDoLouvor.Domain.Common;
 
 /// <summary>
 /// Resultado de uma operação de negócio: sucesso ou falha com
@@ -7,10 +7,10 @@ namespace EscalaDoLouvor.Domain.Common;
 /// </summary>
 public class Result
 {
-    protected Result(bool isSuccess, Error? error)
+    protected Result(bool isSuccess, Error? erro)
     {
         IsSuccess = isSuccess;
-        Error = error;
+        Error = erro;
     }
 
     public bool IsSuccess { get; }
@@ -21,11 +21,11 @@ public class Result
 
     public static Result Success() => new(true, null);
 
-    public static Result Failure(Error error) => new(false, error);
+    public static Result Failure(Error erro) => new(false, erro);
 
-    public static Result<T> Success<T>(T value) => new(value, true, null);
+    public static Result<T> Success<T>(T valor) => new(valor, true, null);
 
-    public static Result<T> Failure<T>(Error error) => new(default, false, error);
+    public static Result<T> Failure<T>(Error erro) => new(default, false, erro);
 }
 
 /// <summary>Resultado com valor em caso de sucesso.</summary>
@@ -33,10 +33,10 @@ public sealed class Result<T> : Result
 {
     private readonly T? _value;
 
-    internal Result(T? value, bool isSuccess, Error? error)
-        : base(isSuccess, error)
+    internal Result(T? valor, bool isSuccess, Error? erro)
+        : base(isSuccess, erro)
     {
-        _value = value;
+        _value = valor;
     }
 
     /// <summary>Valor do sucesso. Só pode ser acessado quando <see cref="Result.IsSuccess"/>.</summary>

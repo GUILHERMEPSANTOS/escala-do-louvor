@@ -15,10 +15,10 @@ public sealed class CriarHinoUseCase(
     IValidator<HymnRequestDto> validator)
 {
     public async Task<Result<HymnDto>> ExecuteAsync(
-        HymnRequestDto request,
+        HymnRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
@@ -26,11 +26,11 @@ public sealed class CriarHinoUseCase(
         }
 
         var created = Hino.Create(
-            InputRules.Aparado(request.Titulo),
-            InputRules.Optional(request.TomMusical),
-            InputRules.Optional(request.TomReferencia),
-            InputRules.Optional(request.Letra),
-            InputRules.ItensAparados(request.PalavrasChave));
+            InputRules.Aparado(requisicao.Titulo),
+            InputRules.Optional(requisicao.TomMusical),
+            InputRules.Optional(requisicao.TomReferencia),
+            InputRules.Optional(requisicao.Letra),
+            InputRules.ItensAparados(requisicao.PalavrasChave));
         if (created.IsFailure)
         {
             return Result.Failure<HymnDto>(created.Error!);
@@ -52,7 +52,7 @@ public sealed class AtualizarHinoUseCase(
 {
     public async Task<Result<HymnDto>> ExecuteAsync(
         string id,
-        HymnRequestDto request,
+        HymnRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var parsedId = InputRules.ConverterId(id, AppErrors.HinoIdInvalido());
@@ -67,7 +67,7 @@ public sealed class AtualizarHinoUseCase(
             return Result.Failure<HymnDto>(AppErrors.HinoNaoEncontrado());
         }
 
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
@@ -75,11 +75,11 @@ public sealed class AtualizarHinoUseCase(
         }
 
         var updated = hino.Update(
-            InputRules.Aparado(request.Titulo),
-            InputRules.Optional(request.TomMusical),
-            InputRules.Optional(request.TomReferencia),
-            InputRules.Optional(request.Letra),
-            InputRules.ItensAparados(request.PalavrasChave));
+            InputRules.Aparado(requisicao.Titulo),
+            InputRules.Optional(requisicao.TomMusical),
+            InputRules.Optional(requisicao.TomReferencia),
+            InputRules.Optional(requisicao.Letra),
+            InputRules.ItensAparados(requisicao.PalavrasChave));
         if (updated.IsFailure)
         {
             return Result.Failure<HymnDto>(updated.Error!);

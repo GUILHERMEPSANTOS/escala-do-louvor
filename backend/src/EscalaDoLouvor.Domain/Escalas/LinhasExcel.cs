@@ -24,19 +24,19 @@ public static class LinhasExcel
 
         var rows = new List<IReadOnlyList<string>> { header };
 
-        foreach (var plan in escalas)
+        foreach (var escala in escalas)
         {
             var row = new List<string>
             {
-                DetectorProblemas.FormatarData(plan.Date),
-                plan.EstaConfirmada ? "Confirmada" : "Rascunho",
-                plan.PalavraDoLider,
-                HymnLabel(hymnById.GetValueOrDefault(plan.HinosIds[0])),
-                HymnLabel(hymnById.GetValueOrDefault(plan.HinosIds[1])),
+                DetectorProblemas.FormatarData(escala.Date),
+                escala.EstaConfirmada ? "Confirmada" : "Rascunho",
+                escala.PalavraDoLider,
+                HymnLabel(hymnById.GetValueOrDefault(escala.HinosIds[0])),
+                HymnLabel(hymnById.GetValueOrDefault(escala.HinosIds[1])),
             };
             row.AddRange(Instrumentos.All.Select(instrumento =>
             {
-                var musicoId = plan.MusicoPara(instrumento);
+                var musicoId = escala.MusicoPara(instrumento);
                 return musicoId is null
                     ? string.Empty
                     : musicianById.GetValueOrDefault(musicoId.Value)?.Name ?? string.Empty;

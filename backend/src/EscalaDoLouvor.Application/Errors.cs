@@ -15,7 +15,7 @@ public static class AppErrors
         Error.NotFound("musico.not_found", "Músico não encontrado.");
 
     public static Error EscalaNaoEncontrada() =>
-        Error.NotFound("plan.not_found", "Domingo não encontrado na escala.");
+        Error.NotFound("escala.not_found", "Domingo não encontrado na escala.");
 
     public static Error HinoEmUso() => Error.Conflict(
         "hino.in_use",
@@ -37,55 +37,55 @@ public static class AppErrors
 
     public static Error ModoInvalido() => Error.Validation(
         "generate.invalid_mode",
-        "O campo \"mode\" deve ser \"quarter\", \"month\" ou \"date\".");
+        "O campo \"modo\" deve ser \"quarter\", \"mes\" ou \"data\".");
 
     public static Error ParametrosMesInvalidos() => Error.Validation(
         "generate.invalid_month",
-        "Informe \"year\" e \"month\" (1 a 12) para gerar por mês.");
+        "Informe \"ano\" e \"mes\" (1 a 12) para gerar por mês.");
 
     public static Error SemDomingosNoPeriodo() => Error.Validation(
         "generate.no_sundays",
         "Não há domingos restantes neste período.");
 
     public static Error HinoForaDoRepertorio(int id) => Error.Validation(
-        "plan.hymn_not_in_repertoire",
+        "escala.hymn_not_in_repertoire",
         $"Hino {id} não existe no repertório.");
 
     public static Error MusicoNaoEncontradoPorId(int id) => Error.Validation(
-        "plan.musician_not_found",
+        "escala.musician_not_found",
         $"Músico {id} não encontrado.");
 
-    public static Error MusicoNaoTocaInstrumento(string name, string instrumento) =>
+    public static Error MusicoNaoTocaInstrumento(string nome, string instrumento) =>
         Error.Validation(
-            "plan.musician_cannot_play",
-            $"{name} não toca/canta \"{instrumento}\".");
+            "escala.musician_cannot_play",
+            $"{nome} não toca/canta \"{instrumento}\".");
 
     public static Error StatusEscalaInvalido() => Error.Validation(
-        "plan.invalid_status",
+        "escala.invalid_status",
         "O campo \"status\" deve ser \"draft\" ou \"confirmed\".");
 
     public static Error InstrumentoInvalido() => Error.Validation(
-        "response.invalid_instrument",
+        "resposta.invalid_instrument",
         "O campo \"instrumento\" deve ser uma função válida.");
 
     public static Error StatusRespostaInvalido() => Error.Validation(
-        "response.invalid_status",
+        "resposta.invalid_status",
         "O campo \"status\" deve ser \"can\" ou \"cannot\".");
 
-    public static Error MusicoNaoEscalado(string name, string instrumento) =>
+    public static Error MusicoNaoEscalado(string nome, string instrumento) =>
         Error.Validation(
-            "response.not_assigned",
-            $"{name} não está escalado em {instrumento} neste domingo.");
+            "resposta.not_assigned",
+            $"{nome} não está escalado em {instrumento} neste domingo.");
 
     public static Error TipoAssistenteInvalido() => Error.Validation(
         "assistant.invalid_kind",
-        "O campo \"kind\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".");
+        "O campo \"tipo\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".");
 
-    public static Error FormatoDataIsoInvalido(string field) => Error.Validation(
+    public static Error FormatoDataIsoInvalido(string campo) => Error.Validation(
         "validation.date_format",
-        $"O campo \"{field}\" deve ser uma data no formato AAAA-MM-DD.");
+        $"O campo \"{campo}\" deve ser uma data no formato AAAA-MM-DD.");
 
-    public static Error DataIsoInvalida(string field) => Error.Validation(
+    public static Error DataIsoInvalida(string campo) => Error.Validation(
         "validation.date_invalid",
-        $"O campo \"{field}\" não é uma data válida.");
+        $"O campo \"{campo}\" não é uma data válida.");
 }

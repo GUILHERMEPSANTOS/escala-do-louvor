@@ -14,10 +14,10 @@ public sealed class GeracaoController(GerarEscalasUseCase generatePlans) : Contr
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] GenerateRequestDto request,
+        [FromBody] GenerateRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await generatePlans.ExecuteAsync(request, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await generatePlans.ExecuteAsync(requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

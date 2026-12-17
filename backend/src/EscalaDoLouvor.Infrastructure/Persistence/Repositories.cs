@@ -63,33 +63,33 @@ public sealed class EscalaRepository(AppDbContext dbContext) : IEscalaRepository
     public async Task<IReadOnlyList<EscalaDomingo>> GetAllAsync(
         CancellationToken cancellationToken) =>
         await dbContext.Escalas
-            .Include(plan => plan.Alocacoes)
-            .OrderBy(plan => plan.Date)
+            .Include(escala => escala.Alocacoes)
+            .OrderBy(escala => escala.Date)
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<EscalaDomingo>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
         await dbContext.Escalas
             .AsNoTracking()
-            .Include(plan => plan.Alocacoes)
-            .OrderBy(plan => plan.Date)
+            .Include(escala => escala.Alocacoes)
+            .OrderBy(escala => escala.Date)
             .ToListAsync(cancellationToken);
 
     public Task<EscalaDomingo?> GetByDateAsync(
-        DateOnly date,
+        DateOnly data,
         CancellationToken cancellationToken) =>
         dbContext.Escalas
-            .Include(plan => plan.Alocacoes)
-            .FirstOrDefaultAsync(plan => plan.Date == date, cancellationToken);
+            .Include(escala => escala.Alocacoes)
+            .FirstOrDefaultAsync(escala => escala.Date == data, cancellationToken);
 
     public Task<bool> AnyPlanUsesHymnAsync(int hinoId, CancellationToken cancellationToken) =>
         dbContext.Escalas.AnyAsync(
-            plan => plan.PrimeiroHinoId == hinoId || plan.SegundoHinoId == hinoId,
+            escala => escala.PrimeiroHinoId == hinoId || escala.SegundoHinoId == hinoId,
             cancellationToken);
 
-    public void Add(EscalaDomingo plan) => dbContext.Escalas.Add(plan);
+    public void Add(EscalaDomingo escala) => dbContext.Escalas.Add(escala);
 
-    public void Remove(EscalaDomingo plan) => dbContext.Escalas.Remove(plan);
+    public void Remove(EscalaDomingo escala) => dbContext.Escalas.Remove(escala);
 }
 
 public sealed class RespostaVoluntarioRepository(AppDbContext dbContext)
@@ -97,24 +97,24 @@ public sealed class RespostaVoluntarioRepository(AppDbContext dbContext)
 {
     public async Task<IReadOnlyList<RespostaVoluntario>> GetAllReadOnlyAsync(
         CancellationToken cancellationToken) =>
-        await dbContext.Respostas.AsNoTracking().OrderBy(response => response.Id)
+        await dbContext.Respostas.AsNoTracking().OrderBy(resposta => resposta.Id)
             .ToListAsync(cancellationToken);
 
     public async Task ReplaceAsync(
-        RespostaVoluntario response,
+        RespostaVoluntario resposta,
         CancellationToken cancellationToken)
     {
-        var existing = await dbContext.Respostas.FirstOrDefaultAsync(
-            item => item.Date == response.Date
-                && item.MusicoId == response.MusicoId
-                && item.Instrumento == response.Instrumento,
+        var existente = await dbContext.Respostas.FirstOrDefaultAsync(
+            item => item.Date == resposta.Date
+                && item.MusicoId == resposta.MusicoId
+                && item.Instrumento == resposta.Instrumento,
             cancellationToken);
-        if (existing is not null)
+        if (existente is not null)
         {
-            dbContext.Respostas.Remove(existing);
+            dbContext.Respostas.Remove(existente);
         }
 
-        dbContext.Respostas.Add(response);
+        dbContext.Respostas.Add(resposta);
     }
 }
 

@@ -8,7 +8,7 @@ namespace EscalaDoLouvor.Api.Http;
 /// resposta. O detalhe completo fica só no log do servidor.
 /// </summary>
 public sealed class GlobalExceptionMiddleware(
-    RequestDelegate next,
+    RequestDelegate proximo,
     ILogger<GlobalExceptionMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext httpContext)

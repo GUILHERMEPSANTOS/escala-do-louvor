@@ -15,7 +15,7 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         var createResponse = await Client.PostAsync("/api/hinos", JsonBody(new
         {
-            title = "Grandes coisas",
+            titulo = "Grandes coisas",
             tomMusical = "D",
             tomReferencia = "E",
             letra = string.Empty,
@@ -24,12 +24,12 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
         var created = await ReadJsonAsync(createResponse);
         var id = created.GetProperty("id").GetInt32();
-        Assert.Equal("Grandes coisas", created.GetProperty("title").GetString());
+        Assert.Equal("Grandes coisas", created.GetProperty("titulo").GetString());
         Assert.Equal(0, created.GetProperty("timesUsed").GetInt32());
 
         var updateResponse = await Client.PutAsync($"/api/hinos/{id}", JsonBody(new
         {
-            title = "Grandes coisas",
+            titulo = "Grandes coisas",
             tomMusical = "C",
             tomReferencia = "E",
             letra = string.Empty,
@@ -50,9 +50,9 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var response = await Client.DeleteAsync("/api/hinos/3", TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        var resposta = await Client.DeleteAsync("/api/hinos/3", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal(
             "Este hino já está em alguma escala. Ajuste as escalas antes de removê-lo.",
             problema.GetProperty("message").GetString());
@@ -62,29 +62,29 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     [Fact]
     public async Task Hymns_EditarInexistenteRetorna404()
     {
-        var response = await Client.PutAsync("/api/hinos/999", JsonBody(new
+        var resposta = await Client.PutAsync("/api/hinos/999", JsonBody(new
         {
-            title = "Nada",
+            titulo = "Nada",
             tomMusical = string.Empty,
             tomReferencia = string.Empty,
             letra = string.Empty,
             palavrasChave = Array.Empty<string>(),
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal("Hino não encontrado.", problema.GetProperty("message").GetString());
     }
 
     [Fact]
     public async Task Musicians_CriaComFuncaoInvalidaRetorna400()
     {
-        var response = await Client.PostAsync("/api/musicos", JsonBody(new
+        var resposta = await Client.PostAsync("/api/musicos", JsonBody(new
         {
-            name = "Flautista",
+            nome = "Flautista",
             instruments = new[] { "Flauta" },
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal(
             "Função inválida: \"Flauta\".", problema.GetProperty("message").GetString());
     }
@@ -94,34 +94,34 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var response = await Client.DeleteAsync("/api/musicos/1", TestContext.Current.CancellationToken); // Cora (Violão)
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var resposta = await Client.DeleteAsync("/api/musicos/1", TestContext.Current.CancellationToken); // Cora (Violão)
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
 
         var stateResponse = await Client.GetAsync("/api/state", TestContext.Current.CancellationToken);
         var state = await ReadJsonAsync(stateResponse);
         Assert.Equal(11, state.GetProperty("musicos").GetArrayLength());
-        foreach (var plan in state.GetProperty("escalas").EnumerateArray())
+        foreach (var escala in state.GetProperty("escalas").EnumerateArray())
         {
             Assert.False(
-                plan.GetProperty("alocacoes").TryGetProperty("Violão", out _));
+                escala.GetProperty("alocacoes").TryGetProperty("Violão", out _));
         }
     }
 
     [Fact]
     public async Task Unavailable_DefineDatasEDevolveEstado()
     {
-        var response = await Client.PutAsync("/api/indisponiveis", JsonBody(new
+        var resposta = await Client.PutAsync("/api/indisponiveis", JsonBody(new
         {
             musicoId = 2,
-            dates = new[] { "2026-12-27", "2026-12-20", "2026-12-20" },
+            datas = new[] { "2026-12-27", "2026-12-20", "2026-12-20" },
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
 
-        var state = await ReadJsonAsync(response);
-        var dates = state.GetProperty("indisponiveis").GetProperty("2");
+        var state = await ReadJsonAsync(resposta);
+        var datas = state.GetProperty("indisponiveis").GetProperty("2");
         Assert.Equal(
             ["2026-12-20", "2026-12-27"],
-            dates.EnumerateArray().Select(date => date.GetString()).ToArray());
+            datas.EnumerateArray().Select(data => data.GetString()).ToArray());
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
 
         var responseResult = await Client.PostAsync("/api/respostas", JsonBody(new
         {
-            date = "2026-12-20",
+            data = "2026-12-20",
             musicoId = tecladoId,
             instrumento = "Teclado",
             status = "cannot",
@@ -144,15 +144,15 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
 
         var substituteResponse = await Client.PostAsync("/api/substitute", JsonBody(new
         {
-            date = "2026-12-20",
+            data = "2026-12-20",
             instrumento = "Teclado",
             musicoId = substituteId,
         }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, substituteResponse.StatusCode);
-        var plan = await ReadJsonAsync(substituteResponse);
+        var escala = await ReadJsonAsync(substituteResponse);
         Assert.Equal(
             substituteId,
-            plan.GetProperty("alocacoes").GetProperty("Teclado").GetInt32());
+            escala.GetProperty("alocacoes").GetProperty("Teclado").GetInt32());
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var response = await Client.PatchAsync("/api/escalas/2026-12-20", JsonBody(new
+        var resposta = await Client.PatchAsync("/api/escalas/2026-12-20", JsonBody(new
         {
             alocacoes = new Dictionary<string, int>
             {
@@ -168,8 +168,8 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
                 ["Guitarra"] = 8,
             },
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal(
             "A mesma pessoa não pode ocupar duas funções no mesmo domingo.",
             problema.GetProperty("message").GetString());
@@ -180,35 +180,35 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var askResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "ask", pergunta = "Quem está sobrecarregado?" }), TestContext.Current.CancellationToken);
+        var askResponse = await Client.PostAsync("/api/assistant", JsonBody(new { tipo = "ask", pergunta = "Quem está sobrecarregado?" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, askResponse.StatusCode);
         var ask = await ReadJsonAsync(askResponse);
         Assert.Contains("domingo(s)", ask.GetProperty("answer").GetString());
 
-        var whatsAppResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "whatsapp", date = "2026-12-20" }), TestContext.Current.CancellationToken);
+        var whatsAppResponse = await Client.PostAsync("/api/assistant", JsonBody(new { tipo = "whatsapp", data = "2026-12-20" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, whatsAppResponse.StatusCode);
         var whatsApp = await ReadJsonAsync(whatsAppResponse);
         Assert.Contains(
-            "Na unção de Deus — tom F", whatsApp.GetProperty("text").GetString());
+            "Na unção de Deus — tom F", whatsApp.GetProperty("texto").GetString());
     }
 
     [Fact]
     public async Task Assistant_KindInvalidoRetorna400ComMensagemOriginal()
     {
-        var response = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "danca" }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        var resposta = await Client.PostAsync("/api/assistant", JsonBody(new { tipo = "danca" }), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal(
-            "O campo \"kind\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".",
+            "O campo \"tipo\" deve ser \"problemas\", \"explain\", \"ask\" ou \"whatsapp\".",
             problema.GetProperty("message").GetString());
     }
 
     [Fact]
     public async Task CorpoJsonInvalido_RetornaProblemDetails400()
     {
-        var response = await Client.PostAsync("/api/generate", new StringContent("{invalido", System.Text.Encoding.UTF8, "application/json"), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problema = await ReadJsonAsync(response);
+        var resposta = await Client.PostAsync("/api/generate", new StringContent("{invalido", System.Text.Encoding.UTF8, "application/json"), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        var problema = await ReadJsonAsync(resposta);
         Assert.Equal(
             "O corpo da requisição deve ser JSON válido.",
             problema.GetProperty("message").GetString());
@@ -217,21 +217,21 @@ public sealed class CrudApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     [Fact]
     public async Task Generate_PorMesNaoCriaDomingoPassado()
     {
-        var response = await Client.PostAsync("/api/generate", JsonBody(new
+        var resposta = await Client.PostAsync("/api/generate", JsonBody(new
         {
-            mode = "month",
-            year = 2026,
-            month = 12,
+            modo = "mes",
+            ano = 2026,
+            mes = 12,
             palavraDoLider = "Poder",
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var escalas = (await ReadJsonAsync(response)).GetProperty("escalas");
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        var escalas = (await ReadJsonAsync(resposta)).GetProperty("escalas");
         Assert.True(escalas.GetArrayLength() >= 1);
-        var today = DateOnly.FromDateTime(DateTime.Now).ToString("yyyy-MM-dd");
-        foreach (var plan in escalas.EnumerateArray())
+        var hoje = DateOnly.FromDateTime(DateTime.Now).ToString("yyyy-MM-dd");
+        foreach (var escala in escalas.EnumerateArray())
         {
             Assert.True(
-                string.CompareOrdinal(plan.GetProperty("date").GetString(), today) >= 0);
+                string.CompareOrdinal(escala.GetProperty("data").GetString(), hoje) >= 0);
         }
     }
 }

@@ -8,19 +8,19 @@ public static class SugestorSubstituto
     /// não está escalado em outra função no dia, não está indisponível nem
     /// recusou, e é quem foi escalado menos vezes (rodízio justo).
     /// </summary>
-    public static Musico? Suggest(ContextoAssistente contexto, DateOnly date, Instrumento instrumento)
+    public static Musico? Suggest(ContextoAssistente contexto, DateOnly data, Instrumento instrumento)
     {
-        var plan = contexto.EscalaPorData(date);
-        var assigned = plan is null
+        var escala = contexto.EscalaPorData(data);
+        var assigned = escala is null
             ? new HashSet<int>()
-            : plan.AlocacoesPorInstrumento().Values.ToHashSet();
+            : escala.AlocacoesPorInstrumento().Values.ToHashSet();
 
         return contexto.Musicos
             .Where(musico =>
                 musico.Toca(instrumento)
                 && !assigned.Contains(musico.Id)
-                && !contexto.EstaIndisponivel(musico.Id, date)
-                && !contexto.DatasRecusadas(musico.Id).Contains(date))
+                && !contexto.EstaIndisponivel(musico.Id, data)
+                && !contexto.DatasRecusadas(musico.Id).Contains(data))
             .OrderBy(musico => contexto.ContagemEscalacoes(musico.Id))
             .FirstOrDefault();
     }

@@ -15,7 +15,7 @@ public sealed class MusicoConfiguration : IEntityTypeConfiguration<Musico>
         builder.Property(musico => musico.Id).ValueGeneratedOnAdd();
         builder.Property(musico => musico.Name).HasMaxLength(120).IsRequired();
 
-        // Funções como text[] com os nomes exibidos ("Violão", "Teclado"...),
+        // Funções como texto[] com os nomes exibidos ("Violão", "Teclado"...),
         // preservando a ordem cadastrada.
         var instrumentsConverter =
             new ValueConverter<IReadOnlyList<Instrumento>, List<string>>(
@@ -30,7 +30,7 @@ public sealed class MusicoConfiguration : IEntityTypeConfiguration<Musico>
             .HasField("_instruments")
             .UsePropertyAccessMode(PropertyAccessMode.Field)
             .HasConversion(instrumentsConverter, instrumentsComparer)
-            .HasColumnType("text[]")
+            .HasColumnType("texto[]")
             .IsRequired();
 
         builder.HasMany(musico => musico.Indisponibilidades)

@@ -17,7 +17,7 @@ public sealed class HinoConfiguration : IEntityTypeConfiguration<Hino>
         builder.Property(hino => hino.TomReferencia).HasMaxLength(20).IsRequired();
         builder.Property(hino => hino.Letra).IsRequired();
 
-        // Coleção primitiva de textos (text[] no PostgreSQL), na ordem cadastrada.
+        // Coleção primitiva de textos (texto[] no PostgreSQL), na ordem cadastrada.
         builder.PrimitiveCollection(hino => hino.PalavrasChave)
             .ElementType()
             .HasMaxLength(120);

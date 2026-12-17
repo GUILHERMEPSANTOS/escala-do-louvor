@@ -22,79 +22,79 @@ public sealed class RegistrarRespostaUseCase(
     TimeProvider timeProvider)
 {
     public async Task<Result<ResponseResultDto>> ExecuteAsync(
-        SetResponseRequestDto request,
+        SetResponseRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var parsedDate = InputRules.ConverterDataIso(request.Date, "date");
+        var parsedDate = InputRules.ConverterDataIso(requisicao.Date, "data");
         if (parsedDate.IsFailure)
         {
             return Result.Failure<ResponseResultDto>(parsedDate.Error!);
         }
 
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<ResponseResultDto>(validation.Error!);
         }
 
-        var date = CalendarioEscala.SundayOfWeek(parsedDate.Value);
+        var data = CalendarioEscala.SundayOfWeek(parsedDate.Value);
         var musico = await musicos.GetByIdAsync(
-            request.MusicoId!.Value, cancellationToken);
+            requisicao.MusicoId!.Value, cancellationToken);
         if (musico is null)
         {
             return Result.Failure<ResponseResultDto>(AppErrors.MusicoNaoEncontrado());
         }
 
-        if (!Instrumentos.TryParse(request.Instrumento, out var instrumento))
+        if (!Instrumentos.TryParse(requisicao.Instrumento, out var instrumento))
         {
             return Result.Failure<ResponseResultDto>(AppErrors.InstrumentoInvalido());
         }
 
-        if (request.Status is not ("can" or "cannot"))
+        if (requisicao.Status is not ("can" or "cannot"))
         {
             return Result.Failure<ResponseResultDto>(AppErrors.StatusRespostaInvalido());
         }
 
-        var plan = await escalas.GetByDateAsync(date, cancellationToken);
-        if (plan is null)
+        var escala = await escalas.GetByDateAsync(data, cancellationToken);
+        if (escala is null)
         {
             return Result.Failure<ResponseResultDto>(AppErrors.EscalaNaoEncontrada());
         }
 
-        if (plan.MusicoPara(instrumento) != musico.Id)
+        if (escala.MusicoPara(instrumento) != musico.Id)
         {
             return Result.Failure<ResponseResultDto>(AppErrors.MusicoNaoEscalado(
                 musico.Name, Instrumentos.ParaNome(instrumento)));
         }
 
-        var response = new RespostaVoluntario(
-            date,
+        var resposta = new RespostaVoluntario(
+            data,
             musico.Id,
             instrumento,
-            request.Status == "can" ? StatusResposta.Can : StatusResposta.Cannot);
-        await respostas.ReplaceAsync(response, cancellationToken);
+            requisicao.Status == "can" ? StatusResposta.Can : StatusResposta.Cannot);
+        await respostas.ReplaceAsync(resposta, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         MusicianDto? sugestao = null;
-        if (response.Status == StatusResposta.Cannot)
+        if (resposta.Status == StatusResposta.Cannot)
         {
-            var allPlans = await escalas.GetAllReadOnlyAsync(cancellationToken);
+            var todasEscalas = await escalas.GetAllReadOnlyAsync(cancellationToken);
             var contexto = EstadoMapper.ParaContextoAssistente(
                 await hinos.GetAllReadOnlyAsync(cancellationToken),
                 await musicos.GetAllReadOnlyAsync(cancellationToken),
-                allPlans,
+                todasEscalas,
                 await respostas.GetAllReadOnlyAsync(cancellationToken),
                 DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
-            var substitute = SugestorSubstituto.Suggest(contexto, date, instrumento);
+            var substitute = SugestorSubstituto.Suggest(contexto, data, instrumento);
             if (substitute is not null)
             {
                 sugestao = EstadoMapper.ToDto(
-                    substitute, UsoEscala.MusicianUsageFrom(allPlans));
+                    substitute, UsoEscala.MusicianUsageFrom(todasEscalas));
             }
         }
 
-        return Result.Success(new ResponseResultDto(EstadoMapper.ToDto(response), sugestao));
+        return Result.Success(new ResponseResultDto(EstadoMapper.ToDto(resposta), sugestao));
     }
 }
 
@@ -109,39 +109,39 @@ public sealed class AplicarSubstitutoUseCase(
     AlocacaoEscalaValidator assignmentValidator)
 {
     public async Task<Result<SundayPlanDto>> ExecuteAsync(
-        ApplySubstituteRequestDto request,
+        ApplySubstituteRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var parsedDate = InputRules.ConverterDataIso(request.Date, "date");
+        var parsedDate = InputRules.ConverterDataIso(requisicao.Date, "data");
         if (parsedDate.IsFailure)
         {
             return Result.Failure<SundayPlanDto>(parsedDate.Error!);
         }
 
-        if (!Instrumentos.TryParse(request.Instrumento, out var instrumento))
+        if (!Instrumentos.TryParse(requisicao.Instrumento, out var instrumento))
         {
             return Result.Failure<SundayPlanDto>(AppErrors.InstrumentoInvalido());
         }
 
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<SundayPlanDto>(validation.Error!);
         }
 
-        var date = CalendarioEscala.SundayOfWeek(parsedDate.Value);
-        var plan = await escalas.GetByDateAsync(date, cancellationToken);
-        if (plan is null)
+        var data = CalendarioEscala.SundayOfWeek(parsedDate.Value);
+        var escala = await escalas.GetByDateAsync(data, cancellationToken);
+        if (escala is null)
         {
             return Result.Failure<SundayPlanDto>(AppErrors.EscalaNaoEncontrada());
         }
 
-        var merged = plan.AlocacoesPorInstrumento()
+        var merged = escala.AlocacoesPorInstrumento()
             .ToDictionary(
                 pair => Instrumentos.ParaNome(pair.Key),
                 pair => (int?)pair.Value);
-        merged[Instrumentos.ParaNome(instrumento)] = request.MusicoId;
+        merged[Instrumentos.ParaNome(instrumento)] = requisicao.MusicoId;
 
         var checkedAssignments = await assignmentValidator.ValidateAsync(
             merged, cancellationToken);
@@ -150,8 +150,8 @@ public sealed class AplicarSubstitutoUseCase(
             return Result.Failure<SundayPlanDto>(checkedAssignments.Error!);
         }
 
-        plan.SubstituirAlocacoes(checkedAssignments.Value);
+        escala.SubstituirAlocacoes(checkedAssignments.Value);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return Result.Success(EstadoMapper.ToDto(plan));
+        return Result.Success(EstadoMapper.ToDto(escala));
     }
 }

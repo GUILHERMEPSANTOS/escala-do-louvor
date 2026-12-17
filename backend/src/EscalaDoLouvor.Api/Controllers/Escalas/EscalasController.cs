@@ -10,16 +10,16 @@ namespace EscalaDoLouvor.Api.Controllers;
 [Route("api/escalas")]
 public sealed class EscalasController(AtualizarEscalaUseCase updatePlan) : ControllerBase
 {
-    [HttpPatch("{date}")]
+    [HttpPatch("{data}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Patch(
-        string date,
-        [FromBody] UpdatePlanRequestDto request,
+        string data,
+        [FromBody] UpdatePlanRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await updatePlan.ExecuteAsync(date, request, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await updatePlan.ExecuteAsync(data, requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

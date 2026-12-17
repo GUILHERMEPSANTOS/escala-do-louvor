@@ -16,10 +16,10 @@ public sealed class IndisponibilidadesController(DefinirIndisponibilidadeUseCase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
-        [FromBody] SetUnavailableRequestDto request,
+        [FromBody] SetUnavailableRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await setUnavailable.ExecuteAsync(request, cancellationToken);
-        return result.ToActionResult(HttpContext);
+        var resultado = await setUnavailable.ExecuteAsync(requisicao, cancellationToken);
+        return resultado.ToActionResult(HttpContext);
     }
 }

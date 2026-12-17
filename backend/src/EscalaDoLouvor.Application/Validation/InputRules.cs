@@ -15,37 +15,37 @@ public static partial class InputRules
 {
     public static IRuleBuilderOptions<T, string?> RequiredString<T>(
         this IRuleBuilder<T, string?> ruleBuilder,
-        string field,
+        string campo,
         int maxLength)
     {
         return ruleBuilder
-            .Must(value => !string.IsNullOrWhiteSpace(value))
-            .WithMessage($"O campo \"{field}\" é obrigatório.")
-            .Must(value => value is null || value.Length <= maxLength)
-            .WithMessage($"O campo \"{field}\" excede {maxLength} caracteres.");
+            .Must(valor => !string.IsNullOrWhiteSpace(valor))
+            .WithMessage($"O campo \"{campo}\" é obrigatório.")
+            .Must(valor => valor is null || valor.Length <= maxLength)
+            .WithMessage($"O campo \"{campo}\" excede {maxLength} caracteres.");
     }
 
     public static IRuleBuilderOptions<T, string?> OptionalString<T>(
         this IRuleBuilder<T, string?> ruleBuilder,
-        string field,
+        string campo,
         int maxLength = 20000)
     {
         return ruleBuilder
-            .Must(value => value is null || value.Length <= maxLength)
-            .WithMessage($"O campo \"{field}\" excede {maxLength} caracteres.");
+            .Must(valor => valor is null || valor.Length <= maxLength)
+            .WithMessage($"O campo \"{campo}\" excede {maxLength} caracteres.");
     }
 
     public static IRuleBuilderOptions<T, IReadOnlyList<string>?> StringArray<T>(
         this IRuleBuilder<T, IReadOnlyList<string>?> ruleBuilder,
-        string field,
+        string campo,
         int maxItems = 50)
     {
         return ruleBuilder
-            .Must(values => values is null || values.Count <= maxItems)
-            .WithMessage($"O campo \"{field}\" deve ser uma lista de textos.")
-            .Must(values => values is null
-                || values.All(value => !string.IsNullOrWhiteSpace(value)))
-            .WithMessage($"O campo \"{field}\" deve conter apenas textos válidos.");
+            .Must(valores => valores is null || valores.Count <= maxItems)
+            .WithMessage($"O campo \"{campo}\" deve ser uma lista de textos.")
+            .Must(valores => valores is null
+                || valores.All(valor => !string.IsNullOrWhiteSpace(valor)))
+            .WithMessage($"O campo \"{campo}\" deve conter apenas textos válidos.");
     }
 
     /// <summary>Converte o resultado do FluentValidation para o Result Pattern.</summary>
@@ -68,32 +68,32 @@ public static partial class InputRules
     }
 
     /// <summary>Texto obrigatório já aparado (trim), como na API original.</summary>
-    public static string Aparado(string? value) => value?.Trim() ?? string.Empty;
+    public static string Aparado(string? valor) => valor?.Trim() ?? string.Empty;
 
     /// <summary>Texto opcional sem trim; ausente vira vazio.</summary>
-    public static string Optional(string? value) => value ?? string.Empty;
+    public static string Optional(string? valor) => valor ?? string.Empty;
 
     /// <summary>Lista de textos com itens aparados; ausente vira lista vazia.</summary>
-    public static IReadOnlyList<string> ItensAparados(IReadOnlyList<string>? values) =>
-        values is null
+    public static IReadOnlyList<string> ItensAparados(IReadOnlyList<string>? valores) =>
+        valores is null
             ? []
-            : values.Select(value => value.Trim()).ToList();
+            : valores.Select(valor => valor.Trim()).ToList();
 
     /// <summary>
     /// Valida e converte as funções informadas: cada uma precisa ser uma
     /// função conhecida; duplicatas são removidas mantendo a ordem.
     /// </summary>
     public static Result<IReadOnlyList<Instrumento>> ConverterInstrumentos(
-        IReadOnlyList<string>? values)
+        IReadOnlyList<string>? valores)
     {
         var instruments = new List<Instrumento>();
-        foreach (var value in ItensAparados(values))
+        foreach (var valor in ItensAparados(valores))
         {
-            if (!Instrumentos.TryParse(value, out var instrumento))
+            if (!Instrumentos.TryParse(valor, out var instrumento))
             {
                 return Result.Failure<IReadOnlyList<Instrumento>>(Error.Validation(
                     "musico.invalid_instrument",
-                    $"Função inválida: \"{value}\"."));
+                    $"Função inválida: \"{valor}\"."));
             }
 
             if (!instruments.Contains(instrumento))
@@ -113,24 +113,24 @@ public static partial class InputRules
     }
 
     /// <summary>Lê uma data ISO (AAAA-MM-DD) com as mensagens da API original.</summary>
-    public static Result<DateOnly> ConverterDataIso(string? value, string field)
+    public static Result<DateOnly> ConverterDataIso(string? valor, string campo)
     {
-        if (value is null || !IsoDateRegex().IsMatch(value))
+        if (valor is null || !IsoDateRegex().IsMatch(valor))
         {
-            return Result.Failure<DateOnly>(AppErrors.FormatoDataIsoInvalido(field));
+            return Result.Failure<DateOnly>(AppErrors.FormatoDataIsoInvalido(campo));
         }
 
         return DateOnly.TryParseExact(
-                value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None,
-                out var date)
-            ? Result.Success(date)
-            : Result.Failure<DateOnly>(AppErrors.DataIsoInvalida(field));
+                valor, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out var data)
+            ? Result.Success(data)
+            : Result.Failure<DateOnly>(AppErrors.DataIsoInvalida(campo));
     }
 
     /// <summary>Lê um identificador de rota (inteiro positivo).</summary>
-    public static Result<int> ConverterId(string? raw, Error invalidError)
+    public static Result<int> ConverterId(string? bruto, Error invalidError)
     {
-        return int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+        return int.TryParse(bruto, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
             && id > 0
             ? Result.Success(id)
             : Result.Failure<int>(invalidError);

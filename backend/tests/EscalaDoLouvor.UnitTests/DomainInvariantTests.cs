@@ -15,86 +15,86 @@ public sealed class DomainInvariantTests
     [Fact]
     public void SundayPlan_DataQueNaoEDomingoEFalhaDeValidacao()
     {
-        var result = EscalaDomingo.CriarRascunho(
+        var resultado = EscalaDomingo.CriarRascunho(
             new DateOnly(2026, 12, 21), "Poder", [1, 2],
             new Dictionary<Instrumento, int>());
-        Assert.True(result.IsFailure);
-        Assert.Equal(ErrorType.Validation, result.Error!.Type);
+        Assert.True(resultado.IsFailure);
+        Assert.Equal(ErrorType.Validation, resultado.Error!.Type);
     }
 
     [Fact]
     public void SundayPlan_UmHinoSoEFalhaComMensagemOriginal()
     {
-        var result = EscalaDomingo.CriarRascunho(
+        var resultado = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [1], new Dictionary<Instrumento, int>());
-        Assert.True(result.IsFailure);
+        Assert.True(resultado.IsFailure);
         Assert.Equal(
-            "O campo \"hinosIds\" deve ter exatamente 2 hinos.", result.Error!.Message);
+            "O campo \"hinosIds\" deve ter exatamente 2 hinos.", resultado.Error!.Message);
     }
 
     [Fact]
     public void SundayPlan_DoisHinosIguaisEFalhaComMensagemOriginal()
     {
-        var result = EscalaDomingo.CriarRascunho(
+        var resultado = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [2, 2], new Dictionary<Instrumento, int>());
-        Assert.True(result.IsFailure);
+        Assert.True(resultado.IsFailure);
         Assert.Equal(
-            "Escolha 2 hinos diferentes para o domingo.", result.Error!.Message);
+            "Escolha 2 hinos diferentes para o domingo.", resultado.Error!.Message);
     }
 
     [Fact]
     public void SundayPlan_MesmaPessoaEmDuasFuncoesEFalhaComMensagemOriginal()
     {
-        var result = EscalaDomingo.CriarRascunho(
+        var resultado = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [1, 2],
             new Dictionary<Instrumento, int>
             {
                 [Instrumento.Bateria] = 8,
                 [Instrumento.Guitarra] = 8,
             });
-        Assert.True(result.IsFailure);
+        Assert.True(resultado.IsFailure);
         Assert.Equal(
             "A mesma pessoa não pode ocupar duas funções no mesmo domingo.",
-            result.Error!.Message);
+            resultado.Error!.Message);
     }
 
     [Fact]
     public void SundayPlan_ConfirmarGeraSnapshotEProtegeDeRegeneracao()
     {
-        var plan = EscalaDomingo.CriarRascunho(
+        var escala = EscalaDomingo.CriarRascunho(
             Sunday, "Poder", [3, 2],
             new Dictionary<Instrumento, int> { [Instrumento.Violao] = 1 }).Value;
         var confirmedAt = new DateTimeOffset(2026, 12, 17, 15, 47, 0, TimeSpan.Zero);
-        plan.Confirmar(confirmedAt);
+        escala.Confirmar(confirmedAt);
 
-        Assert.True(plan.EstaConfirmada);
-        Assert.NotNull(plan.Confirmacao);
-        Assert.Equal(confirmedAt, plan.Confirmacao.ConfirmadoEmUtc);
-        Assert.Equal("Poder", plan.Confirmacao.PalavraDoLider);
-        Assert.Equal([3, 2], plan.Confirmacao.HinosIds);
-        Assert.Equal(1, plan.Confirmacao.Alocacoes["Violão"]);
+        Assert.True(escala.EstaConfirmada);
+        Assert.NotNull(escala.Confirmacao);
+        Assert.Equal(confirmedAt, escala.Confirmacao.ConfirmadoEmUtc);
+        Assert.Equal("Poder", escala.Confirmacao.PalavraDoLider);
+        Assert.Equal([3, 2], escala.Confirmacao.HinosIds);
+        Assert.Equal(1, escala.Confirmacao.Alocacoes["Violão"]);
 
-        plan.ReabrirRascunho();
-        Assert.False(plan.EstaConfirmada);
-        Assert.Null(plan.Confirmacao);
+        escala.ReabrirRascunho();
+        Assert.False(escala.EstaConfirmada);
+        Assert.Null(escala.Confirmacao);
     }
 
     [Fact]
     public void Hymn_TituloVazioEFalhaDeValidacao()
     {
-        var result = Hino.Create(" ", "G", "F", string.Empty, []);
-        Assert.True(result.IsFailure);
-        Assert.Equal("O campo \"title\" é obrigatório.", result.Error!.Message);
+        var resultado = Hino.Create(" ", "G", "F", string.Empty, []);
+        Assert.True(resultado.IsFailure);
+        Assert.Equal("O campo \"titulo\" é obrigatório.", resultado.Error!.Message);
     }
 
     [Fact]
     public void Musician_SemFuncaoEFalhaComMensagemOriginal()
     {
-        var result = Musico.Create("Alguém", []);
-        Assert.True(result.IsFailure);
+        var resultado = Musico.Create("Alguém", []);
+        Assert.True(resultado.IsFailure);
         Assert.Equal(
             "Informe pelo menos uma função (instrumento ou voz).",
-            result.Error!.Message);
+            resultado.Error!.Message);
     }
 
     [Fact]
@@ -109,12 +109,12 @@ public sealed class DomainInvariantTests
     [Fact]
     public void PickHymns_RepertorioComMenosDe2HinosEFalhaComMensagemOriginal()
     {
-        var result = GeradorEscala.PickHymns(
+        var resultado = GeradorEscala.PickHymns(
             [DadosIniciais.Hinos()[0]], new Dictionary<int, UsoHino>(), "Poder");
-        Assert.True(result.IsFailure);
+        Assert.True(resultado.IsFailure);
         Assert.Equal(
             "São necessários pelo menos 2 hinos no repertório.",
-            result.Error!.Message);
+            resultado.Error!.Message);
     }
 
     [Fact]

@@ -15,23 +15,23 @@ public sealed class CriarMusicoUseCase(
     IValidator<MusicianRequestDto> validator)
 {
     public async Task<Result<MusicianDto>> ExecuteAsync(
-        MusicianRequestDto request,
+        MusicianRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<MusicianDto>(validation.Error!);
         }
 
-        var instruments = InputRules.ConverterInstrumentos(request.Instrumentos);
+        var instruments = InputRules.ConverterInstrumentos(requisicao.Instrumentos);
         if (instruments.IsFailure)
         {
             return Result.Failure<MusicianDto>(instruments.Error!);
         }
 
-        var created = Musico.Create(InputRules.Aparado(request.Name), instruments.Value);
+        var created = Musico.Create(InputRules.Aparado(requisicao.Name), instruments.Value);
         if (created.IsFailure)
         {
             return Result.Failure<MusicianDto>(created.Error!);
@@ -53,7 +53,7 @@ public sealed class AtualizarMusicoUseCase(
 {
     public async Task<Result<MusicianDto>> ExecuteAsync(
         string id,
-        MusicianRequestDto request,
+        MusicianRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var parsedId = InputRules.ConverterId(id, AppErrors.MusicoIdInvalido());
@@ -68,20 +68,20 @@ public sealed class AtualizarMusicoUseCase(
             return Result.Failure<MusicianDto>(AppErrors.MusicoNaoEncontrado());
         }
 
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
             return Result.Failure<MusicianDto>(validation.Error!);
         }
 
-        var instruments = InputRules.ConverterInstrumentos(request.Instrumentos);
+        var instruments = InputRules.ConverterInstrumentos(requisicao.Instrumentos);
         if (instruments.IsFailure)
         {
             return Result.Failure<MusicianDto>(instruments.Error!);
         }
 
-        var updated = musico.Update(InputRules.Aparado(request.Name), instruments.Value);
+        var updated = musico.Update(InputRules.Aparado(requisicao.Name), instruments.Value);
         if (updated.IsFailure)
         {
             return Result.Failure<MusicianDto>(updated.Error!);
@@ -138,10 +138,10 @@ public sealed class DefinirIndisponibilidadeUseCase(
     IValidator<SetUnavailableRequestDto> validator)
 {
     public async Task<Result<AppStateDto>> ExecuteAsync(
-        SetUnavailableRequestDto request,
+        SetUnavailableRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var validation = (await validator.ValidateAsync(request, cancellationToken))
+        var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
@@ -149,25 +149,25 @@ public sealed class DefinirIndisponibilidadeUseCase(
         }
 
         var musico = await musicos.GetByIdAsync(
-            request.MusicoId!.Value, cancellationToken);
+            requisicao.MusicoId!.Value, cancellationToken);
         if (musico is null)
         {
             return Result.Failure<AppStateDto>(AppErrors.MusicoNaoEncontrado());
         }
 
-        var dates = new List<DateOnly>();
-        foreach (var raw in InputRules.ItensAparados(request.Datas))
+        var datas = new List<DateOnly>();
+        foreach (var bruto in InputRules.ItensAparados(requisicao.Datas))
         {
-            var parsed = InputRules.ConverterDataIso(raw, "dates");
+            var parsed = InputRules.ConverterDataIso(bruto, "datas");
             if (parsed.IsFailure)
             {
                 return Result.Failure<AppStateDto>(parsed.Error!);
             }
 
-            dates.Add(parsed.Value);
+            datas.Add(parsed.Value);
         }
 
-        musico.DefinirDatasIndisponiveis(dates);
+        musico.DefinirDatasIndisponiveis(datas);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         var state = EstadoMapper.ParaEstadoApp(

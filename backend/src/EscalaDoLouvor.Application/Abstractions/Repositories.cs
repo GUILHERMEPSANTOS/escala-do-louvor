@@ -45,13 +45,13 @@ public interface IEscalaRepository
 
     Task<IReadOnlyList<EscalaDomingo>> GetAllReadOnlyAsync(CancellationToken cancellationToken);
 
-    Task<EscalaDomingo?> GetByDateAsync(DateOnly date, CancellationToken cancellationToken);
+    Task<EscalaDomingo?> GetByDateAsync(DateOnly data, CancellationToken cancellationToken);
 
     Task<bool> AnyPlanUsesHymnAsync(int hinoId, CancellationToken cancellationToken);
 
-    void Add(EscalaDomingo plan);
+    void Add(EscalaDomingo escala);
 
-    void Remove(EscalaDomingo plan);
+    void Remove(EscalaDomingo escala);
 }
 
 public interface IRespostaVoluntarioRepository
@@ -60,7 +60,7 @@ public interface IRespostaVoluntarioRepository
         CancellationToken cancellationToken);
 
     /// <summary>Registra a resposta substituindo a anterior do mesmo trio (data, músico, função).</summary>
-    Task ReplaceAsync(RespostaVoluntario response, CancellationToken cancellationToken);
+    Task ReplaceAsync(RespostaVoluntario resposta, CancellationToken cancellationToken);
 }
 
 /// <summary>Confirma as mudanças e delimita transações dos casos de uso.</summary>

@@ -14,32 +14,32 @@ public sealed class EscalaDomingoConfiguration : IEntityTypeConfiguration<Escala
         builder.ToTable("sunday_plans");
 
         // A data do domingo é a chave natural do plano.
-        builder.HasKey(plan => plan.Date);
-        builder.Property(plan => plan.Date).ValueGeneratedNever();
+        builder.HasKey(escala => escala.Date);
+        builder.Property(escala => escala.Date).ValueGeneratedNever();
 
-        builder.Property(plan => plan.PalavraDoLider).HasMaxLength(200).IsRequired();
-        builder.Property(plan => plan.Status)
+        builder.Property(escala => escala.PalavraDoLider).HasMaxLength(200).IsRequired();
+        builder.Property(escala => escala.Status)
             .HasConversion<string>()
             .HasMaxLength(20)
             .IsRequired();
 
         builder.HasOne<Hino>()
             .WithMany()
-            .HasForeignKey(plan => plan.PrimeiroHinoId)
+            .HasForeignKey(escala => escala.PrimeiroHinoId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Hino>()
             .WithMany()
-            .HasForeignKey(plan => plan.SegundoHinoId)
+            .HasForeignKey(escala => escala.SegundoHinoId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(plan => plan.Alocacoes)
+        builder.HasMany(escala => escala.Alocacoes)
             .WithOne()
             .HasForeignKey(assignment => assignment.DataEscala)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Snapshot da confirmação como colunas do próprio plano
         // (todas nulas enquanto o domingo é rascunho).
-        builder.OwnsOne(plan => plan.Confirmacao, snapshot =>
+        builder.OwnsOne(escala => escala.Confirmacao, snapshot =>
         {
             snapshot.Property(item => item.ConfirmadoEmUtc)
                 .HasColumnName("confirmation_confirmed_at_utc");
@@ -81,7 +81,7 @@ public sealed class AlocacaoEscalaDomingoConfiguration
 
         var instrumentConverter = new ValueConverter<Instrumento, string>(
             instrumento => Instrumentos.ParaNome(instrumento),
-            name => Instrumentos.Parse(name));
+            nome => Instrumentos.Parse(nome));
         builder.Property(assignment => assignment.Instrumento)
             .HasConversion(instrumentConverter)
             .HasMaxLength(20);

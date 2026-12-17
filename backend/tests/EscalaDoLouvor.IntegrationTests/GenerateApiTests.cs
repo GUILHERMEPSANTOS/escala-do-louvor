@@ -13,10 +13,10 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     [Fact]
     public async Task EstadoInicial_Traz3HinosE12MusicosECantores()
     {
-        var response = await Client.GetAsync("/api/state", TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var resposta = await Client.GetAsync("/api/state", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
 
-        var state = await ReadJsonAsync(response);
+        var state = await ReadJsonAsync(resposta);
         Assert.Equal(3, state.GetProperty("hinos").GetArrayLength());
         Assert.Equal(12, state.GetProperty("musicos").GetArrayLength());
         Assert.Equal(0, state.GetProperty("escalas").GetArrayLength());
@@ -27,7 +27,7 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         var escalas = await GenerateQuarterAsync("Poder");
         Assert.Equal(13, escalas.GetArrayLength());
-        Assert.Equal("2026-12-20", escalas[0].GetProperty("date").GetString());
+        Assert.Equal("2026-12-20", escalas[0].GetProperty("data").GetString());
         Assert.Equal(
             [3, 2],
             escalas[0].GetProperty("hinosIds").EnumerateArray()
@@ -37,15 +37,15 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     [Fact]
     public async Task ModoInvalido_RetornaErro400Estruturado()
     {
-        var response = await Client.PostAsync("/api/generate", JsonBody(new { mode = "ano", palavraDoLider = string.Empty }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var resposta = await Client.PostAsync("/api/generate", JsonBody(new { modo = "ano", palavraDoLider = string.Empty }), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
 
-        var problema = await ReadJsonAsync(response);
-        Assert.Contains("mode", problema.GetProperty("message").GetString());
+        var problema = await ReadJsonAsync(resposta);
+        Assert.Contains("modo", problema.GetProperty("message").GetString());
         Assert.Equal(400, problema.GetProperty("status").GetInt32());
         Assert.Equal(
             "application/problema+json",
-            response.Content.Headers.ContentType?.MediaType);
+            resposta.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]
@@ -69,19 +69,19 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
         var tecladoId = escalas[0].GetProperty("alocacoes")
             .GetProperty("Teclado").GetInt32();
 
-        var response = await Client.PostAsync("/api/respostas", JsonBody(new
+        var resposta = await Client.PostAsync("/api/respostas", JsonBody(new
         {
-            date = "2026-12-20",
+            data = "2026-12-20",
             musicoId = tecladoId,
             instrumento = "Teclado",
             status = "cannot",
         }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
 
-        var data = await ReadJsonAsync(response);
+        var data = await ReadJsonAsync(resposta);
         var sugestao = data.GetProperty("sugestao");
         Assert.NotEqual(JsonValueKind.Null, sugestao.ValueKind);
-        Assert.NotEqual(string.Empty, sugestao.GetProperty("name").GetString());
+        Assert.NotEqual(string.Empty, sugestao.GetProperty("nome").GetString());
     }
 
     [Fact]
@@ -89,20 +89,20 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Unção");
 
-        var problemsResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "problemas" }), TestContext.Current.CancellationToken);
+        var problemsResponse = await Client.PostAsync("/api/assistant", JsonBody(new { tipo = "problemas" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, problemsResponse.StatusCode);
         var problemas = await ReadJsonAsync(problemsResponse);
         Assert.Equal(
             JsonValueKind.Array, problemas.GetProperty("problemas").ValueKind);
 
-        var explainResponse = await Client.PostAsync("/api/assistant", JsonBody(new { kind = "explain", date = "2026-12-20" }), TestContext.Current.CancellationToken);
+        var explainResponse = await Client.PostAsync("/api/assistant", JsonBody(new { tipo = "explain", data = "2026-12-20" }), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, explainResponse.StatusCode);
         var explain = await ReadJsonAsync(explainResponse);
-        var lines = explain.GetProperty("lines");
-        Assert.True(lines.GetArrayLength() > 0);
+        var linhas = explain.GetProperty("linhas");
+        Assert.True(linhas.GetArrayLength() > 0);
         Assert.Contains(
             "Na unção de Deus",
-            string.Join(" ", lines.EnumerateArray().Select(line => line.GetString())));
+            string.Join(" ", linhas.EnumerateArray().Select(linha => linha.GetString())));
     }
 
     [Fact]
@@ -110,12 +110,12 @@ public sealed class GenerateApiTests(ApiFixture fixture) : ApiTestBase(fixture)
     {
         await GenerateQuarterAsync("Poder");
 
-        var response = await Client.PostAsync("/api/export", JsonBody(new { dates = Array.Empty<string>() }), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var resposta = await Client.PostAsync("/api/export", JsonBody(new { datas = Array.Empty<string>() }), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Contains(
-            "spreadsheetml", response.Content.Headers.ContentType?.MediaType);
+            "spreadsheetml", resposta.Content.Headers.ContentType?.MediaType);
 
-        var bytes = await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
+        var bytes = await resposta.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
         // Arquivos .xlsx são zips: começam com a assinatura "PK".
         Assert.Equal("PK", System.Text.Encoding.UTF8.GetString(bytes[..2]));
 

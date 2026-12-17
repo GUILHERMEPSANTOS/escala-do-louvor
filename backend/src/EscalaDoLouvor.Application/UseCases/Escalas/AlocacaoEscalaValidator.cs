@@ -18,7 +18,7 @@ public sealed class AlocacaoEscalaValidator(IMusicoRepository musicos)
         CancellationToken cancellationToken)
     {
         var alocacoes = new Dictionary<Instrumento, int>();
-        var used = new HashSet<int>();
+        var usados = new HashSet<int>();
 
         foreach (var instrumento in Instrumentos.All)
         {
@@ -42,11 +42,11 @@ public sealed class AlocacaoEscalaValidator(IMusicoRepository musicos)
                         musico.Name, Instrumentos.ParaNome(instrumento)));
             }
 
-            if (!used.Add(musicoId.Value))
+            if (!usados.Add(musicoId.Value))
             {
                 return Result.Failure<IReadOnlyDictionary<Instrumento, int>>(
                     Error.Validation(
-                        "plan.double_instrument",
+                        "escala.double_instrument",
                         "A mesma pessoa não pode ocupar duas funções no mesmo domingo."));
             }
 

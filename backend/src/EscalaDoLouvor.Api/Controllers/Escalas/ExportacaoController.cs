@@ -17,22 +17,22 @@ public sealed class ExportacaoController(ExportarExcelUseCase exportExcel) : Con
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
-        var result = await exportExcel.ExecuteAsync(null, cancellationToken);
-        return result.IsSuccess
-            ? File(result.Value, XlsxContentType, ExportarExcelUseCase.FileName)
-            : ResultExtensions.Problema(result.Error!, HttpContext);
+        var resultado = await exportExcel.ExecuteAsync(null, cancellationToken);
+        return resultado.IsSuccess
+            ? File(resultado.Value, XlsxContentType, ExportarExcelUseCase.FileName)
+            : ResultExtensions.Problema(resultado.Error!, HttpContext);
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] ExportRequestDto request,
+        [FromBody] ExportRequestDto requisicao,
         CancellationToken cancellationToken)
     {
-        var result = await exportExcel.ExecuteAsync(request, cancellationToken);
-        return result.IsSuccess
-            ? File(result.Value, XlsxContentType, ExportarExcelUseCase.FileName)
-            : ResultExtensions.Problema(result.Error!, HttpContext);
+        var resultado = await exportExcel.ExecuteAsync(requisicao, cancellationToken);
+        return resultado.IsSuccess
+            ? File(resultado.Value, XlsxContentType, ExportarExcelUseCase.FileName)
+            : ResultExtensions.Problema(resultado.Error!, HttpContext);
     }
 }
