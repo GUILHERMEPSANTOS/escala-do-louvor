@@ -1,9 +1,13 @@
-# Hinos de Domingo da Igreja — React + .NET + PostgreSQL
+# Escala do Louvor — Hinos e Escalas de Domingo da Igreja
 
-Aplicativo para montar as escalas de hinos dos domingos da igreja: escolhe
-2 hinos por domingo variando o repertório, casa os hinos com a palavra do
-líder, monta a equipe em rodízio sem repetir pessoa quando há alternativa
-e exporta a escala em Excel.
+Aplicativo para montar as escalas de domingo da igreja: escolhe 2 hinos
+por domingo a partir da palavra do líder, faz rodízio justo de músicos e
+cantores, confirma presença e exporta em Excel. Backend C#/.NET (Clean
+Architecture + DDD) com PostgreSQL e frontend Next.js/React/TypeScript.
+
+Agentes de IA e novos contribuidores: comecem por
+[AGENTS.md](AGENTS.md), que resume regras de negócio, comandos e
+convenções do projeto.
 
 Este projeto é a versão em código aberto (para estudar, rodar e evoluir)
 do aplicativo usado pela equipe, atualizado para a versão atual do app
