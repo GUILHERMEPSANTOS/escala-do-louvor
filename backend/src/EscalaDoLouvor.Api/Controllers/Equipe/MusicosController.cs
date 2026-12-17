@@ -17,7 +17,7 @@ public sealed class MusicosController(
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] MusicianRequestDto requisicao,
+        [FromBody] MusicoRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await createMusician.ExecuteAsync(requisicao, cancellationToken);
@@ -30,7 +30,7 @@ public sealed class MusicosController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
         string id,
-        [FromBody] MusicianRequestDto requisicao,
+        [FromBody] MusicoRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await updateMusician.ExecuteAsync(id, requisicao, cancellationToken);

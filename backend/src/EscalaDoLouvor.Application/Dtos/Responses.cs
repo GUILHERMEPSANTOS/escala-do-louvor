@@ -1,17 +1,17 @@
 ﻿namespace EscalaDoLouvor.Application.Dtos;
 
-public sealed record GenerateResponseDto(IReadOnlyList<SundayPlanDto> Escalas);
+public sealed record GerarEscalasResponseDto(IReadOnlyList<EscalaDomingoDto> Escalas);
 
-public sealed record ResponseResultDto(
-    VolunteerResponseDto Response,
-    MusicianDto? Sugestao);
+public sealed record ResultadoRespostaDto(
+    RespostaVoluntarioDto Response,
+    MusicoDto? Sugestao);
 
-public sealed record AssistantProblemsDto(IReadOnlyList<ProblemDto> Problemas);
+public sealed record ProblemasAssistenteDto(IReadOnlyList<ProblemaDto> Problemas);
 
-public sealed record AssistantExplainDto(IReadOnlyList<string> Linhas);
+public sealed record ExplicacaoAssistenteDto(IReadOnlyList<string> Linhas);
 
-public sealed record AssistantAskDto(string Resposta);
+public sealed record RespostaAssistenteDto(string Resposta);
 
-public sealed record AssistantWhatsAppDto(string Text);
+public sealed record WhatsAppAssistenteDto(string Text);
 
 public sealed record OkDto(bool Ok);

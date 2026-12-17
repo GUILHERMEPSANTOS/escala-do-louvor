@@ -20,29 +20,29 @@ public sealed class ScheduleGeneratorTests
             new Dictionary<int, UsoMusico>());
 
     [Fact]
-    public void SundayOfWeek_AjustaDataQualquerParaODomingoDaSemana()
+    public void DomingoDaSemana_AjustaDataQualquerParaODomingoDaSemana()
     {
         Assert.Equal(
             new DateOnly(2026, 12, 20),
-            CalendarioEscala.SundayOfWeek(new DateOnly(2026, 12, 23)));
+            CalendarioEscala.DomingoDaSemana(new DateOnly(2026, 12, 23)));
         Assert.Equal(
             new DateOnly(2026, 12, 20),
-            CalendarioEscala.SundayOfWeek(new DateOnly(2026, 12, 20)));
+            CalendarioEscala.DomingoDaSemana(new DateOnly(2026, 12, 20)));
     }
 
     [Fact]
-    public void SundaysOfQuarter_Tem13Domingos()
+    public void DomingosDoTrimestre_Tem13Domingos()
     {
-        var domingos = CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20));
+        var domingos = CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20));
         Assert.Equal(13, domingos.Count);
         Assert.Equal(new DateOnly(2026, 12, 20), domingos[0]);
         Assert.Equal(new DateOnly(2027, 3, 14), domingos[12]);
     }
 
     [Fact]
-    public void SundaysOfMonth_MesAtualMontaSoOsDomingosRestantes()
+    public void DomingosDoMes_MesAtualMontaSoOsDomingosRestantes()
     {
-        var domingos = CalendarioEscala.SundaysOfMonth(2026, 12, new DateOnly(2026, 12, 17));
+        var domingos = CalendarioEscala.DomingosDoMes(2026, 12, new DateOnly(2026, 12, 17));
         Assert.Equal(
             [new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 27)],
             domingos);
@@ -54,15 +54,15 @@ public sealed class ScheduleGeneratorTests
         var hinos = DadosIniciais.Hinos();
         var naUncao = hinos.Single(hino => hino.Id == 3);
         var eleExaltado = hinos.Single(hino => hino.Id == 1);
-        Assert.Equal(1, CombinadorPalavraDoLider.Score(naUncao, "Poder"));
-        Assert.Equal(0, CombinadorPalavraDoLider.Score(eleExaltado, "Poder"));
+        Assert.Equal(1, CombinadorPalavraDoLider.Pontuar(naUncao, "Poder"));
+        Assert.Equal(0, CombinadorPalavraDoLider.Pontuar(eleExaltado, "Poder"));
     }
 
     [Fact]
-    public void PickHymns_ComAPalavraPoderOPrimeiroHinoENaUncaoDeDeus()
+    public void EscolherHinos_ComAPalavraPoderOPrimeiroHinoENaUncaoDeDeus()
     {
         var uso = DadosIniciais.Hinos().ToDictionary(hino => hino.Id, _ => UsoHino.Empty);
-        var escolhidos = GeradorEscala.PickHymns(DadosIniciais.Hinos(), uso, "Poder");
+        var escolhidos = GeradorEscala.EscolherHinos(DadosIniciais.Hinos(), uso, "Poder");
         Assert.True(escolhidos.IsSuccess);
         Assert.Equal(3, escolhidos.Value[0]);
     }
@@ -70,9 +70,9 @@ public sealed class ScheduleGeneratorTests
     [Fact]
     public void Generate_Domingo20DeDezembroComPoderTrazNaUncaoDeDeusEVemCantarLouvores()
     {
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(),
-            CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20)),
+            CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20)),
             "Poder");
         Assert.True(resultado.IsSuccess);
         Assert.Equal(new DateOnly(2026, 12, 20), resultado.Value[0].Date);
@@ -82,9 +82,9 @@ public sealed class ScheduleGeneratorTests
     [Fact]
     public void Generate_EquilibraOUsoDos3HinosNoTrimestreComOHinoDoLiderAFrente()
     {
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(),
-            CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20)),
+            CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20)),
             "Poder");
         Assert.True(resultado.IsSuccess);
 
@@ -106,9 +106,9 @@ public sealed class ScheduleGeneratorTests
     [Fact]
     public void Generate_NinguemOcupaDuasFuncoesNoMesmoDomingo()
     {
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(),
-            CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20)),
+            CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20)),
             "Poder");
         Assert.True(resultado.IsSuccess);
 
@@ -122,9 +122,9 @@ public sealed class ScheduleGeneratorTests
     [Fact]
     public void Generate_RodizioAlternaQuemTemSubstituto()
     {
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(),
-            CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20)),
+            CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20)),
             "Poder");
         Assert.True(resultado.IsSuccess);
 
@@ -140,7 +140,7 @@ public sealed class ScheduleGeneratorTests
         {
             [2] = new HashSet<DateOnly> { new(2026, 12, 20) }, // Samuel fora em 20/12
         };
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(indisponiveis: indisponiveis),
             [new DateOnly(2026, 12, 20)],
             "Poder");
@@ -162,9 +162,9 @@ public sealed class ScheduleGeneratorTests
             }).Value;
         confirmed.Confirmar(DateTimeOffset.UtcNow);
 
-        var resultado = GeradorEscala.Generate(
+        var resultado = GeradorEscala.Gerar(
             BaseInput(existingPlans: [confirmed]),
-            CalendarioEscala.SundaysOfQuarter(new DateOnly(2026, 12, 20)),
+            CalendarioEscala.DomingosDoTrimestre(new DateOnly(2026, 12, 20)),
             "Unção");
         Assert.True(resultado.IsSuccess);
         Assert.Same(confirmed, resultado.Value[0]);
@@ -174,7 +174,7 @@ public sealed class ScheduleGeneratorTests
     [Fact]
     public void ExcelRows_LinhasDaAbaEscalaTrazemHinosTonsEEquipe()
     {
-        var escalas = GeradorEscala.Generate(
+        var escalas = GeradorEscala.Gerar(
             BaseInput(), [new DateOnly(2026, 12, 20)], "Poder").Value;
         var rows = LinhasExcel.Escala(escalas, DadosIniciais.Hinos(), DadosIniciais.Musicos());
         Assert.Contains("Hino 1", rows[0]);

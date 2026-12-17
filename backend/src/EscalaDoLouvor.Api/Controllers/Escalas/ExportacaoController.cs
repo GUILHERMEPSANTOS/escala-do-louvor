@@ -27,7 +27,7 @@ public sealed class ExportacaoController(ExportarExcelUseCase exportExcel) : Con
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] ExportRequestDto requisicao,
+        [FromBody] ExportarRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await exportExcel.ExecuteAsync(requisicao, cancellationToken);

@@ -3,7 +3,7 @@
 /// <summary>Resumo da escala pronto para enviar à equipe no WhatsApp.</summary>
 public static class ConstrutorResumoWhatsApp
 {
-    public static string Build(ContextoAssistente contexto, DateOnly data)
+    public static string Construir(ContextoAssistente contexto, DateOnly data)
     {
         var escala = contexto.EscalaPorData(data);
         if (escala is null)
@@ -20,7 +20,7 @@ public static class ConstrutorResumoWhatsApp
             return $"{indice + 1}. {hino?.Titulo ?? "Hino"} — {tom}";
         });
 
-        var linhasEquipe = Instrumentos.All.Select(instrumento =>
+        var linhasEquipe = Instrumentos.Todos.Select(instrumento =>
         {
             var id = escala.MusicoPara(instrumento);
             var nome = id is null

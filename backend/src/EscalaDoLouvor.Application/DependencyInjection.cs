@@ -13,15 +13,15 @@ public static class DependencyInjection
     {
         services.AddSingleton(TimeProvider.System);
 
-        services.AddScoped<IValidator<HymnRequestDto>, HymnRequestValidator>();
-        services.AddScoped<IValidator<MusicianRequestDto>, MusicianRequestValidator>();
-        services.AddScoped<IValidator<GenerateRequestDto>, GenerateRequestValidator>();
-        services.AddScoped<IValidator<UpdatePlanRequestDto>, UpdatePlanRequestValidator>();
-        services.AddScoped<IValidator<SetUnavailableRequestDto>, SetUnavailableRequestValidator>();
-        services.AddScoped<IValidator<SetResponseRequestDto>, SetResponseRequestValidator>();
-        services.AddScoped<IValidator<ApplySubstituteRequestDto>, ApplySubstituteRequestValidator>();
-        services.AddScoped<IValidator<AssistantRequestDto>, AssistantRequestValidator>();
-        services.AddScoped<IValidator<ExportRequestDto>, ExportRequestValidator>();
+        services.AddScoped<IValidator<HinoRequestDto>, HinoRequestValidator>();
+        services.AddScoped<IValidator<MusicoRequestDto>, MusicoRequestValidator>();
+        services.AddScoped<IValidator<GerarEscalasRequestDto>, GerarEscalasRequestValidator>();
+        services.AddScoped<IValidator<AtualizarEscalaRequestDto>, AtualizarEscalaRequestValidator>();
+        services.AddScoped<IValidator<DefinirIndisponibilidadeRequestDto>, DefinirIndisponibilidadeRequestValidator>();
+        services.AddScoped<IValidator<RegistrarRespostaRequestDto>, RegistrarRespostaRequestValidator>();
+        services.AddScoped<IValidator<AplicarSubstitutoRequestDto>, AplicarSubstitutoRequestValidator>();
+        services.AddScoped<IValidator<AssistenteRequestDto>, AssistenteRequestValidator>();
+        services.AddScoped<IValidator<ExportarRequestDto>, ExportarRequestValidator>();
 
         services.AddScoped<AlocacaoEscalaValidator>();
         services.AddScoped<ObterEstadoUseCase>();

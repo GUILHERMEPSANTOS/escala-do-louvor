@@ -17,12 +17,12 @@ public sealed class ExportarExcelUseCase(
     IMusicoRepository musicos,
     IEscalaRepository escalas,
     IExcelExporter exporter,
-    IValidator<ExportRequestDto> validator)
+    IValidator<ExportarRequestDto> validator)
 {
     public const string FileName = "escala-hinos-de-domingo.xlsx";
 
     public async Task<Result<byte[]>> ExecuteAsync(
-        ExportRequestDto? requisicao,
+        ExportarRequestDto? requisicao,
         CancellationToken cancellationToken)
     {
         var datas = new List<DateOnly>();
@@ -59,8 +59,8 @@ public sealed class ExportarExcelUseCase(
 
         var bytes = exporter.Export(
             LinhasExcel.Escala(exportedPlans, todosHinos, todosMusicos),
-            LinhasExcel.Repertorio(todosHinos, UsoEscala.HymnUsageFrom(todasEscalas)),
-            LinhasExcel.Equipe(todosMusicos, UsoEscala.MusicianUsageFrom(todasEscalas)));
+            LinhasExcel.Repertorio(todosHinos, UsoEscala.UsoHinosDe(todasEscalas)),
+            LinhasExcel.Equipe(todosMusicos, UsoEscala.UsoMusicosDe(todasEscalas)));
         return Result.Success(bytes);
     }
 }

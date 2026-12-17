@@ -8,7 +8,7 @@ public static class SugestorSubstituto
     /// não está escalado em outra função no dia, não está indisponível nem
     /// recusou, e é quem foi escalado menos vezes (rodízio justo).
     /// </summary>
-    public static Musico? Suggest(ContextoAssistente contexto, DateOnly data, Instrumento instrumento)
+    public static Musico? Sugerir(ContextoAssistente contexto, DateOnly data, Instrumento instrumento)
     {
         var escala = contexto.EscalaPorData(data);
         var assigned = escala is null

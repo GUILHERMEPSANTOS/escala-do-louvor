@@ -15,7 +15,7 @@ public enum Instrumento
 public static class Instrumentos
 {
     /// <summary>Ordem canônica das funções (a mesma do algoritmo original).</summary>
-    public static IReadOnlyList<Instrumento> All { get; } =
+    public static IReadOnlyList<Instrumento> Todos { get; } =
     [
         Instrumento.Violao,
         Instrumento.Teclado,
@@ -44,7 +44,7 @@ public static class Instrumentos
 
     public static bool TryParse(string? nome, out Instrumento instrumento)
     {
-        foreach (var candidato in All)
+        foreach (var candidato in Todos)
         {
             if (ParaNome(candidato) == nome)
             {

@@ -1,5 +1,6 @@
 ﻿import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TestQueryWrapper } from "@/shared/test/TestProviders";
 import { useAppState } from "./useAppState";
 import * as api from "@/shared/lib/api";
 import type { AppState } from "@/shared/types/types";
@@ -28,7 +29,7 @@ describe("useAppState", () => {
   it("loads initial state and selects first plan date", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(MOCK_STATE);
 
-    const { result } = renderHook(() => useAppState());
+    const { result } = renderHook(() => useAppState(), { wrapper: TestQueryWrapper });
     expect(result.current.loadState.status).toBe("loading");
 
     await waitFor(() => {
@@ -43,7 +44,7 @@ describe("useAppState", () => {
       .mockRejectedValueOnce(new Error("Servidor indisponível"))
       .mockResolvedValueOnce(MOCK_STATE);
 
-    const { result } = renderHook(() => useAppState());
+    const { result } = renderHook(() => useAppState(), { wrapper: TestQueryWrapper });
 
     await waitFor(() => {
       expect(result.current.loadState).toEqual({
@@ -62,7 +63,7 @@ describe("useAppState", () => {
 
   it("captures errors thrown inside run()", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(MOCK_STATE);
-    const { result } = renderHook(() => useAppState());
+    const { result } = renderHook(() => useAppState(), { wrapper: TestQueryWrapper });
 
     await waitFor(() => {
       expect(result.current.loadState.status).toBe("success");

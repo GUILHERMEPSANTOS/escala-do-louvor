@@ -37,7 +37,7 @@ public sealed class EscalaDomingo
         PrimeiroHinoId = primeiroHinoId;
         SegundoHinoId = segundoHinoId;
         Status = StatusEscala.Draft;
-        ApplyAssignments(alocacoes);
+        AplicarAlocacoes(alocacoes);
     }
 
     /// <summary>Data do domingo (chave natural do plano).</summary>
@@ -67,9 +67,9 @@ public sealed class EscalaDomingo
         IReadOnlyList<int> hinosIds,
         IReadOnlyDictionary<Instrumento, int> alocacoes)
     {
-        var erro = ValidateSunday(data)
-            ?? ValidateHymnIds(hinosIds)
-            ?? ValidateAssignments(alocacoes);
+        var erro = ValidarDomingo(data)
+            ?? ValidarHinosIds(hinosIds)
+            ?? ValidarAlocacoes(alocacoes);
         if (erro is not null)
         {
             return Result.Failure<EscalaDomingo>(erro);
@@ -81,7 +81,7 @@ public sealed class EscalaDomingo
 
     public Result SubstituirHinos(IReadOnlyList<int> hinosIds)
     {
-        var erro = ValidateHymnIds(hinosIds);
+        var erro = ValidarHinosIds(hinosIds);
         if (erro is not null)
         {
             return Result.Failure(erro);
@@ -94,13 +94,13 @@ public sealed class EscalaDomingo
 
     public Result SubstituirAlocacoes(IReadOnlyDictionary<Instrumento, int> alocacoes)
     {
-        var erro = ValidateAssignments(alocacoes);
+        var erro = ValidarAlocacoes(alocacoes);
         if (erro is not null)
         {
             return Result.Failure(erro);
         }
 
-        ApplyAssignments(alocacoes);
+        AplicarAlocacoes(alocacoes);
         return Result.Success();
     }
 
@@ -134,7 +134,7 @@ public sealed class EscalaDomingo
         Confirmacao = null;
     }
 
-    private void ApplyAssignments(IReadOnlyDictionary<Instrumento, int> alocacoes)
+    private void AplicarAlocacoes(IReadOnlyDictionary<Instrumento, int> alocacoes)
     {
         _alocacoes.RemoveAll(item => !alocacoes.ContainsKey(item.Instrumento));
         foreach (var (instrumento, musicoId) in alocacoes)
@@ -151,12 +151,12 @@ public sealed class EscalaDomingo
         }
     }
 
-    private static Error? ValidateSunday(DateOnly data) =>
+    private static Error? ValidarDomingo(DateOnly data) =>
         data.DayOfWeek == DayOfWeek.Sunday
             ? null
             : Error.Validation("escala.not_sunday", "A data da escala deve ser um domingo.");
 
-    private static Error? ValidateHymnIds(IReadOnlyList<int> hinosIds)
+    private static Error? ValidarHinosIds(IReadOnlyList<int> hinosIds)
     {
         if (hinosIds.Count != 2)
         {
@@ -175,7 +175,7 @@ public sealed class EscalaDomingo
         return null;
     }
 
-    private static Error? ValidateAssignments(IReadOnlyDictionary<Instrumento, int> alocacoes)
+    private static Error? ValidarAlocacoes(IReadOnlyDictionary<Instrumento, int> alocacoes)
     {
         var usados = new HashSet<int>();
         foreach (var musicoId in alocacoes.Values)

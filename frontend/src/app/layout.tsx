@@ -2,6 +2,9 @@
 import type { ReactNode } from "react";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import { QueryProvider } from "@/shared/context/QueryProvider";
+import { UiProvider } from "@/shared/context/UiContext";
+import { AppLayout } from "@/shared/components/AppLayout";
 
 export const metadata: Metadata = {
   title: "Hinos de Domingo da Igreja",
@@ -12,7 +15,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <QueryProvider>
+          <UiProvider>
+            <AppLayout>{children}</AppLayout>
+          </UiProvider>
+        </QueryProvider>
+      </body>
     </html>
   );
 }

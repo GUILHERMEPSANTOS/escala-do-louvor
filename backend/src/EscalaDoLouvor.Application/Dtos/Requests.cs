@@ -4,49 +4,49 @@
 /// Corpos de requisição. Campos anuláveis distinguem "ausente" de
 /// "presente", como a API original fazia com <c>undefined</c>.
 /// </summary>
-public sealed record GenerateRequestDto(
+public sealed record GerarEscalasRequestDto(
     string? Modo,
     string? Date,
     int? Ano,
     int? Mes,
     string? PalavraDoLider);
 
-public sealed record UpdatePlanRequestDto(
+public sealed record AtualizarEscalaRequestDto(
     IReadOnlyList<int>? HinosIds,
     IReadOnlyDictionary<string, int?>? Alocacoes,
     string? PalavraDoLider,
     string? Status);
 
-public sealed record HymnRequestDto(
+public sealed record HinoRequestDto(
     string? Titulo,
     string? TomMusical,
     string? TomReferencia,
     string? Letra,
     IReadOnlyList<string>? PalavrasChave);
 
-public sealed record MusicianRequestDto(
+public sealed record MusicoRequestDto(
     string? Name,
     IReadOnlyList<string>? Instrumentos);
 
-public sealed record SetUnavailableRequestDto(
+public sealed record DefinirIndisponibilidadeRequestDto(
     int? MusicoId,
     IReadOnlyList<string>? Datas);
 
-public sealed record SetResponseRequestDto(
+public sealed record RegistrarRespostaRequestDto(
     string? Date,
     int? MusicoId,
     string? Instrumento,
     string? Status);
 
-public sealed record ApplySubstituteRequestDto(
+public sealed record AplicarSubstitutoRequestDto(
     string? Date,
     string? Instrumento,
     int? MusicoId);
 
-public sealed record AssistantRequestDto(
+public sealed record AssistenteRequestDto(
     string? Kind,
     string? Date,
     string? Pergunta);
 
-public sealed record ExportRequestDto(
+public sealed record ExportarRequestDto(
     IReadOnlyList<string>? Datas);

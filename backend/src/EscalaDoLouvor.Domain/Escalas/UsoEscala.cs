@@ -19,7 +19,7 @@ public sealed record UsoMusico(int VezesEscalado, DateOnly? UltimaDataEscalado)
 /// </summary>
 public static class UsoEscala
 {
-    public static IReadOnlyDictionary<int, UsoHino> HymnUsageFrom(
+    public static IReadOnlyDictionary<int, UsoHino> UsoHinosDe(
         IEnumerable<EscalaDomingo> escalas)
     {
         var uso = new Dictionary<int, UsoHino>();
@@ -35,7 +35,7 @@ public static class UsoEscala
         return uso;
     }
 
-    public static IReadOnlyDictionary<int, UsoMusico> MusicianUsageFrom(
+    public static IReadOnlyDictionary<int, UsoMusico> UsoMusicosDe(
         IEnumerable<EscalaDomingo> escalas)
     {
         var uso = new Dictionary<int, UsoMusico>();

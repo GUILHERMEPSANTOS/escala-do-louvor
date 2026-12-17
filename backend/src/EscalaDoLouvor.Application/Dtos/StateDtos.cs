@@ -6,7 +6,7 @@ namespace EscalaDoLouvor.Application.Dtos;
 /// Contratos JSON devolvidos pela API, idênticos aos que a interface já
 /// consome (camelCase, datas ISO, status em inglês).
 /// </summary>
-public sealed record HymnDto(
+public sealed record HinoDto(
     int Id,
     string Titulo,
     string TomMusical,
@@ -16,34 +16,34 @@ public sealed record HymnDto(
     int VezesUsado,
     string? UltimaDataUso);
 
-public sealed record MusicianDto(
+public sealed record MusicoDto(
     int Id,
     string Name,
     IReadOnlyList<string> Instrumentos,
     int VezesEscalado,
     string? UltimaDataEscalado);
 
-public sealed record SundayPlanDto(
+public sealed record EscalaDomingoDto(
     string Date,
     string PalavraDoLider,
     IReadOnlyList<int> HinosIds,
     IReadOnlyDictionary<string, int> Alocacoes,
     string Status);
 
-public sealed record VolunteerResponseDto(
+public sealed record RespostaVoluntarioDto(
     string Date,
     int MusicoId,
     string Instrumento,
     string Status);
 
-public sealed record AppStateDto(
-    IReadOnlyList<HymnDto> Hinos,
-    IReadOnlyList<MusicianDto> Musicos,
-    IReadOnlyList<SundayPlanDto> Escalas,
+public sealed record EstadoAppDto(
+    IReadOnlyList<HinoDto> Hinos,
+    IReadOnlyList<MusicoDto> Musicos,
+    IReadOnlyList<EscalaDomingoDto> Escalas,
     IReadOnlyDictionary<string, IReadOnlyList<string>> Indisponiveis,
-    IReadOnlyList<VolunteerResponseDto> Respostas);
+    IReadOnlyList<RespostaVoluntarioDto> Respostas);
 
-public sealed record ProblemFixDto(
+public sealed record CorrecaoProblemaDto(
     string Kind,
     string Date,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -52,9 +52,9 @@ public sealed record ProblemFixDto(
     int? MusicoId,
     string Rotulo);
 
-public sealed record ProblemDto(
+public sealed record ProblemaDto(
     string Kind,
     string? Date,
     string Titulo,
     string Detalhe,
-    ProblemFixDto? Correcao);
+    CorrecaoProblemaDto? Correcao);

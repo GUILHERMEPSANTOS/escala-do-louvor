@@ -27,7 +27,7 @@ public static class GeradorEscala
     /// Gera as escalas dos domingos pedidos. Domingos confirmados são
     /// preservados exatamente como estão; só os rascunhos são remontados.
     /// </summary>
-    public static Result<IReadOnlyList<EscalaDomingo>> Generate(
+    public static Result<IReadOnlyList<EscalaDomingo>> Gerar(
         EntradaGeracaoEscala entrada,
         IReadOnlyList<DateOnly> domingos,
         string palavraDoLider)
@@ -47,11 +47,11 @@ public static class GeradorEscala
             if (existingByDate.TryGetValue(data, out var existente) && existente.EstaConfirmada)
             {
                 escalas.Add(existente);
-                RegisterUsage(existente, hymnUsage, musicianUsage);
+                RegistrarUso(existente, hymnUsage, musicianUsage);
                 continue;
             }
 
-            var escolhidos = PickHymns(entrada.Hinos, hymnUsage, palavraDoLider);
+            var escolhidos = EscolherHinos(entrada.Hinos, hymnUsage, palavraDoLider);
             if (escolhidos.IsFailure)
             {
                 return Result.Failure<IReadOnlyList<EscalaDomingo>>(escolhidos.Error!);
@@ -61,14 +61,14 @@ public static class GeradorEscala
                 data,
                 palavraDoLider,
                 escolhidos.Value,
-                BuildTeam(entrada.Musicos, musicianUsage, data, entrada.Indisponiveis));
+                MontarEquipe(entrada.Musicos, musicianUsage, data, entrada.Indisponiveis));
             if (created.IsFailure)
             {
                 return Result.Failure<IReadOnlyList<EscalaDomingo>>(created.Error!);
             }
 
             escalas.Add(created.Value);
-            RegisterUsage(created.Value, hymnUsage, musicianUsage);
+            RegistrarUso(created.Value, hymnUsage, musicianUsage);
         }
 
         return Result.Success<IReadOnlyList<EscalaDomingo>>(escalas);
@@ -79,7 +79,7 @@ public static class GeradorEscala
     /// a palavra do líder, o equilíbrio de uso no período e, no segundo
     /// hino, a complementaridade temática com o primeiro.
     /// </summary>
-    public static Result<IReadOnlyList<int>> PickHymns(
+    public static Result<IReadOnlyList<int>> EscolherHinos(
         IReadOnlyList<Hino> hinos,
         IReadOnlyDictionary<int, UsoHino> uso,
         string palavraDoLider)
@@ -92,7 +92,7 @@ public static class GeradorEscala
         }
 
         UsoHino UsageOf(Hino hino) => uso.GetValueOrDefault(hino.Id, UsoHino.Empty);
-        int ScoreOf(Hino hino) => CombinadorPalavraDoLider.Score(hino, palavraDoLider);
+        int ScoreOf(Hino hino) => CombinadorPalavraDoLider.Pontuar(hino, palavraDoLider);
         int PointsOf(Hino hino) => ScoreOf(hino) - UsageOf(hino).VezesUsado;
         string LastUsedKey(Hino hino) =>
             UsageOf(hino).UltimaDataUso?.ToString("yyyy-MM-dd") ?? string.Empty;
@@ -107,10 +107,10 @@ public static class GeradorEscala
         var first = ranked[0];
 
         var firstKeywords = first.PalavrasChave
-            .Select(NormalizadorTexto.Normalize)
+            .Select(NormalizadorTexto.Normalizar)
             .ToHashSet(StringComparer.Ordinal);
         int SharedKeywords(Hino hino) => hino.PalavrasChave.Count(
-            keyword => firstKeywords.Contains(NormalizadorTexto.Normalize(keyword)));
+            keyword => firstKeywords.Contains(NormalizadorTexto.Normalizar(keyword)));
 
         var second = ranked
             .Skip(1)
@@ -128,7 +128,7 @@ public static class GeradorEscala
     /// pessoa para a função, escolhe quem foi escalado menos vezes (e há
     /// mais tempo). Ninguém ocupa duas funções e indisponíveis ficam fora.
     /// </summary>
-    public static IReadOnlyDictionary<Instrumento, int> BuildTeam(
+    public static IReadOnlyDictionary<Instrumento, int> MontarEquipe(
         IReadOnlyList<Musico> musicos,
         IReadOnlyDictionary<int, UsoMusico> uso,
         DateOnly data,
@@ -137,7 +137,7 @@ public static class GeradorEscala
         var alocacoes = new Dictionary<Instrumento, int>();
         var alreadyAssigned = new HashSet<int>();
 
-        foreach (var instrumento in Instrumentos.All)
+        foreach (var instrumento in Instrumentos.Todos)
         {
             var chosen = musicos
                 .Where(musico =>
@@ -163,7 +163,7 @@ public static class GeradorEscala
         return alocacoes;
     }
 
-    private static void RegisterUsage(
+    private static void RegistrarUso(
         EscalaDomingo escala,
         Dictionary<int, UsoHino> hymnUsage,
         Dictionary<int, UsoMusico> musicianUsage)

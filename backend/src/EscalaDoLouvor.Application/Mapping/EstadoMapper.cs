@@ -12,10 +12,10 @@ public static class EstadoMapper
 {
     public static string FormatarData(DateOnly data) => data.ToString("yyyy-MM-dd");
 
-    public static HymnDto ToDto(Hino hino, IReadOnlyDictionary<int, UsoHino> uso)
+    public static HinoDto ToDto(Hino hino, IReadOnlyDictionary<int, UsoHino> uso)
     {
         var hymnUsage = uso.GetValueOrDefault(hino.Id, UsoHino.Empty);
-        return new HymnDto(
+        return new HinoDto(
             hino.Id,
             hino.Titulo,
             hino.TomMusical,
@@ -26,12 +26,12 @@ public static class EstadoMapper
             hymnUsage.UltimaDataUso is { } last ? FormatarData(last) : null);
     }
 
-    public static MusicianDto ToDto(
+    public static MusicoDto ToDto(
         Musico musico,
         IReadOnlyDictionary<int, UsoMusico> uso)
     {
         var musicianUsage = uso.GetValueOrDefault(musico.Id, UsoMusico.Empty);
-        return new MusicianDto(
+        return new MusicoDto(
             musico.Id,
             musico.Name,
             musico.Instrumentos.Select(Instrumentos.ParaNome).ToList(),
@@ -39,10 +39,10 @@ public static class EstadoMapper
             musicianUsage.UltimaDataEscalado is { } last ? FormatarData(last) : null);
     }
 
-    public static SundayPlanDto ToDto(EscalaDomingo escala)
+    public static EscalaDomingoDto ToDto(EscalaDomingo escala)
     {
         var alocacoes = new Dictionary<string, int>();
-        foreach (var instrumento in Instrumentos.All)
+        foreach (var instrumento in Instrumentos.Todos)
         {
             if (escala.MusicoPara(instrumento) is { } musicoId)
             {
@@ -50,7 +50,7 @@ public static class EstadoMapper
             }
         }
 
-        return new SundayPlanDto(
+        return new EscalaDomingoDto(
             FormatarData(escala.Date),
             escala.PalavraDoLider,
             escala.HinosIds.ToList(),
@@ -58,20 +58,20 @@ public static class EstadoMapper
             escala.EstaConfirmada ? "confirmed" : "draft");
     }
 
-    public static VolunteerResponseDto ToDto(RespostaVoluntario resposta) => new(
+    public static RespostaVoluntarioDto ToDto(RespostaVoluntario resposta) => new(
         FormatarData(resposta.Date),
         resposta.MusicoId,
         Instrumentos.ParaNome(resposta.Instrumento),
         resposta.Status == StatusResposta.Can ? "can" : "cannot");
 
-    public static ProblemDto ToDto(Problema problema) => new(
+    public static ProblemaDto ToDto(Problema problema) => new(
         problema.Kind,
         problema.Date is { } data ? FormatarData(data) : null,
         problema.Titulo,
         problema.Detalhe,
         problema.Correcao is null
             ? null
-            : new ProblemFixDto(
+            : new CorrecaoProblemaDto(
                 problema.Correcao.Kind,
                 FormatarData(problema.Correcao.Date),
                 problema.Correcao.Instrumento is { } instrumento
@@ -80,14 +80,14 @@ public static class EstadoMapper
                 problema.Correcao.MusicoId,
                 problema.Correcao.Rotulo));
 
-    public static AppStateDto ParaEstadoApp(
+    public static EstadoAppDto ParaEstadoApp(
         IReadOnlyList<Hino> hinos,
         IReadOnlyList<Musico> musicos,
         IReadOnlyList<EscalaDomingo> escalas,
         IReadOnlyList<RespostaVoluntario> respostas)
     {
-        var hymnUsage = UsoEscala.HymnUsageFrom(escalas);
-        var musicianUsage = UsoEscala.MusicianUsageFrom(escalas);
+        var hymnUsage = UsoEscala.UsoHinosDe(escalas);
+        var musicianUsage = UsoEscala.UsoMusicosDe(escalas);
 
         var indisponiveis = new Dictionary<string, IReadOnlyList<string>>();
         foreach (var musico in musicos)
@@ -103,7 +103,7 @@ public static class EstadoMapper
             }
         }
 
-        return new AppStateDto(
+        return new EstadoAppDto(
             hinos.Select(hino => ToDto(hino, hymnUsage)).ToList(),
             musicos.Select(musico => ToDto(musico, musicianUsage)).ToList(),
             escalas.OrderBy(escala => escala.Date).Select(ToDto).ToList(),

@@ -15,7 +15,7 @@ public sealed class RespostasController(RegistrarRespostaUseCase setResponse) : 
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Post(
-        [FromBody] SetResponseRequestDto requisicao,
+        [FromBody] RegistrarRespostaRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await setResponse.ExecuteAsync(requisicao, cancellationToken);

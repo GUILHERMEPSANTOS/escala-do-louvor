@@ -13,7 +13,7 @@ public static class ExplicadorEscala
 
         var linhas = new List<string>();
         linhas.AddRange(escala.HinosIds.Select(hinoId => ExplicarEscolhaHino(contexto, escala, hinoId)));
-        linhas.AddRange(Instrumentos.All.Select(
+        linhas.AddRange(Instrumentos.Todos.Select(
             instrumento => ExplicarEscolhaMusico(contexto, escala, instrumento)));
         return linhas;
     }
@@ -27,7 +27,7 @@ public static class ExplicadorEscala
         }
 
         var reasons = new List<string>();
-        var pontuacao = CombinadorPalavraDoLider.Score(hino, escala.PalavraDoLider);
+        var pontuacao = CombinadorPalavraDoLider.Pontuar(hino, escala.PalavraDoLider);
         if (pontuacao > 0 && escala.PalavraDoLider.Trim() != string.Empty)
         {
             reasons.Add($"combina com a palavra do líder \"{escala.PalavraDoLider.Trim()}\"");

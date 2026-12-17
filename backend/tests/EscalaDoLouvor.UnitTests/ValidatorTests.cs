@@ -12,8 +12,8 @@ public sealed class ValidatorTests
     [Fact]
     public void HymnValidator_TituloAusenteUsaMensagemOriginal()
     {
-        var validator = new HymnRequestValidator();
-        var resultado = validator.Validate(new HymnRequestDto(null, null, null, null, null))
+        var validator = new HinoRequestValidator();
+        var resultado = validator.Validate(new HinoRequestDto(null, null, null, null, null))
             .ToResult();
         Assert.True(resultado.IsFailure);
         Assert.Equal("O campo \"titulo\" é obrigatório.", resultado.Error!.Message);
@@ -22,8 +22,8 @@ public sealed class ValidatorTests
     [Fact]
     public void HymnValidator_TituloLongoDemaisUsaMensagemOriginal()
     {
-        var validator = new HymnRequestValidator();
-        var resultado = validator.Validate(new HymnRequestDto(
+        var validator = new HinoRequestValidator();
+        var resultado = validator.Validate(new HinoRequestDto(
                 new string('a', 161), null, null, null, null))
             .ToResult();
         Assert.True(resultado.IsFailure);
@@ -33,8 +33,8 @@ public sealed class ValidatorTests
     [Fact]
     public void HymnValidator_PalavraChaveVaziaUsaMensagemOriginal()
     {
-        var validator = new HymnRequestValidator();
-        var resultado = validator.Validate(new HymnRequestDto(
+        var validator = new HinoRequestValidator();
+        var resultado = validator.Validate(new HinoRequestDto(
                 "Hino", null, null, null, ["fé", " "]))
             .ToResult();
         Assert.True(resultado.IsFailure);
@@ -46,8 +46,8 @@ public sealed class ValidatorTests
     [Fact]
     public void GenerateValidator_ModoInvalidoUsaMensagemOriginal()
     {
-        var validator = new GenerateRequestValidator();
-        var resultado = validator.Validate(new GenerateRequestDto(
+        var validator = new GerarEscalasRequestValidator();
+        var resultado = validator.Validate(new GerarEscalasRequestDto(
                 "ano", null, null, null, string.Empty))
             .ToResult();
         Assert.True(resultado.IsFailure);
@@ -83,8 +83,8 @@ public sealed class ValidatorTests
     [Fact]
     public void AssistantValidator_PerguntaAusenteUsaMensagemOriginal()
     {
-        var validator = new AssistantRequestValidator();
-        var resultado = validator.Validate(new AssistantRequestDto("ask", null, null))
+        var validator = new AssistenteRequestValidator();
+        var resultado = validator.Validate(new AssistenteRequestDto("ask", null, null))
             .ToResult();
         Assert.True(resultado.IsFailure);
         Assert.Equal("O campo \"pergunta\" é obrigatório.", resultado.Error!.Message);

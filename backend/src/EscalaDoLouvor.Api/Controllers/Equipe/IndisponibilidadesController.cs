@@ -16,7 +16,7 @@ public sealed class IndisponibilidadesController(DefinirIndisponibilidadeUseCase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
-        [FromBody] SetUnavailableRequestDto requisicao,
+        [FromBody] DefinirIndisponibilidadeRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await setUnavailable.ExecuteAsync(requisicao, cancellationToken);

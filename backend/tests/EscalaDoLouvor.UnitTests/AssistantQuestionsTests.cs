@@ -64,9 +64,9 @@ public sealed class AssistantQuestionsTests
     public void DetectProblems_FuncaoVaziaComCandidatoGeraProblemaComConserto()
     {
         var contexto = Context([Plan("2026-12-20", [3, 1])]);
-        var problemas = DetectorProblemas.Detect(contexto);
+        var problemas = DetectorProblemas.Detectar(contexto);
         var empty = problemas.SingleOrDefault(
-            problema => problema.Kind == TiposProblema.EmptyInstrument
+            problema => problema.Kind == TiposProblema.InstrumentoVazio
                 && problema.Titulo.Contains("Violão"));
         Assert.NotNull(empty);
         Assert.Equal("Trocar por Cora", empty.Correcao?.Rotulo);
@@ -88,9 +88,9 @@ public sealed class AssistantQuestionsTests
             ],
             new DateOnly(2026, 12, 17));
 
-        var problemas = DetectorProblemas.Detect(contexto);
+        var problemas = DetectorProblemas.Detectar(contexto);
         var declined = problemas.SingleOrDefault(
-            problema => problema.Kind == TiposProblema.DeclinedScheduled);
+            problema => problema.Kind == TiposProblema.RecusaEscalado);
         Assert.NotNull(declined);
         Assert.Equal("Trocar por Samuel", declined.Correcao?.Rotulo);
     }

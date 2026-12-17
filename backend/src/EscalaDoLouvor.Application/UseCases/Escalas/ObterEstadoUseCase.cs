@@ -12,7 +12,7 @@ public sealed class ObterEstadoUseCase(
     IEscalaRepository escalas,
     IRespostaVoluntarioRepository respostas)
 {
-    public async Task<Result<AppStateDto>> ExecuteAsync(CancellationToken cancellationToken)
+    public async Task<Result<EstadoAppDto>> ExecuteAsync(CancellationToken cancellationToken)
     {
         var state = EstadoMapper.ParaEstadoApp(
             await hinos.GetAllReadOnlyAsync(cancellationToken),

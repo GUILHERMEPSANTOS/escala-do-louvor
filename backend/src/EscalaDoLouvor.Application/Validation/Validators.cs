@@ -8,9 +8,9 @@ namespace EscalaDoLouvor.Application.Validation;
 /// do estado (existência, capacidade, conflitos) ficam nos casos de uso e
 /// no domínio.
 /// </summary>
-public sealed class HymnRequestValidator : AbstractValidator<HymnRequestDto>
+public sealed class HinoRequestValidator : AbstractValidator<HinoRequestDto>
 {
-    public HymnRequestValidator()
+    public HinoRequestValidator()
     {
         RuleFor(requisicao => requisicao.Titulo)
             .RequiredString("titulo", 160);
@@ -25,9 +25,9 @@ public sealed class HymnRequestValidator : AbstractValidator<HymnRequestDto>
     }
 }
 
-public sealed class MusicianRequestValidator : AbstractValidator<MusicianRequestDto>
+public sealed class MusicoRequestValidator : AbstractValidator<MusicoRequestDto>
 {
-    public MusicianRequestValidator()
+    public MusicoRequestValidator()
     {
         RuleFor(requisicao => requisicao.Name)
             .RequiredString("nome", 120);
@@ -36,9 +36,9 @@ public sealed class MusicianRequestValidator : AbstractValidator<MusicianRequest
     }
 }
 
-public sealed class GenerateRequestValidator : AbstractValidator<GenerateRequestDto>
+public sealed class GerarEscalasRequestValidator : AbstractValidator<GerarEscalasRequestDto>
 {
-    public GenerateRequestValidator()
+    public GerarEscalasRequestValidator()
     {
         RuleFor(requisicao => requisicao.Modo)
             .Must(modo => modo is "quarter" or "mes" or "data")
@@ -48,9 +48,9 @@ public sealed class GenerateRequestValidator : AbstractValidator<GenerateRequest
     }
 }
 
-public sealed class UpdatePlanRequestValidator : AbstractValidator<UpdatePlanRequestDto>
+public sealed class AtualizarEscalaRequestValidator : AbstractValidator<AtualizarEscalaRequestDto>
 {
-    public UpdatePlanRequestValidator()
+    public AtualizarEscalaRequestValidator()
     {
         RuleFor(requisicao => requisicao.PalavraDoLider)
             .OptionalString("palavraDoLider", 200);
@@ -60,10 +60,10 @@ public sealed class UpdatePlanRequestValidator : AbstractValidator<UpdatePlanReq
     }
 }
 
-public sealed class SetUnavailableRequestValidator
-    : AbstractValidator<SetUnavailableRequestDto>
+public sealed class DefinirIndisponibilidadeRequestValidator
+    : AbstractValidator<DefinirIndisponibilidadeRequestDto>
 {
-    public SetUnavailableRequestValidator()
+    public DefinirIndisponibilidadeRequestValidator()
     {
         RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
@@ -73,9 +73,9 @@ public sealed class SetUnavailableRequestValidator
     }
 }
 
-public sealed class SetResponseRequestValidator : AbstractValidator<SetResponseRequestDto>
+public sealed class RegistrarRespostaRequestValidator : AbstractValidator<RegistrarRespostaRequestDto>
 {
-    public SetResponseRequestValidator()
+    public RegistrarRespostaRequestValidator()
     {
         RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
@@ -83,10 +83,10 @@ public sealed class SetResponseRequestValidator : AbstractValidator<SetResponseR
     }
 }
 
-public sealed class ApplySubstituteRequestValidator
-    : AbstractValidator<ApplySubstituteRequestDto>
+public sealed class AplicarSubstitutoRequestValidator
+    : AbstractValidator<AplicarSubstitutoRequestDto>
 {
-    public ApplySubstituteRequestValidator()
+    public AplicarSubstitutoRequestValidator()
     {
         RuleFor(requisicao => requisicao.MusicoId)
             .NotNull()
@@ -94,9 +94,9 @@ public sealed class ApplySubstituteRequestValidator
     }
 }
 
-public sealed class AssistantRequestValidator : AbstractValidator<AssistantRequestDto>
+public sealed class AssistenteRequestValidator : AbstractValidator<AssistenteRequestDto>
 {
-    public AssistantRequestValidator()
+    public AssistenteRequestValidator()
     {
         RuleFor(requisicao => requisicao.Kind)
             .Must(tipo => tipo is "problemas" or "explain" or "ask" or "whatsapp")
@@ -111,9 +111,9 @@ public sealed class AssistantRequestValidator : AbstractValidator<AssistantReque
     }
 }
 
-public sealed class ExportRequestValidator : AbstractValidator<ExportRequestDto>
+public sealed class ExportarRequestValidator : AbstractValidator<ExportarRequestDto>
 {
-    public ExportRequestValidator()
+    public ExportarRequestValidator()
     {
         RuleFor(requisicao => requisicao.Datas)
             .StringArray("datas");

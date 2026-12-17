@@ -20,7 +20,7 @@ public sealed class AlocacaoEscalaValidator(IMusicoRepository musicos)
         var alocacoes = new Dictionary<Instrumento, int>();
         var usados = new HashSet<int>();
 
-        foreach (var instrumento in Instrumentos.All)
+        foreach (var instrumento in Instrumentos.Todos)
         {
             if (!requested.TryGetValue(Instrumentos.ParaNome(instrumento), out var musicoId)
                 || musicoId is null)

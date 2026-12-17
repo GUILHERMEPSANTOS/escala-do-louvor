@@ -19,29 +19,29 @@ public sealed class GerarEscalasUseCase(
     IMusicoRepository musicos,
     IEscalaRepository escalas,
     IUnitOfWork unitOfWork,
-    IValidator<GenerateRequestDto> validator,
+    IValidator<GerarEscalasRequestDto> validator,
     TimeProvider timeProvider)
 {
-    public async Task<Result<GenerateResponseDto>> ExecuteAsync(
-        GenerateRequestDto requisicao,
+    public async Task<Result<GerarEscalasResponseDto>> ExecuteAsync(
+        GerarEscalasRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
-            return Result.Failure<GenerateResponseDto>(validation.Error!);
+            return Result.Failure<GerarEscalasResponseDto>(validation.Error!);
         }
 
         var domingos = DomingosPara(requisicao);
         if (domingos.IsFailure)
         {
-            return Result.Failure<GenerateResponseDto>(domingos.Error!);
+            return Result.Failure<GerarEscalasResponseDto>(domingos.Error!);
         }
 
         if (domingos.Value.Count == 0)
         {
-            return Result.Failure<GenerateResponseDto>(AppErrors.SemDomingosNoPeriodo());
+            return Result.Failure<GerarEscalasResponseDto>(AppErrors.SemDomingosNoPeriodo());
         }
 
         var todosHinos = await hinos.GetAllAsync(cancellationToken);
@@ -55,16 +55,16 @@ public sealed class GerarEscalasUseCase(
             todosMusicos,
             todasEscalas,
             EstadoMapper.MapaIndisponibilidades(todosMusicos),
-            UsoEscala.HymnUsageFrom(historico),
-            UsoEscala.MusicianUsageFrom(historico));
+            UsoEscala.UsoHinosDe(historico),
+            UsoEscala.UsoMusicosDe(historico));
 
-        var generated = GeradorEscala.Generate(
+        var generated = GeradorEscala.Gerar(
             entrada,
             domingos.Value,
             InputRules.Optional(requisicao.PalavraDoLider));
         if (generated.IsFailure)
         {
-            return Result.Failure<GenerateResponseDto>(generated.Error!);
+            return Result.Failure<GerarEscalasResponseDto>(generated.Error!);
         }
 
         await unitOfWork.ExecuteInTransactionAsync(async () =>
@@ -83,18 +83,18 @@ public sealed class GerarEscalasUseCase(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }, cancellationToken);
 
-        return Result.Success(new GenerateResponseDto(
+        return Result.Success(new GerarEscalasResponseDto(
             generated.Value.Select(EstadoMapper.ToDto).ToList()));
     }
 
-    private Result<IReadOnlyList<DateOnly>> DomingosPara(GenerateRequestDto requisicao)
+    private Result<IReadOnlyList<DateOnly>> DomingosPara(GerarEscalasRequestDto requisicao)
     {
         if (requisicao.Modo == "quarter")
         {
             var data = InputRules.ConverterDataIso(requisicao.Date, "data");
             return data.IsFailure
                 ? Result.Failure<IReadOnlyList<DateOnly>>(data.Error!)
-                : Result.Success(CalendarioEscala.SundaysOfQuarter(data.Value));
+                : Result.Success(CalendarioEscala.DomingosDoTrimestre(data.Value));
         }
 
         if (requisicao.Modo == "data")
@@ -103,7 +103,7 @@ public sealed class GerarEscalasUseCase(
             return data.IsFailure
                 ? Result.Failure<IReadOnlyList<DateOnly>>(data.Error!)
                 : Result.Success<IReadOnlyList<DateOnly>>(
-                    [CalendarioEscala.SundayOfWeek(data.Value)]);
+                    [CalendarioEscala.DomingoDaSemana(data.Value)]);
         }
 
         if (requisicao.Ano is null || requisicao.Mes is null
@@ -113,7 +113,7 @@ public sealed class GerarEscalasUseCase(
         }
 
         var hoje = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        return Result.Success(CalendarioEscala.SundaysOfMonth(
+        return Result.Success(CalendarioEscala.DomingosDoMes(
             requisicao.Ano.Value, requisicao.Mes.Value, hoje));
     }
 }

@@ -1,5 +1,5 @@
-import { AppShell } from "@/shared/components/AppShell";
+import { DashboardScreen } from "@/screens/dashboard";
 
 export default function HomePage() {
-  return <AppShell />;
+  return <DashboardScreen />;
 }

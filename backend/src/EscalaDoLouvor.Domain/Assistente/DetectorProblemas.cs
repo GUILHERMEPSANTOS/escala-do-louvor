@@ -3,14 +3,14 @@
 /// <summary>Tipos de problema detectados pelo assistente (mesmos códigos do cliente).</summary>
 public static class TiposProblema
 {
-    public const string UnavailableScheduled = "indisponiveis-scheduled";
-    public const string DeclinedScheduled = "declined-scheduled";
-    public const string DoubleInstrument = "double-instrumento";
-    public const string EmptyInstrument = "empty-instrumento";
-    public const string HymnMissingKey = "hino-missing-key";
-    public const string HymnRepeated = "hino-repeated";
-    public const string MusicianOverloaded = "musico-overloaded";
-    public const string UnconfirmedSoon = "unconfirmed-soon";
+    public const string IndisponivelEscalado = "indisponiveis-scheduled";
+    public const string RecusaEscalado = "declined-scheduled";
+    public const string InstrumentoDuplo = "double-instrumento";
+    public const string InstrumentoVazio = "empty-instrumento";
+    public const string HinoSemTom = "hino-missing-key";
+    public const string HinoRepetido = "hino-repeated";
+    public const string MusicoSobrecarregado = "musico-overloaded";
+    public const string ProximoSemConfirmar = "unconfirmed-soon";
 }
 
 /// <summary>Conserto em um toque oferecido junto de um problema.</summary>
@@ -21,8 +21,8 @@ public sealed record CorrecaoProblema(
     int? MusicoId,
     string Rotulo)
 {
-    public const string SubstituteKind = "substitute";
-    public const string ConfirmPlanKind = "confirm-escala";
+    public const string TipoSubstituto = "substitute";
+    public const string TipoConfirmarEscala = "confirm-escala";
 }
 
 /// <summary>Problema encontrado na escala, com explicação e conserto quando há.</summary>
@@ -39,7 +39,7 @@ public sealed record Problema(
 /// </summary>
 public static class DetectorProblemas
 {
-    public static IReadOnlyList<Problema> Detect(ContextoAssistente contexto)
+    public static IReadOnlyList<Problema> Detectar(ContextoAssistente contexto)
     {
         var problemas = new List<Problema>();
         var escalas = contexto.EscalasOrdenadas();
@@ -63,7 +63,7 @@ public static class DetectorProblemas
         var dateText = FormatarData(escala.Date);
         var seen = new Dictionary<int, Instrumento>();
 
-        foreach (var instrumento in Instrumentos.All)
+        foreach (var instrumento in Instrumentos.Todos)
         {
             var musicoId = escala.MusicoPara(instrumento);
             if (musicoId is null)
@@ -73,7 +73,7 @@ public static class DetectorProblemas
                 if (hasCandidate)
                 {
                     problemas.Add(new Problema(
-                        TiposProblema.EmptyInstrument,
+                        TiposProblema.InstrumentoVazio,
                         escala.Date,
                         $"{Instrumentos.ParaNome(instrumento)} sem ninguém em {dateText}",
                         $"O domingo {dateText} está sem {Instrumentos.ParaNome(instrumento).ToLowerInvariant()}.",
@@ -88,7 +88,7 @@ public static class DetectorProblemas
             if (seen.TryGetValue(musicoId.Value, out var previousInstrument))
             {
                 problemas.Add(new Problema(
-                    TiposProblema.DoubleInstrument,
+                    TiposProblema.InstrumentoDuplo,
                     escala.Date,
                     $"{nome} em duas funções em {dateText}",
                     $"{nome} está em {Instrumentos.ParaNome(previousInstrument)} e {Instrumentos.ParaNome(instrumento)} no mesmo domingo.",
@@ -100,7 +100,7 @@ public static class DetectorProblemas
             if (contexto.EstaIndisponivel(musicoId.Value, escala.Date))
             {
                 problemas.Add(new Problema(
-                    TiposProblema.UnavailableScheduled,
+                    TiposProblema.IndisponivelEscalado,
                     escala.Date,
                     $"{nome} está indisponível em {dateText}",
                     $"{nome} marcou que não pode em {dateText}, mas está escalado em {Instrumentos.ParaNome(instrumento)}.",
@@ -110,7 +110,7 @@ public static class DetectorProblemas
             if (contexto.DatasRecusadas(musicoId.Value).Contains(escala.Date))
             {
                 problemas.Add(new Problema(
-                    TiposProblema.DeclinedScheduled,
+                    TiposProblema.RecusaEscalado,
                     escala.Date,
                     $"{nome} avisou que não pode em {dateText}",
                     $"{nome} respondeu \"Não posso\" para {Instrumentos.ParaNome(instrumento)} em {dateText}.",
@@ -124,12 +124,12 @@ public static class DetectorProblemas
             if (days <= 7)
             {
                 problemas.Add(new Problema(
-                    TiposProblema.UnconfirmedSoon,
+                    TiposProblema.ProximoSemConfirmar,
                     escala.Date,
                     $"Domingo {dateText} ainda é rascunho",
                     "Falta menos de uma semana e a escala ainda não foi confirmada. A equipe ainda não foi avisada.",
                     new CorrecaoProblema(
-                        CorrecaoProblema.ConfirmPlanKind,
+                        CorrecaoProblema.TipoConfirmarEscala,
                         escala.Date,
                         null,
                         null,
@@ -145,7 +145,7 @@ public static class DetectorProblemas
             if (hino.TomMusical == string.Empty && contexto.ContagemHino(hino.Id) > 0)
             {
                 problemas.Add(new Problema(
-                    TiposProblema.HymnMissingKey,
+                    TiposProblema.HinoSemTom,
                     null,
                     $"\"{hino.Titulo}\" está sem tom definido",
                     $"O hino \"{hino.Titulo}\" já está em escalas, mas o tom da equipe ainda não foi definido.",
@@ -172,7 +172,7 @@ public static class DetectorProblemas
 
                 var hino = contexto.HinoPorId(hinoId);
                 problemas.Add(new Problema(
-                    TiposProblema.HymnRepeated,
+                    TiposProblema.HinoRepetido,
                     atual.Date,
                     $"\"{hino?.Titulo ?? "Hino"}\" repetido em domingos seguidos",
                     $"\"{hino?.Titulo ?? "O hino"}\" tocou em {FormatarData(anterior.Date)} e de novo em {FormatarData(atual.Date)}.",
@@ -206,7 +206,7 @@ public static class DetectorProblemas
             if (maxStreak >= 4)
             {
                 problemas.Add(new Problema(
-                    TiposProblema.MusicianOverloaded,
+                    TiposProblema.MusicoSobrecarregado,
                     null,
                     $"{musico.Name} está sobrecarregado",
                     $"{musico.Name} está escalado em {maxStreak} domingos seguidos ({contexto.ContagemEscalacoes(musico.Id)} no período). Vale dar um descanso.",
@@ -220,11 +220,11 @@ public static class DetectorProblemas
         DateOnly data,
         Instrumento instrumento)
     {
-        var substitute = SugestorSubstituto.Suggest(contexto, data, instrumento);
+        var substitute = SugestorSubstituto.Sugerir(contexto, data, instrumento);
         return substitute is null
             ? null
             : new CorrecaoProblema(
-                CorrecaoProblema.SubstituteKind,
+                CorrecaoProblema.TipoSubstituto,
                 data,
                 instrumento,
                 substitute.Id,

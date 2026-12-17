@@ -16,7 +16,7 @@ public sealed class EscalasController(AtualizarEscalaUseCase updatePlan) : Contr
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Patch(
         string data,
-        [FromBody] UpdatePlanRequestDto requisicao,
+        [FromBody] AtualizarEscalaRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await updatePlan.ExecuteAsync(data, requisicao, cancellationToken);

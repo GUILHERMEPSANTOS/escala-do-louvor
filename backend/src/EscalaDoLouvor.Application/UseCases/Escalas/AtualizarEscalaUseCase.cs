@@ -17,33 +17,33 @@ public sealed class AtualizarEscalaUseCase(
     IHinoRepository hinos,
     IEscalaRepository escalas,
     IUnitOfWork unitOfWork,
-    IValidator<UpdatePlanRequestDto> validator,
+    IValidator<AtualizarEscalaRequestDto> validator,
     AlocacaoEscalaValidator assignmentValidator,
     TimeProvider timeProvider)
 {
-    public async Task<Result<SundayPlanDto>> ExecuteAsync(
+    public async Task<Result<EscalaDomingoDto>> ExecuteAsync(
         string data,
-        UpdatePlanRequestDto requisicao,
+        AtualizarEscalaRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var validation = (await validator.ValidateAsync(requisicao, cancellationToken))
             .ToResult();
         if (validation.IsFailure)
         {
-            return Result.Failure<SundayPlanDto>(validation.Error!);
+            return Result.Failure<EscalaDomingoDto>(validation.Error!);
         }
 
         var parsedDate = InputRules.ConverterDataIso(data, "data");
         if (parsedDate.IsFailure)
         {
-            return Result.Failure<SundayPlanDto>(parsedDate.Error!);
+            return Result.Failure<EscalaDomingoDto>(parsedDate.Error!);
         }
 
-        var domingo = CalendarioEscala.SundayOfWeek(parsedDate.Value);
+        var domingo = CalendarioEscala.DomingoDaSemana(parsedDate.Value);
         var escala = await escalas.GetByDateAsync(domingo, cancellationToken);
         if (escala is null)
         {
-            return Result.Failure<SundayPlanDto>(AppErrors.EscalaNaoEncontrada());
+            return Result.Failure<EscalaDomingoDto>(AppErrors.EscalaNaoEncontrada());
         }
 
         IReadOnlyList<int>? hinosIds = null;
@@ -52,7 +52,7 @@ public sealed class AtualizarEscalaUseCase(
             var checkedHymns = await ValidarHinosIdsAsync(requisicao.HinosIds, cancellationToken);
             if (checkedHymns.IsFailure)
             {
-                return Result.Failure<SundayPlanDto>(checkedHymns.Error!);
+                return Result.Failure<EscalaDomingoDto>(checkedHymns.Error!);
             }
 
             hinosIds = checkedHymns.Value;
@@ -65,7 +65,7 @@ public sealed class AtualizarEscalaUseCase(
                 requisicao.Alocacoes, cancellationToken);
             if (checkedAssignments.IsFailure)
             {
-                return Result.Failure<SundayPlanDto>(checkedAssignments.Error!);
+                return Result.Failure<EscalaDomingoDto>(checkedAssignments.Error!);
             }
 
             alocacoes = checkedAssignments.Value;

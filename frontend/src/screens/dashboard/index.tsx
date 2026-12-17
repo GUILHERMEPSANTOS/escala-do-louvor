@@ -1,0 +1,54 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { CalendarPlus } from "lucide-react";
+import { useAppState } from "@/shared/hooks/useAppState";
+import { useUi } from "@/shared/context/UiContext";
+import { ProximoDomingo } from "./proximo-domingo";
+import { ListaPendencias } from "./lista-pendencias";
+import { ProximosDomingos } from "./proximos-domingos";
+import { PainelAssistente } from "./painel-assistente";
+import { todayIso } from "./utilidades";
+
+export function DashboardScreen() {
+  const router = useRouter();
+  const { loadState } = useAppState();
+  const { setShowGuided } = useUi();
+  if (loadState.status !== "success") return null;
+
+  const today = todayIso();
+  const ordered = [...loadState.data.escalas].sort((a, b) => a.date.localeCompare(b.date));
+  const next = ordered.find((plan) => plan.date >= today) ?? ordered[ordered.length - 1];
+  const upcoming = ordered.filter((plan) => plan.date >= today).slice(0, 6);
+
+  return (
+    <>
+      {next === undefined ? (
+        <section className="card empty">
+          <h2>Nenhuma escala montada ainda</h2>
+          <p>Monte o primeiro trimestre em 3 passos guiados.</p>
+          <div className="actions" style={{ justifyContent: "center" }}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setShowGuided(true);
+                router.push("/escalas");
+              }}
+            >
+              <CalendarPlus size={18} aria-hidden /> Montar a primeira escala
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <ProximoDomingo plano={next} />
+          <ListaPendencias />
+          <ProximosDomingos proximos={upcoming} />
+        </>
+      )}
+
+      <PainelAssistente />
+    </>
+  );
+}

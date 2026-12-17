@@ -1,15 +1,21 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchState } from "@/shared/lib/api";
 import type { AppState } from "@/shared/types/types";
+
+export const APP_STATE_QUERY_KEY = ["app-state"] as const;
 
 export type LoadState =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "success"; data: AppState };
 
-function pickDefaultDate(escalas: AppState["escalas"], current: string | null): string | null {
+function pickDefaultDate(
+  escalas: AppState["escalas"],
+  current: string | null,
+): string | null {
   if (current !== null && escalas.some((plan) => plan.date === current)) {
     return current;
   }
@@ -18,57 +24,43 @@ function pickDefaultDate(escalas: AppState["escalas"], current: string | null): 
 }
 
 export function useAppState() {
-  const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [selectedDateOverride, setSelectedDate] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  const loadInitial = useCallback(async (): Promise<void> => {
-    setLoadState({ status: "loading" });
-    setActionError("");
-    try {
-      const next = await fetchState();
-      setLoadState({ status: "success", data: next });
-      setSelectedDate((current) => pickDefaultDate(next.escalas, current));
-    } catch (cause: unknown) {
-      setLoadState({
+  const query = useQuery({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
+
+  const loadState: LoadState = useMemo(() => {
+    if (query.isPending) return { status: "loading" };
+    if (query.isError) {
+      return {
         status: "error",
         message:
-          cause instanceof Error
-            ? cause.message
+          query.error instanceof Error
+            ? query.error.message
             : "Não foi possível carregar os dados.",
-      });
+      };
     }
-  }, []);
+    return { status: "success", data: query.data };
+  }, [query.data, query.error, query.isError, query.isPending]);
+
+  const selectedDate = useMemo(() => {
+    if (loadState.status !== "success") return selectedDateOverride;
+    return pickDefaultDate(loadState.data.escalas, selectedDateOverride);
+  }, [loadState, selectedDateOverride]);
 
   const reload = useCallback(async (): Promise<void> => {
-    const next = await fetchState();
-    setLoadState({ status: "success", data: next });
-    setSelectedDate((current) => pickDefaultDate(next.escalas, current));
-  }, []);
+    await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
+  }, [queryClient]);
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchState()
-      .then((next) => {
-        if (cancelled) return;
-        setLoadState({ status: "success", data: next });
-        setSelectedDate((current) => pickDefaultDate(next.escalas, current));
-      })
-      .catch((cause: unknown) => {
-        if (cancelled) return;
-        setLoadState({
-          status: "error",
-          message:
-            cause instanceof Error
-              ? cause.message
-              : "Não foi possível carregar os dados.",
-        });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const retry = useCallback(async (): Promise<void> => {
+    setActionError("");
+    await query.refetch();
+  }, [query]);
 
   const run = useCallback(async (action: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -91,7 +83,7 @@ export function useAppState() {
     busy,
     actionError,
     reload,
-    retry: loadInitial,
+    retry,
     run,
   };
 }

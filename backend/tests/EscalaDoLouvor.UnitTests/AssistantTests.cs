@@ -59,7 +59,7 @@ public sealed class AssistantTests
                     StatusResposta.Cannot),
             ]);
 
-        var sugestao = SugestorSubstituto.Suggest(
+        var sugestao = SugestorSubstituto.Sugerir(
             contexto, new DateOnly(2026, 12, 20), Instrumento.Teclado);
         Assert.Equal("Samuel", sugestao?.Name);
     }
@@ -69,7 +69,7 @@ public sealed class AssistantTests
     {
         var contexto = Context([Plan("2026-12-20", [3, 1], Team)]);
         // Guilherme (8) está na guitarra; para bateria resta Heitor.
-        var sugestao = SugestorSubstituto.Suggest(
+        var sugestao = SugestorSubstituto.Sugerir(
             contexto, new DateOnly(2026, 12, 20), Instrumento.Bateria);
         Assert.Equal("Heitor", sugestao?.Name);
     }
@@ -83,9 +83,9 @@ public sealed class AssistantTests
         };
         var contexto = Context([Plan("2026-12-20", [3, 1], Team)], indisponiveis);
 
-        var problemas = DetectorProblemas.Detect(contexto);
+        var problemas = DetectorProblemas.Detectar(contexto);
         var found = problemas.SingleOrDefault(
-            problema => problema.Kind == TiposProblema.UnavailableScheduled);
+            problema => problema.Kind == TiposProblema.IndisponivelEscalado);
         Assert.NotNull(found);
         Assert.Contains("Samuel", found.Correcao?.Rotulo);
     }
@@ -95,9 +95,9 @@ public sealed class AssistantTests
     {
         var contexto = Context([Plan("2026-12-20", [3, 2], Team)]);
 
-        var problemas = DetectorProblemas.Detect(contexto);
-        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HymnMissingKey);
-        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.UnconfirmedSoon);
+        var problemas = DetectorProblemas.Detectar(contexto);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HinoSemTom);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.ProximoSemConfirmar);
     }
 
     [Fact]
@@ -111,9 +111,9 @@ public sealed class AssistantTests
             Plan("2027-01-10", [1, 3], Team),
         };
 
-        var problemas = DetectorProblemas.Detect(Context(escalas));
-        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HymnRepeated);
-        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.MusicianOverloaded);
+        var problemas = DetectorProblemas.Detectar(Context(escalas));
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.HinoRepetido);
+        Assert.Contains(problemas, problema => problema.Kind == TiposProblema.MusicoSobrecarregado);
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class AssistantTests
     {
         var contexto = Context([Plan("2026-12-20", [3, 1], Team, confirmed: true)]);
 
-        var texto = ConstrutorResumoWhatsApp.Build(contexto, new DateOnly(2026, 12, 20));
+        var texto = ConstrutorResumoWhatsApp.Construir(contexto, new DateOnly(2026, 12, 20));
         Assert.Contains("Na unção de Deus — tom F", texto);
         Assert.Contains("Ele é exaltado — tom G", texto);
         Assert.Contains("Teclado: André", texto);

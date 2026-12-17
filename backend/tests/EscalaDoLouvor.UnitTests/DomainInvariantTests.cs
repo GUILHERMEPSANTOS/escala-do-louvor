@@ -82,7 +82,7 @@ public sealed class DomainInvariantTests
     [Fact]
     public void Hymn_TituloVazioEFalhaDeValidacao()
     {
-        var resultado = Hino.Create(" ", "G", "F", string.Empty, []);
+        var resultado = Hino.Criar(" ", "G", "F", string.Empty, []);
         Assert.True(resultado.IsFailure);
         Assert.Equal("O campo \"titulo\" é obrigatório.", resultado.Error!.Message);
     }
@@ -90,7 +90,7 @@ public sealed class DomainInvariantTests
     [Fact]
     public void Musician_SemFuncaoEFalhaComMensagemOriginal()
     {
-        var resultado = Musico.Create("Alguém", []);
+        var resultado = Musico.Criar("Alguém", []);
         Assert.True(resultado.IsFailure);
         Assert.Equal(
             "Informe pelo menos uma função (instrumento ou voz).",
@@ -100,16 +100,16 @@ public sealed class DomainInvariantTests
     [Fact]
     public void Musician_FuncoesDuplicadasSaoRemovidasMantendoAOrdem()
     {
-        var musico = Musico.Create(
+        var musico = Musico.Criar(
             "Guilherme",
             [Instrumento.Bateria, Instrumento.Guitarra, Instrumento.Bateria]).Value;
         Assert.Equal([Instrumento.Bateria, Instrumento.Guitarra], musico.Instrumentos);
     }
 
     [Fact]
-    public void PickHymns_RepertorioComMenosDe2HinosEFalhaComMensagemOriginal()
+    public void EscolherHinos_RepertorioComMenosDe2HinosEFalhaComMensagemOriginal()
     {
-        var resultado = GeradorEscala.PickHymns(
+        var resultado = GeradorEscala.EscolherHinos(
             [DadosIniciais.Hinos()[0]], new Dictionary<int, UsoHino>(), "Poder");
         Assert.True(resultado.IsFailure);
         Assert.Equal(
@@ -136,7 +136,7 @@ public sealed class DomainInvariantTests
     [Fact]
     public void ScheduleUsage_ContadoresDerivamDasEscalas()
     {
-        var escalas = GeradorEscala.Generate(
+        var escalas = GeradorEscala.Gerar(
             new EntradaGeracaoEscala(
                 DadosIniciais.Hinos(),
                 DadosIniciais.Musicos(),
@@ -144,14 +144,14 @@ public sealed class DomainInvariantTests
                 new Dictionary<int, IReadOnlySet<DateOnly>>(),
                 new Dictionary<int, UsoHino>(),
                 new Dictionary<int, UsoMusico>()),
-            CalendarioEscala.SundaysOfQuarter(Sunday),
+            CalendarioEscala.DomingosDoTrimestre(Sunday),
             "Poder").Value;
 
-        var hymnUsage = UsoEscala.HymnUsageFrom(escalas);
+        var hymnUsage = UsoEscala.UsoHinosDe(escalas);
         Assert.Equal(26, hymnUsage.Values.Sum(uso => uso.VezesUsado));
         Assert.Equal(escalas[^1].Date, hymnUsage[escalas[^1].HinosIds[0]].UltimaDataUso);
 
-        var musicianUsage = UsoEscala.MusicianUsageFrom(escalas);
+        var musicianUsage = UsoEscala.UsoMusicosDe(escalas);
         Assert.Equal(13, musicianUsage[1].VezesEscalado); // Cora toca todo domingo
     }
 

@@ -11,7 +11,7 @@ public static partial class PerguntasAssistente
 {
     public static string Resposta(ContextoAssistente contexto, string pergunta)
     {
-        var texto = NormalizadorTexto.Normalize(pergunta);
+        var texto = NormalizadorTexto.Normalizar(pergunta);
         var escalas = contexto.EscalasOrdenadas();
         var proximo = escalas.FirstOrDefault(escala => escala.Date >= contexto.Today)
             ?? escalas.LastOrDefault();
@@ -43,7 +43,7 @@ public static partial class PerguntasAssistente
         {
             return proximo is null
                 ? "Ainda não há escala montada para resumir."
-                : ConstrutorResumoWhatsApp.Build(contexto, proximo.Date);
+                : ConstrutorResumoWhatsApp.Construir(contexto, proximo.Date);
         }
 
         if (texto.Contains("hino", StringComparison.Ordinal)
@@ -83,7 +83,7 @@ public static partial class PerguntasAssistente
 
     private static string ResponderProblemas(ContextoAssistente contexto)
     {
-        var problemas = DetectorProblemas.Detect(contexto);
+        var problemas = DetectorProblemas.Detectar(contexto);
         if (problemas.Count == 0)
         {
             return "Conferi tudo e não encontrei problemas: ninguém indisponível escalado, sem repetições seguidas e sem sobrecarga.";
@@ -100,7 +100,7 @@ public static partial class PerguntasAssistente
         var ranked = contexto.Hinos
             .Select(hino => (
                 Hino: hino,
-                Score: CombinadorPalavraDoLider.Score(hino, palavras),
+                Score: CombinadorPalavraDoLider.Pontuar(hino, palavras),
                 Count: contexto.ContagemHino(hino.Id)))
             .OrderByDescending(item => item.Score)
             .ThenBy(item => item.Count)

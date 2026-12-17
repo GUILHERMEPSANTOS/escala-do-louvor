@@ -49,7 +49,7 @@ public sealed class Hino
 
     public IReadOnlyList<string> PalavrasChave => _palavrasChave;
 
-    public static Result<Hino> Create(
+    public static Result<Hino> Criar(
         string titulo,
         string tomMusical,
         string tomReferencia,
@@ -57,7 +57,7 @@ public sealed class Hino
         IEnumerable<string> palavrasChave,
         int id = 0)
     {
-        var erro = ValidateTitle(titulo);
+        var erro = ValidarTitulo(titulo);
         if (erro is not null)
         {
             return Result.Failure<Hino>(erro);
@@ -66,14 +66,14 @@ public sealed class Hino
         return Result.Success(new Hino(id, titulo, tomMusical, tomReferencia, letra, palavrasChave));
     }
 
-    public Result Update(
+    public Result Atualizar(
         string titulo,
         string tomMusical,
         string tomReferencia,
         string letra,
         IEnumerable<string> palavrasChave)
     {
-        var erro = ValidateTitle(titulo);
+        var erro = ValidarTitulo(titulo);
         if (erro is not null)
         {
             return Result.Failure(erro);
@@ -88,7 +88,7 @@ public sealed class Hino
         return Result.Success();
     }
 
-    private static Error? ValidateTitle(string titulo) =>
+    private static Error? ValidarTitulo(string titulo) =>
         string.IsNullOrWhiteSpace(titulo)
             ? Error.Validation("hino.title_required", "O campo \"titulo\" é obrigatório.")
             : null;

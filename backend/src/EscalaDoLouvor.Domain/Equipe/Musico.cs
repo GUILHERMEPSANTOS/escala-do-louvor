@@ -32,13 +32,13 @@ public sealed class Musico
 
     public IReadOnlyList<IndisponibilidadeMusico> Indisponibilidades => _indisponibilidades;
 
-    public static Result<Musico> Create(
+    public static Result<Musico> Criar(
         string nome,
         IEnumerable<Instrumento> instruments,
         int id = 0)
     {
         var distintos = instruments.Distinct().ToList();
-        var erro = Validate(nome, distintos);
+        var erro = Validar(nome, distintos);
         if (erro is not null)
         {
             return Result.Failure<Musico>(erro);
@@ -47,10 +47,10 @@ public sealed class Musico
         return Result.Success(new Musico(id, nome, distintos));
     }
 
-    public Result Update(string nome, IEnumerable<Instrumento> instruments)
+    public Result Atualizar(string nome, IEnumerable<Instrumento> instruments)
     {
         var distintos = instruments.Distinct().ToList();
-        var erro = Validate(nome, distintos);
+        var erro = Validar(nome, distintos);
         if (erro is not null)
         {
             return Result.Failure(erro);
@@ -81,7 +81,7 @@ public sealed class Musico
         }
     }
 
-    private static Error? Validate(string nome, IReadOnlyCollection<Instrumento> instruments)
+    private static Error? Validar(string nome, IReadOnlyCollection<Instrumento> instruments)
     {
         if (string.IsNullOrWhiteSpace(nome))
         {

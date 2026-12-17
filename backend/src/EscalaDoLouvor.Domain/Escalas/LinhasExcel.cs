@@ -20,7 +20,7 @@ public static class LinhasExcel
         {
             "Domingo", "Status", "Palavra do líder", "Hino 1", "Hino 2",
         };
-        header.AddRange(Instrumentos.All.Select(Instrumentos.ParaNome));
+        header.AddRange(Instrumentos.Todos.Select(Instrumentos.ParaNome));
 
         var rows = new List<IReadOnlyList<string>> { header };
 
@@ -31,10 +31,10 @@ public static class LinhasExcel
                 DetectorProblemas.FormatarData(escala.Date),
                 escala.EstaConfirmada ? "Confirmada" : "Rascunho",
                 escala.PalavraDoLider,
-                HymnLabel(hymnById.GetValueOrDefault(escala.HinosIds[0])),
-                HymnLabel(hymnById.GetValueOrDefault(escala.HinosIds[1])),
+                RotuloHino(hymnById.GetValueOrDefault(escala.HinosIds[0])),
+                RotuloHino(hymnById.GetValueOrDefault(escala.HinosIds[1])),
             };
-            row.AddRange(Instrumentos.All.Select(instrumento =>
+            row.AddRange(Instrumentos.Todos.Select(instrumento =>
             {
                 var musicoId = escala.MusicoPara(instrumento);
                 return musicoId is null
@@ -87,7 +87,7 @@ public static class LinhasExcel
         return rows;
     }
 
-    private static string HymnLabel(Hino? hino)
+    private static string RotuloHino(Hino? hino)
     {
         if (hino is null)
         {

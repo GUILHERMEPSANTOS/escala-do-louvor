@@ -16,7 +16,7 @@ public sealed class SubstituicaoController(AplicarSubstitutoUseCase applySubstit
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Post(
-        [FromBody] ApplySubstituteRequestDto requisicao,
+        [FromBody] AplicarSubstitutoRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await applySubstitute.ExecuteAsync(requisicao, cancellationToken);

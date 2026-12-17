@@ -17,7 +17,7 @@ public sealed class HinosController(
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] HymnRequestDto requisicao,
+        [FromBody] HinoRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await createHymn.ExecuteAsync(requisicao, cancellationToken);
@@ -30,7 +30,7 @@ public sealed class HinosController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Put(
         string id,
-        [FromBody] HymnRequestDto requisicao,
+        [FromBody] HinoRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         var resultado = await updateHymn.ExecuteAsync(id, requisicao, cancellationToken);

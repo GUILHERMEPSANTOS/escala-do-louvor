@@ -6,38 +6,46 @@ Este documento define os padrões e melhores práticas de mercado que todo agent
 
 ## 1. Arquitetura Baseada em Telas (`src/screens/`)
 
-Organize as telas e seus arquivos por **domínio/tela** dentro de `src/screens/`.
+Organize as telas e seus subcomponentes por **domínio/tela** dentro de `src/screens/`.
 
 ```text
 frontend/src/
-├── app/                     # Camada fina de roteamento (Next.js App Router)
-│   ├── layout.tsx           # Layout raiz, fontes e providers globais
-│   ├── page.tsx             # Apenas compõe/renderiza a tela correspondente
-│   ├── loading.tsx          # Skeleton/carregamento da rota
-│   ├── error.tsx            # Error boundary da rota ("use client")
-│   ├── not-found.tsx        # Página 404
-│   └── (rotas)/.../page.tsx # Cada rota importa a tela de src/screens/<tela>
-├── screens/                 # Telas da aplicação e arquivos co-localizados
+├── app/                     # Camada fina de roteamento (Next.js App Router por pastas)
+│   ├── layout.tsx           # Layout raiz, fontes, AppProvider e AppLayout (<Link>)
+│   ├── page.tsx             # Server Component de 3 linhas: apenas renderiza <DashboardScreen />
+│   ├── escalas/page.tsx     # Apenas renderiza <EscalasScreen />
+│   ├── minha-escala/page.tsx
+│   ├── hinos/page.tsx
+│   ├── equipe/page.tsx
+│   ├── ajuda/page.tsx
+│   ├── loading.tsx
+│   ├── error.tsx
+│   └── not-found.tsx
+├── screens/                 # Telas da aplicação (ZERO props; consomem contexto/hooks)
 │   └── <nome-da-tela>/
-│       ├── <Nome>Screen.tsx # Componente principal da tela
-│       ├── components/      # Componentes exclusivos desta tela
-│       ├── hooks/           # Hooks customizados da tela
-│       ├── services/        # Chamadas de API e adaptadores de dados
-│       ├── schemas/         # Validação de formulários e contratos
-│       ├── types/           # Tipos TypeScript específicos da tela
-│       └── index.ts         # API pública da tela (barrel controlado)
+│       ├── index.tsx        # Componente principal da tela (sem prop drilling; 1 componente por arquivo)
+│       ├── api/             # Requisições da própria tela (quando necessário)
+│       │   ├── buscas.ts        # Consultas (GET)
+│       │   ├── modificacoes.ts  # Mutações (POST, PUT, PATCH, DELETE)
+│       │   └── tipos.ts         # Tipos de entrada/saída das requisições da tela
+│       ├── <subcomponente>/
+│       │   └── index.tsx    # Subcomponente na própria pasta com seu nome (sem pasta components/; 1 componente por arquivo)
+│       └── hooks/           # Hooks customizados da tela (quando necessário)
 ├── shared/                  # Código genuinamente reutilizado por 2+ telas
-│   ├── components/          # UI primitiva / Design System (Button, Modal, Input)
-│   ├── hooks/               # Hooks genéricos (ex.: useDebounce)
-│   ├── lib/                 # Cliente HTTP base, formatadores, utilitários puros
+│   ├── context/             # Contextos globais (ex.: AppContext)
+│   ├── components/          # Layout e primitivas compartilhadas
+│   ├── hooks/               # Hooks genéricos
+│   ├── lib/                 # Cliente HTTP base e formatadores
 │   └── types/               # Tipos globais compartilhados
 └── styles/                  # Tokens CSS e estilos globais (ou app/globals.css)
 ```
 
 ### Regras de Fronteira (Boundaries)
-- **`src/app/` é fino**: arquivos `page.tsx` não devem conter regra de negócio nem JSX extenso; eles apenas resolvem parâmetros/dados da rota e renderizam uma tela de `src/screens/`.
-- **Isolamento entre telas**: uma tela **não** deve importar arquivos internos de outra tela. Se algo precisa ser compartilhado entre telas, mova para `src/shared/` ou exponha explicitamente via `index.ts`.
-- **Regra dos 3 (YAGNI)**: só extraia um componente para `src/shared/` quando ele for realmente reutilizado em pelo menos 2 telas.
+- **`src/app/` é fino e usa rotas por pasta**: cada `page.tsx` é um Server Component mínimo que apenas renderiza a tela de `src/screens/<tela>` **sem passar props**.
+- **Zero prop drilling**: telas (`*Screen`) não devem receber props de estado/callbacks; consomem `useApp()` / hooks diretamente. Quebre telas grandes em subcomponentes pequenos.
+- **Subcomponentes em pasta própria com `index.tsx` (1 componente por arquivo)**: não crie subpasta `components/` dentro das telas; coloque cada subcomponente em `<tela>/<nome-do-componente>/index.tsx` (ex.: `dashboard/painel-assistente/index.tsx`). Constantes locais vão em `constantes.ts`, tipos locais em `tipos.ts` e funções auxiliares locais em `utilidades.ts` dentro da pasta do próprio componente.
+- **Camada `api/` por tela com React Query**: quando a tela fizer chamadas HTTP, organize em `screens/<tela>/api/` com `buscas.ts`, `modificacoes.ts` e `tipos.ts`, utilizando **TanStack React Query (`@tanstack/react-query`)** para buscas (`useQuery`), cache e invalidação — nunca `useEffect` manual para fetch.
+- **Isolamento entre telas**: uma tela **não** deve importar arquivos internos de outra tela. Se algo precisa ser compartilhado entre telas, mova para `src/shared/`.
 
 ---
 
@@ -131,6 +139,7 @@ Antes de considerar qualquer tarefa concluída, o agente deve:
 
 - **Idioma padrão (Português-BR)**: todo o código de domínio, entidades, propriedades, métodos, casos de uso, DTOs, mensagens e comentários do backend devem ser escritos em **português do Brasil**.
 - **Exceção para padrões de projeto e termos técnicos consagrados**: mantenha em inglês apenas nomes de padrões de arquitetura/projeto e convenções do framework, como `Result` / `ResultPattern`, `CircuitBreaker`, `Controller`, `Repository`, `Middleware`, `Service`, `UseCase`, `Dto`, `Handler`, `Validator`.
+- **1 classe por arquivo**: no backend, mantenha sempre **apenas 1 classe, record, enum ou interface por arquivo** (nome do arquivo igual ao nome do tipo).
 - **Organização por contexto compartilhado**: separe o `Domain` e espelhe os mesmos contextos nas demais camadas (`Application/UseCases`, `Infrastructure/Persistence/Configurations`, `Api/Controllers`):
   - `Compartilhado/` (`Result`, `Error`, `Instrument`, `SeedData`)
   - `Repertorio/`

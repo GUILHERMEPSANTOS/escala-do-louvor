@@ -18,7 +18,7 @@ public sealed class AssistenteController(AssistenteUseCase assistant) : Controll
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Post(
-        [FromBody] AssistantRequestDto requisicao,
+        [FromBody] AssistenteRequestDto requisicao,
         CancellationToken cancellationToken)
     {
         return requisicao.Kind switch
