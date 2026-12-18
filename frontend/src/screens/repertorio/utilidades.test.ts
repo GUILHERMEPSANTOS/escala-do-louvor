@@ -3,7 +3,12 @@ import type { Hymn, SundayPlan } from "@/shared/types/types";
 import {
   agruparUsoPorDomingo,
   estadoDerivadoDoDomingo,
+  filtrarHinos,
+  formatarResumoContagem,
   formatarUsoHino,
+  normalizarTexto,
+  ordenarHinos,
+  paginarHinos,
   rascunhoAlterado,
   rotuloEstadoDomingo,
 } from "./utilidades";
@@ -63,6 +68,112 @@ const ESCALAS: SundayPlan[] = [
 ];
 
 describe("utilidades de repertório", () => {
+  it("normaliza texto removendo acentos, caixa e espaços extras", () => {
+    expect(normalizarTexto("  Unção & Vitória! ")).toBe("uncao & vitoria!");
+    expect(normalizarTexto("Éxodo")).toBe("exodo");
+  });
+
+  it("ordena hinos alfabeticamente A-Z em pt-BR", () => {
+    const lista: Hymn[] = [
+      { ...HINOS[0]!, id: 10, titulo: "Zelo" },
+      { ...HINOS[0]!, id: 11, titulo: "Água Viva" },
+      { ...HINOS[0]!, id: 12, titulo: "Amor" },
+      { ...HINOS[0]!, id: 13, titulo: "És Fiel" },
+    ];
+    expect(ordenarHinos(lista).map((h) => h.titulo)).toEqual([
+      "Água Viva",
+      "Amor",
+      "És Fiel",
+      "Zelo",
+    ]);
+  });
+
+  it("filtra hinos por nome, palavra-chave, tom da equipe e tom de referência sem acentos nem caixa", () => {
+    const lista: Hymn[] = [
+      {
+        ...HINOS[0]!,
+        id: 1,
+        titulo: "Na unção de Deus",
+        tomMusical: "F",
+        tomReferencia: "Eb",
+        palavrasChave: ["vitória", "graça"],
+      },
+      {
+        ...HINOS[1]!,
+        id: 2,
+        titulo: "Ele é exaltado",
+        tomMusical: "Bb",
+        tomReferencia: "G",
+        palavrasChave: ["poder"],
+      },
+    ];
+
+    expect(filtrarHinos(lista, "uncao").map((h) => h.id)).toEqual([1]);
+    expect(filtrarHinos(lista, "VITORIA").map((h) => h.id)).toEqual([1]);
+    expect(filtrarHinos(lista, "eb").map((h) => h.id)).toEqual([1]);
+    expect(filtrarHinos(lista, "bb").map((h) => h.id)).toEqual([2]);
+    expect(filtrarHinos(lista, "   ").map((h) => h.id)).toEqual([1, 2]);
+  });
+
+  it("pagina hinos com 20 por página e faz clamp quando a página excede o total", () => {
+    const lista = Array.from({ length: 103 }, (_, i) => ({
+      ...HINOS[0]!,
+      id: i + 1,
+      titulo: `Hino ${String(i + 1).padStart(3, "0")}`,
+    }));
+
+    const p1 = paginarHinos(lista, 1);
+    expect(p1.paginaAtual).toBe(1);
+    expect(p1.totalPaginas).toBe(6);
+    expect(p1.inicio).toBe(1);
+    expect(p1.fim).toBe(20);
+    expect(p1.itens).toHaveLength(20);
+
+    const p6 = paginarHinos(lista, 99);
+    expect(p6.paginaAtual).toBe(6);
+    expect(p6.inicio).toBe(101);
+    expect(p6.fim).toBe(103);
+    expect(p6.itens).toHaveLength(3);
+  });
+
+  it("formata resumo de contagem com e sem filtro", () => {
+    const paginaCheia = {
+      itens: [],
+      paginaAtual: 1,
+      totalPaginas: 6,
+      inicio: 1,
+      fim: 20,
+      totalItens: 103,
+    };
+    expect(formatarResumoContagem(paginaCheia, 103, false)).toBe(
+      "Mostrando 1–20 de 103 hinos",
+    );
+
+    const paginaFiltrada = {
+      itens: [],
+      paginaAtual: 1,
+      totalPaginas: 1,
+      inicio: 1,
+      fim: 12,
+      totalItens: 12,
+    };
+    expect(formatarResumoContagem(paginaFiltrada, 103, true)).toBe(
+      "12 de 103 hinos encontrados",
+    );
+
+    const paginaUm = {
+      itens: [],
+      paginaAtual: 1,
+      totalPaginas: 1,
+      inicio: 1,
+      fim: 1,
+      totalItens: 1,
+    };
+    expect(formatarResumoContagem(paginaUm, 103, true)).toBe(
+      "1 hino encontrado",
+    );
+  });
+
   it("deriva o estado do domingo pela data", () => {
     expect(estadoDerivadoDoDomingo("2026-12-18", "2026-12-18")).toBe("hoje");
     expect(estadoDerivadoDoDomingo("2026-12-21", "2026-12-18", true)).toBe(

@@ -5,8 +5,12 @@ import type {
   GrupoDomingoUso,
   HinoNaSessao,
   LinhaTempoAgrupada,
+  PaginaHinos,
   RascunhoHino,
 } from "./tipos";
+
+export const ITENS_POR_PAGINA = 20;
+export const MAX_CHIPS_VISIVEIS = 3;
 
 export function hojeIso(): string {
   const now = new Date();
@@ -14,6 +18,93 @@ export function hojeIso(): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+export function normalizarTexto(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+export function ordenarHinos(hinos: readonly Hymn[]): readonly Hymn[] {
+  return [...hinos].sort((a, b) => {
+    const cmp = a.titulo.localeCompare(b.titulo, "pt-BR", {
+      sensitivity: "base",
+    });
+    return cmp !== 0 ? cmp : a.id - b.id;
+  });
+}
+
+export function filtrarHinos(
+  hinos: readonly Hymn[],
+  termo: string,
+): readonly Hymn[] {
+  const consulta = normalizarTexto(termo);
+  if (consulta === "") return hinos;
+
+  return hinos.filter((hino) => {
+    if (normalizarTexto(hino.titulo).includes(consulta)) return true;
+    if (normalizarTexto(hino.tomMusical).includes(consulta)) return true;
+    if (normalizarTexto(hino.tomReferencia).includes(consulta)) return true;
+    return hino.palavrasChave.some((palavra) =>
+      normalizarTexto(palavra).includes(consulta),
+    );
+  });
+}
+
+export function paginarHinos(
+  hinos: readonly Hymn[],
+  paginaSolicitada: number,
+  itensPorPagina = ITENS_POR_PAGINA,
+): PaginaHinos {
+  const totalItens = hinos.length;
+  const totalPaginas = Math.max(1, Math.ceil(totalItens / itensPorPagina));
+  const paginaAtual = Math.min(Math.max(1, paginaSolicitada), totalPaginas);
+
+  if (totalItens === 0) {
+    return {
+      itens: [],
+      paginaAtual: 1,
+      totalPaginas: 1,
+      inicio: 0,
+      fim: 0,
+      totalItens: 0,
+    };
+  }
+
+  const indiceInicial = (paginaAtual - 1) * itensPorPagina;
+  const itens = hinos.slice(indiceInicial, indiceInicial + itensPorPagina);
+
+  return {
+    itens,
+    paginaAtual,
+    totalPaginas,
+    inicio: indiceInicial + 1,
+    fim: indiceInicial + itens.length,
+    totalItens,
+  };
+}
+
+export function formatarResumoContagem(
+  pagina: PaginaHinos,
+  totalGeral: number,
+  temBusca: boolean,
+): string {
+  if (temBusca) {
+    if (pagina.totalItens === 1) {
+      return "1 hino encontrado";
+    }
+    return `${pagina.totalItens} de ${totalGeral} hinos encontrados`;
+  }
+
+  if (totalGeral === 0) {
+    return "0 hinos";
+  }
+
+  const substantivo = totalGeral === 1 ? "hino" : "hinos";
+  return `Mostrando ${pagina.inicio}–${pagina.fim} de ${totalGeral} ${substantivo}`;
 }
 
 export function formatarUsoHino(
@@ -35,7 +126,9 @@ export function rascunhoAlterado(hino: Hymn, rascunho: RascunhoHino): boolean {
   const tomNovo = rascunho.tomMusical.trim();
   if (tomAtual !== tomNovo) return true;
 
-  const palavrasAtuais = hino.palavrasChave.map((word) => word.trim()).filter(Boolean);
+  const palavrasAtuais = hino.palavrasChave
+    .map((word) => word.trim())
+    .filter(Boolean);
   const palavrasNovas = rascunho.palavrasChave
     .split(",")
     .map((word) => word.trim())

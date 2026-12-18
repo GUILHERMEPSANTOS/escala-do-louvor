@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import type { ItemHinoProps, RascunhoHino } from "../tipos";
-import { formatarUsoHino, rascunhoAlterado } from "../utilidades";
+import {
+  formatarUsoHino,
+  MAX_CHIPS_VISIVEIS,
+  rascunhoAlterado,
+} from "../utilidades";
 
 export function ItemHino({
   hino,
@@ -77,6 +81,7 @@ export function ItemHino({
     event.preventDefault();
     if (busy) return;
     try {
+      focoRetornoRef.current = "editar";
       await onSalvar({
         ...hino,
         tomMusical: rascunho.tomMusical.trim(),
@@ -87,6 +92,7 @@ export function ItemHino({
       });
       onAlteracaoSuja(false);
     } catch {
+      focoRetornoRef.current = null;
       // Erro já exibido via onErrorMessage em useModificacoes
     }
   };
@@ -102,122 +108,150 @@ export function ItemHino({
 
   if (editando) {
     return (
-      <li className="hinos-item hinos-item-editing">
-        <strong className="hinos-item-title">{hino.titulo}</strong>
-        <form
-          className="hinos-edit-form"
-          onSubmit={(event) => {
-            void salvarEdicao(event);
-          }}
-        >
-          <label htmlFor={`tom-equipe-${hino.id}`}>
-            Tom da equipe
-            <input
-              ref={tomInputRef}
-              id={`tom-equipe-${hino.id}`}
-              type="text"
-              value={rascunho.tomMusical}
-              placeholder="a definir"
-              disabled={busy}
-              onChange={(event) =>
-                atualizarRascunho({
-                  ...rascunho,
-                  tomMusical: event.target.value,
-                })
-              }
-            />
-          </label>
+      <tr className="hinos-row hinos-row-editing">
+        <td colSpan={6} className="hinos-edit-cell">
+          <div className="hinos-edit-panel">
+            <strong className="hinos-item-title">{hino.titulo}</strong>
+            <form
+              className="hinos-edit-form"
+              onSubmit={(event) => {
+                void salvarEdicao(event);
+              }}
+            >
+              <label htmlFor={`tom-equipe-${hino.id}`}>
+                Tom da equipe
+                <input
+                  ref={tomInputRef}
+                  id={`tom-equipe-${hino.id}`}
+                  type="text"
+                  value={rascunho.tomMusical}
+                  placeholder="a definir"
+                  disabled={busy}
+                  onChange={(event) =>
+                    atualizarRascunho({
+                      ...rascunho,
+                      tomMusical: event.target.value,
+                    })
+                  }
+                />
+              </label>
 
-          <label htmlFor={`palavras-chave-${hino.id}`}>
-            Palavras-chave (separadas por vírgula)
-            <input
-              id={`palavras-chave-${hino.id}`}
-              type="text"
-              value={rascunho.palavrasChave}
-              placeholder="Ex.: poder, exaltação"
-              disabled={busy}
-              onChange={(event) =>
-                atualizarRascunho({
-                  ...rascunho,
-                  palavrasChave: event.target.value,
-                })
-              }
-            />
-          </label>
+              <label htmlFor={`palavras-chave-${hino.id}`}>
+                Palavras-chave (por vírgula)
+                <input
+                  id={`palavras-chave-${hino.id}`}
+                  type="text"
+                  value={rascunho.palavrasChave}
+                  placeholder="Ex.: poder, exaltação"
+                  disabled={busy}
+                  onChange={(event) =>
+                    atualizarRascunho({
+                      ...rascunho,
+                      palavrasChave: event.target.value,
+                    })
+                  }
+                />
+              </label>
 
-          <div className="hinos-edit-actions">
-            <button type="button" disabled={busy} onClick={cancelarEdicao}>
-              Cancelar
-            </button>
-            <button type="submit" className="primary" disabled={busy}>
-              Salvar
-            </button>
+              <div className="hinos-edit-actions">
+                <button type="button" disabled={busy} onClick={cancelarEdicao}>
+                  Cancelar
+                </button>
+                <button type="submit" className="primary" disabled={busy}>
+                  Salvar
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
-      </li>
+        </td>
+      </tr>
+    );
+  }
+
+  if (confirmandoRemocao) {
+    return (
+      <tr className="hinos-row hinos-row-confirm">
+        <td colSpan={6} className="hinos-confirm-cell">
+          <div className="hinos-confirm-row" role="alert">
+            <span>Remover &ldquo;{hino.titulo}&rdquo;?</span>
+            <div className="hinos-item-actions">
+              <button type="button" disabled={busy} onClick={cancelarRemocao}>
+                Manter hino
+              </button>
+              <button
+                type="button"
+                className="danger"
+                disabled={busy}
+                onClick={() => void confirmarRemocao()}
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+        </td>
+      </tr>
     );
   }
 
   const tomReferencia =
     hino.tomReferencia.trim() !== "" ? hino.tomReferencia.trim() : "a definir";
   const temTomEquipe = hino.tomMusical.trim() !== "";
+  const chipsVisiveis = hino.palavrasChave.slice(0, MAX_CHIPS_VISIVEIS);
+  const chipsOcultos = Math.max(
+    0,
+    hino.palavrasChave.length - MAX_CHIPS_VISIVEIS,
+  );
 
   return (
-    <li className="hinos-item hinos-item-grid">
-      <div className="hinos-item-content">
+    <tr className="hinos-row">
+      <td className="hinos-col-nome">
         <strong className="hinos-item-title">{hino.titulo}</strong>
+      </td>
 
-        <div className="hinos-tones">
-          <span className="muted">Referência: {tomReferencia}</span>
-          <span className="muted" aria-hidden="true">
-            ·
+      <td className="hinos-col-ref muted">
+        <span className="hinos-mobile-label">Referência: </span>
+        {tomReferencia}
+      </td>
+
+      <td className="hinos-col-equipe">
+        {temTomEquipe ? (
+          <span className="key-badge hinos-tone-team">
+            <span className="hinos-mobile-label">Equipe: </span>
+            {hino.tomMusical.trim()}
           </span>
-          {temTomEquipe ? (
-            <span className="key-badge hinos-tone-team">
-              Equipe: {hino.tomMusical.trim()}
-            </span>
-          ) : (
-            <span className="key-badge hinos-tone-pending">
-              Equipe: a definir
-            </span>
-          )}
-        </div>
+        ) : (
+          <span className="key-badge hinos-tone-pending">
+            <span className="hinos-mobile-label">Equipe: </span>a definir
+          </span>
+        )}
+      </td>
 
-        <div className="hinos-meta-row">
-          {hino.palavrasChave.length > 0 && (
-            <ul className="hinos-tags" aria-label="Palavras-chave">
-              {hino.palavrasChave.map((palavra) => (
-                <li key={palavra} className="hinos-tag">
-                  {palavra}
-                </li>
-              ))}
-            </ul>
-          )}
+      <td className="hinos-col-tags">
+        {chipsVisiveis.length > 0 ? (
+          <ul className="hinos-tags" aria-label="Palavras-chave">
+            {chipsVisiveis.map((palavra) => (
+              <li key={palavra} className="hinos-tag">
+                {palavra}
+              </li>
+            ))}
+            {chipsOcultos > 0 && (
+              <li className="hinos-tag hinos-tag-more">+{chipsOcultos}</li>
+            )}
+          </ul>
+        ) : (
+          <span className="muted hinos-empty-dash" aria-hidden="true">
+            —
+          </span>
+        )}
+      </td>
 
-          <p className="hinos-usage muted">
-            {formatarUsoHino(hino.vezesUsado, hino.ultimaDataUso)}
-          </p>
-        </div>
-      </div>
+      <td className="hinos-col-uso muted">
+        <span className="hinos-usage">
+          {formatarUsoHino(hino.vezesUsado, hino.ultimaDataUso)}
+        </span>
+      </td>
 
-      {confirmandoRemocao ? (
-        <div className="hinos-confirm-row" role="alert">
-          <span>Remover &ldquo;{hino.titulo}&rdquo;?</span>
-          <div className="hinos-item-actions">
-            <button type="button" disabled={busy} onClick={cancelarRemocao}>
-              Manter hino
-            </button>
-            <button
-              type="button"
-              className="danger"
-              disabled={busy}
-              onClick={() => void confirmarRemocao()}
-            >
-              Remover
-            </button>
-          </div>
-        </div>
-      ) : (
+      <td className="hinos-col-acoes">
         <div className="hinos-item-actions">
           <button
             ref={editarBtnRef}
@@ -237,7 +271,7 @@ export function ItemHino({
             <Trash2 size={16} aria-hidden /> Remover
           </button>
         </div>
-      )}
-    </li>
+      </td>
+    </tr>
   );
 }

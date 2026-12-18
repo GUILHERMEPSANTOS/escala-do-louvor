@@ -33,6 +33,30 @@ export interface LinhaTempoAgrupada {
   anteriores: readonly GrupoDomingoUso[];
 }
 
+export interface PaginaHinos {
+  itens: readonly Hymn[];
+  paginaAtual: number;
+  totalPaginas: number;
+  inicio: number;
+  fim: number;
+  totalItens: number;
+}
+
+export interface BarraBuscaRepertorioProps {
+  busca: string;
+  onBuscaChange: (valor: string) => void;
+  onLimpar: () => void;
+  resumoContagem: string;
+}
+
+export interface PaginacaoRepertorioProps {
+  paginaAtual: number;
+  totalPaginas: number;
+  resumoContagem: string;
+  onAnterior: () => void;
+  onProxima: () => void;
+}
+
 export interface ItemHinoProps {
   hino: Hymn;
   busy: boolean;

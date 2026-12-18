@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TestAppWrapper } from "@/shared/test/TestProviders";
 import * as api from "@/shared/lib/api";
-import type { AppState } from "@/shared/types/types";
+import type { AppState, Hymn } from "@/shared/types/types";
 import * as repertorioApi from "./api/modificacoes";
 import { RepertorioScreen } from "./index";
 
@@ -48,7 +48,7 @@ const POPULATED_STATE: AppState = {
       tomMusical: "F",
       tomReferencia: "F",
       letra: "",
-      palavrasChave: ["unção"],
+      palavrasChave: ["unção", "graça", "fé", "vitória", "adoração"],
       vezesUsado: 1,
       ultimaDataUso: "2026-12-07",
     },
@@ -70,6 +70,25 @@ const POPULATED_STATE: AppState = {
     },
   ],
 };
+
+function criarListaGrande(total: number): Hymn[] {
+  return Array.from({ length: total }, (_, idx) => {
+    const numero = String(idx + 1).padStart(3, "0");
+    return {
+      id: idx + 1,
+      titulo: `Hino ${numero}`,
+      tomMusical: idx % 3 === 0 ? "G" : "D",
+      tomReferencia: idx % 2 === 0 ? "G" : "E",
+      letra: "",
+      palavrasChave:
+        idx === 0
+          ? ["louvor", "graça", "fé", "esperança", "misericórdia"]
+          : ["louvor"],
+      vezesUsado: idx % 4,
+      ultimaDataUso: idx % 4 === 0 ? null : "2026-12-14",
+    };
+  });
+}
 
 beforeEach(() => {
   window.localStorage.setItem("hinos-tour-done", "1");
@@ -104,7 +123,7 @@ describe("RepertorioScreen", () => {
     expect(screen.getByText("Nenhuma escala montada ainda.")).toBeInTheDocument();
   });
 
-  it("exibe itens em leitura limpa com key-badge e linguagem natural de uso (0, 1 e N vezes)", async () => {
+  it("exibe grade tabular em leitura limpa com key-badge, +N para chips excedentes e linguagem natural de uso", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
 
     render(
@@ -118,10 +137,15 @@ describe("RepertorioScreen", () => {
     });
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.getByText("Referência: G")).toBeInTheDocument();
-    expect(screen.getByText("Equipe: G")).toHaveClass("key-badge");
-    expect(screen.getByText("Equipe: a definir")).toHaveClass("key-badge");
+    expect(screen.getByRole("columnheader", { name: "Nome" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Equipe" })).toBeInTheDocument();
+    const badges = Array.from(document.querySelectorAll(".key-badge")).map(
+      (el) => el.textContent,
+    );
+    expect(badges).toContain("Equipe: G");
+    expect(badges).toContain("Equipe: a definir");
     expect(screen.getByText("poder")).toBeInTheDocument();
+    expect(screen.getByText("+2")).toBeInTheDocument();
     expect(
       screen.getByText("cantado 4 vezes · último uso em 14/12/2026"),
     ).toBeInTheDocument();
@@ -168,9 +192,7 @@ describe("RepertorioScreen", () => {
     const tomInputAgain = screen.getByLabelText("Tom da equipe");
     await user.clear(tomInputAgain);
     await user.type(tomInputAgain, "A");
-    const keywordsInput = screen.getByLabelText(
-      "Palavras-chave (separadas por vírgula)",
-    );
+    const keywordsInput = screen.getByLabelText("Palavras-chave (por vírgula)");
     await user.clear(keywordsInput);
     await user.type(keywordsInput, "glória, louvor");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
@@ -179,6 +201,11 @@ describe("RepertorioScreen", () => {
       ...POPULATED_STATE.hinos[0],
       tomMusical: "A",
       palavrasChave: ["glória", "louvor"],
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getAllByRole("button", { name: "Editar" })[0],
+      );
     });
   });
 
@@ -197,12 +224,10 @@ describe("RepertorioScreen", () => {
       expect(screen.getByText("Ele é exaltado")).toBeInTheDocument();
     });
 
-    // Abre edição sem alterar -> troca direto
     await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
     await user.click(screen.getByRole("button", { name: "Uso nas escalas" }));
     expect(screen.getByText("Próximos domingos")).toBeInTheDocument();
 
-    // Volta ao Repertório, altera campo -> troca pede confirmação inline
     await user.click(screen.getByRole("button", { name: "Repertório" }));
     await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
     const tomInput = screen.getByLabelText("Tom da equipe");
@@ -214,13 +239,11 @@ describe("RepertorioScreen", () => {
       screen.getByText(/Você tem alterações não salvas em .*Ele é exaltado.*\./),
     ).toBeInTheDocument();
 
-    // Continuar editando mantém visão e edição
     await user.click(
       screen.getByRole("button", { name: "Continuar editando" }),
     );
     expect(screen.getByLabelText("Tom da equipe")).toHaveValue("Bb");
 
-    // Descartar e trocar muda de visão sem chamar API
     await user.click(screen.getByRole("button", { name: "Uso nas escalas" }));
     await user.click(
       screen.getByRole("button", { name: "Descartar e trocar" }),
@@ -295,6 +318,117 @@ describe("RepertorioScreen", () => {
       letra: "",
       palavrasChave: [],
     });
+  });
+
+  it("com 103 hinos: pagina 20 por página, busca sem acentos (inclusive chips ocultos), reseta página ao buscar e protege edição suja ao paginar", async () => {
+    const listaGrande = criarListaGrande(103);
+    vi.spyOn(api, "fetchState").mockResolvedValue({
+      ...EMPTY_STATE,
+      hinos: listaGrande,
+    });
+    const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
+    const user = userEvent.setup();
+
+    render(
+      <TestAppWrapper>
+        <RepertorioScreen />
+      </TestAppWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getAllByText("Mostrando 1–20 de 103 hinos").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Próxima" })).toBeEnabled();
+
+    // Edição limpa troca de página direto fechando a edição
+    await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
+    expect(screen.getByLabelText("Tom da equipe")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.queryByLabelText("Tom da equipe")).not.toBeInTheDocument();
+    expect(screen.getByText("Hino 021")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Mostrando 21–40 de 103 hinos").length,
+    ).toBeGreaterThanOrEqual(1);
+
+    // Edição suja pede confirmação inline ao paginar
+    await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
+    const tomInput = screen.getByLabelText("Tom da equipe");
+    await user.clear(tomInput);
+    await user.type(tomInput, "Bb");
+    await user.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(
+      screen.getByText(/Você tem alterações não salvas em .*Hino 021.*\./),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Descartar e mudar de página" }),
+    );
+    expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    expect(saveSpy).not.toHaveBeenCalled();
+
+    // Avança para página 2 e busca por palavra-chave oculta (sem acento) -> reseta para página 1
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    const buscaInput = screen.getByLabelText("Buscar hino");
+    await user.type(buscaInput, "misericordia");
+    expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("1 hino encontrado").length,
+    ).toBeGreaterThanOrEqual(1);
+
+    // Busca sem resultado exibe vazio + botão Limpar busca
+    await user.clear(buscaInput);
+    await user.type(buscaInput, "termo-inexistente-xyz");
+    expect(
+      screen.getByText("Nenhum hino encontrado para sua busca."),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("button", { name: "Limpar busca" })[0]!);
+    expect(buscaInput).toHaveValue("");
+    expect(
+      screen.getAllByText("Mostrando 1–20 de 103 hinos").length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  it("ao remover o último item da página 2, faz clamp automático para a página 1", async () => {
+    const lista21 = criarListaGrande(21);
+    const fetchSpy = vi.spyOn(api, "fetchState");
+    fetchSpy.mockResolvedValueOnce({ ...EMPTY_STATE, hinos: lista21 });
+    fetchSpy.mockResolvedValue({
+      ...EMPTY_STATE,
+      hinos: lista21.slice(0, 20),
+    });
+    vi.spyOn(repertorioApi, "removerHino").mockResolvedValue({ ok: true });
+    const user = userEvent.setup();
+
+    render(
+      <TestAppWrapper>
+        <RepertorioScreen />
+      </TestAppWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByText("Hino 021")).toBeInTheDocument();
+    expect(screen.getByText("Página 2 de 2")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remover" }));
+    const confirmBtn = screen
+      .getAllByRole("button", { name: "Remover" })
+      .find((btn) => btn.closest(".hinos-confirm-row") !== null);
+    await user.click(confirmBtn!);
+
+    await waitFor(() => {
+      expect(screen.getByText("Página 1 de 1")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Hino 001")).toBeInTheDocument();
   });
 
   it("exibe a linha do tempo com encerramento └─ Fim do domingo e estado derivado sem segundo selo", async () => {

@@ -1159,42 +1159,140 @@ button.cannot-active {
   flex-wrap: wrap;
 }
 
-.hinos-list {
-  list-style: none;
+.hinos-search-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hinos-search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.hinos-search-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.hinos-search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.hinos-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.hinos-search-input-wrap input {
+  width: 100%;
+  padding-left: 2.375rem;
+}
+
+.hinos-clear-btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.hinos-count {
   margin: 0;
-  padding: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hinos-empty-search {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 0;
+}
+
+.hinos-empty-search .empty {
+  margin: 0;
+}
+
+.hinos-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hinos-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.hinos-table thead th {
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.hinos-table thead th.hinos-th-acoes {
+  text-align: right;
+}
+
+.hinos-row td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.hinos-col-nome {
+  min-width: 180px;
+}
+
+.hinos-col-ref,
+.hinos-col-equipe {
+  white-space: nowrap;
+}
+
+.hinos-col-uso {
+  font-size: 0.875rem;
+}
+
+.hinos-col-acoes {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hinos-col-acoes .hinos-item-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.hinos-mobile-label {
+  display: none;
+}
+
+.hinos-row-editing td.hinos-edit-cell {
+  padding: 1rem;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--accent);
+}
+
+.hinos-row-confirm td.hinos-confirm-cell {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.hinos-edit-panel {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-}
-
-.hinos-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-surface);
-  padding: 1rem;
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.hinos-item-editing {
-  background: var(--surface-muted);
-  border-color: var(--accent);
-}
-
-.hinos-item-grid {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  gap: 0.75rem 1rem;
-}
-
-.hinos-item-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-width: 0;
 }
 
 .hinos-unsaved-banner {
@@ -1216,7 +1314,7 @@ button.cannot-active {
 }
 
 .hinos-item-title {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text);
 }
@@ -1231,21 +1329,14 @@ button.cannot-active {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.625rem 0.875rem;
   background: var(--danger-soft);
   border: 1px solid var(--danger);
   border-radius: var(--radius-control);
   color: var(--danger);
   font-weight: 500;
-}
-
-.hinos-tones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
 }
 
 .hinos-tone-team {
@@ -1256,14 +1347,6 @@ button.cannot-active {
   color: var(--draft);
   background: var(--draft-soft);
   border-color: var(--draft);
-}
-
-.hinos-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
 }
 
 .hinos-tags {
@@ -1284,6 +1367,10 @@ button.cannot-active {
   padding: 0.125rem 0.625rem;
 }
 
+.hinos-tag-more {
+  font-weight: 600;
+}
+
 .hinos-usage {
   font-size: 0.875rem;
   margin: 0;
@@ -1292,9 +1379,17 @@ button.cannot-active {
 
 .hinos-edit-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
-  margin-top: 0.25rem;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: end;
+  gap: 0.75rem 1rem;
+}
+
+.hinos-edit-form label {
+  min-width: 0;
+}
+
+.hinos-edit-form input {
+  width: 100%;
 }
 
 .hinos-edit-actions {
@@ -1303,6 +1398,32 @@ button.cannot-active {
   justify-content: flex-end;
   gap: 0.5rem;
   flex-wrap: wrap;
+}
+
+.hinos-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.hinos-pagination-summary,
+.hinos-pagination-pages {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hinos-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hinos-page-btn {
+  min-height: 44px;
 }
 
 .hinos-timeline {
@@ -1642,19 +1763,111 @@ button.cannot-active {
   .step-actions button {
     flex: 1;
   }
+}
 
-  .hinos-item-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 767px) {
+  .hinos-table thead {
+    display: none;
   }
 
-  .hinos-item-grid > .hinos-item-actions {
+  .hinos-table,
+  .hinos-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .hinos-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "nome equipe"
+      "ref ref"
+      "tags tags"
+      "uso uso"
+      "acoes acoes";
+    gap: 0.375rem 0.75rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hinos-row td {
+    display: block;
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+
+  .hinos-col-nome {
+    grid-area: nome;
+    min-width: 0;
+    align-self: center;
+  }
+
+  .hinos-col-equipe {
+    grid-area: equipe;
+    align-self: center;
+    justify-self: end;
+  }
+
+  .hinos-col-ref {
+    grid-area: ref;
+    font-size: 0.9375rem;
+  }
+
+  .hinos-col-tags {
+    grid-area: tags;
+  }
+
+  .hinos-col-uso {
+    grid-area: uso;
+  }
+
+  .hinos-col-acoes {
+    grid-area: acoes;
+    margin-top: 0.375rem;
+    white-space: normal;
+  }
+
+  .hinos-col-acoes .hinos-item-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
   }
 
-  .hinos-item-grid > .hinos-item-actions button {
+  .hinos-col-acoes .hinos-item-actions button {
     min-height: 44px;
     width: 100%;
+  }
+
+  .hinos-mobile-label {
+    display: inline;
+  }
+
+  .hinos-empty-dash {
+    display: none;
+  }
+
+  .hinos-row-editing,
+  .hinos-row-confirm {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .hinos-row-editing td.hinos-edit-cell {
+    padding: 0.875rem;
+  }
+
+  .hinos-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .hinos-pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hinos-pagination-controls {
+    justify-content: space-between;
   }
 }
