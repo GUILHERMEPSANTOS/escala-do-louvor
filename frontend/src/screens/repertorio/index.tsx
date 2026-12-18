@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useBuscas } from "@/shared/hooks/useBuscas";
 import { fetchState } from "@/shared/lib/api";
 import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
-import { useRepertorioActions } from "./hooks/useRepertorioActions";
 import { LinhaTempoUso } from "./linha-tempo-uso";
 import { ListaRepertorio } from "./lista-repertorio";
 import type { VisaoHinos } from "./tipos";
@@ -14,7 +13,6 @@ export function RepertorioScreen() {
     queryKey: APP_STATE_QUERY_KEY,
     queryFn: fetchState,
   });
-  const { busy, salvar, criar, remover } = useRepertorioActions();
   const [visao, setVisao] = useState<VisaoHinos>("repertorio");
   const [edicaoSuja, setEdicaoSuja] = useState<string | null>(null);
   const [visaoPendente, setVisaoPendente] = useState<VisaoHinos | null>(null);
@@ -37,16 +35,6 @@ export function RepertorioScreen() {
     setVisao(visaoPendente);
     setVisaoPendente(null);
     setEdicaoSuja(null);
-  };
-
-  const criarPorTitulo = async (titulo: string): Promise<void> => {
-    await criar({
-      titulo,
-      tomMusical: "",
-      tomReferencia: "",
-      letra: "",
-      palavrasChave: [],
-    });
   };
 
   return (
@@ -107,18 +95,7 @@ export function RepertorioScreen() {
       )}
 
       {visao === "repertorio" ? (
-        <ListaRepertorio
-          hinos={hinos}
-          busy={busy}
-          onEdicaoSujaChange={setEdicaoSuja}
-          onSalvar={async (hino) => {
-            await salvar(hino);
-          }}
-          onCriar={criarPorTitulo}
-          onRemover={async (id) => {
-            await remover(id);
-          }}
-        />
+        <ListaRepertorio hinos={hinos} onEdicaoSujaChange={setEdicaoSuja} />
       ) : (
         <LinhaTempoUso escalas={escalas} hinos={hinos} />
       )}

@@ -1,101 +1,33 @@
 "use client";
 
-import { useState } from "react";
 import { Plus } from "lucide-react";
-import type { Hymn } from "@/shared/types/types";
 import { BarraBuscaRepertorio } from "../barra-busca-repertorio";
 import { FormularioNovoHino } from "../formulario-novo-hino";
+import {
+  RepertorioListaProvider,
+  useRepertorioLista,
+} from "../hooks/useRepertorioLista";
 import { ItemHino } from "../item-hino";
 import { PaginacaoRepertorio } from "../paginacao-repertorio";
 import type { ListaRepertorioProps } from "../tipos";
-import {
-  filtrarHinos,
-  formatarResumoContagem,
-  ordenarHinos,
-  paginarHinos,
-} from "../utilidades";
 
-export function ListaRepertorio({
-  hinos,
-  busy,
-  onEdicaoSujaChange,
-  onSalvar,
-  onCriar,
-  onRemover,
-}: ListaRepertorioProps) {
-  const [adicionando, setAdicionando] = useState(false);
-  const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [removendoId, setRemovendoId] = useState<number | null>(null);
-  const [busca, setBusca] = useState("");
-  const [pagina, setPagina] = useState(1);
-  const [edicaoSujaTitulo, setEdicaoSujaTitulo] = useState<string | null>(null);
-  const [paginaPendente, setPaginaPendente] = useState<number | null>(null);
-
-  const hinosOrdenados = ordenarHinos(hinos);
-  const hinosFiltrados = filtrarHinos(hinosOrdenados, busca);
-  const paginacao = paginarHinos(hinosFiltrados, pagina);
-  const temBusca = busca.trim() !== "";
-  const resumoContagem = formatarResumoContagem(
+function ListaRepertorioConteudo({ totalHinos }: { totalHinos: number }) {
+  const {
+    busy,
+    adicionando,
+    busca,
+    edicaoSujaTitulo,
+    paginaPendente,
+    hinosFiltrados,
     paginacao,
-    hinos.length,
-    temBusca,
-  );
-
-  const atualizarEdicaoSuja = (titulo: string | null): void => {
-    setEdicaoSujaTitulo(titulo);
-    onEdicaoSujaChange(titulo);
-    if (titulo === null) {
-      setPaginaPendente(null);
-    }
-  };
-
-  const handleBuscaChange = (valor: string): void => {
-    setBusca(valor);
-    setPagina(1);
-    setPaginaPendente(null);
-  };
-
-  const limparBusca = (): void => {
-    setBusca("");
-    setPagina(1);
-    setPaginaPendente(null);
-  };
-
-  const solicitarMudancaPagina = (proximaPagina: number): void => {
-    if (proximaPagina === paginacao.paginaAtual) return;
-    if (edicaoSujaTitulo !== null) {
-      setPaginaPendente(proximaPagina);
-      return;
-    }
-    setEditandoId(null);
-    setRemovendoId(null);
-    setPaginaPendente(null);
-    setPagina(proximaPagina);
-  };
-
-  const descartarEMudarPagina = (): void => {
-    if (paginaPendente === null) return;
-    setPagina(paginaPendente);
-    setPaginaPendente(null);
-    setEditandoId(null);
-    atualizarEdicaoSuja(null);
-  };
-
-  const handleAdicionar = async (titulo: string): Promise<void> => {
-    await onCriar(titulo);
-    setAdicionando(false);
-  };
-
-  const handleSalvar = async (hinoAtualizado: Hymn): Promise<void> => {
-    await onSalvar(hinoAtualizado);
-    setEditandoId(null);
-    atualizarEdicaoSuja(null);
-  };
-
-  const handleConfirmarRemocao = async (id: number): Promise<void> => {
-    await onRemover(id);
-    setRemovendoId(null);
-  };
+    resumoContagem,
+    abrirAdicionar,
+    alterarBusca,
+    limparBusca,
+    solicitarMudancaPagina,
+    cancelarMudancaPagina,
+    descartarEMudarPagina,
+  } = useRepertorioLista();
 
   return (
     <div className="hinos-repertorio">
@@ -105,30 +37,19 @@ export function ListaRepertorio({
             type="button"
             className="primary"
             disabled={busy}
-            onClick={() => {
-              setEditandoId(null);
-              setRemovendoId(null);
-              atualizarEdicaoSuja(null);
-              setAdicionando(true);
-            }}
+            onClick={abrirAdicionar}
           >
             <Plus size={18} aria-hidden /> Adicionar hino
           </button>
         )}
       </div>
 
-      {adicionando && (
-        <FormularioNovoHino
-          busy={busy}
-          onAdicionar={handleAdicionar}
-          onCancelar={() => setAdicionando(false)}
-        />
-      )}
+      {adicionando && <FormularioNovoHino />}
 
-      {hinos.length > 0 && (
+      {totalHinos > 0 && (
         <BarraBuscaRepertorio
           busca={busca}
-          onBuscaChange={handleBuscaChange}
+          onBuscaChange={alterarBusca}
           onLimpar={limparBusca}
           resumoContagem={resumoContagem}
         />
@@ -140,7 +61,7 @@ export function ListaRepertorio({
             Você tem alterações não salvas em &ldquo;{edicaoSujaTitulo}&rdquo;.
           </p>
           <div className="hinos-item-actions">
-            <button type="button" onClick={() => setPaginaPendente(null)}>
+            <button type="button" onClick={cancelarMudancaPagina}>
               Continuar editando
             </button>
             <button
@@ -154,7 +75,7 @@ export function ListaRepertorio({
         </div>
       )}
 
-      {hinos.length === 0 ? (
+      {totalHinos === 0 ? (
         <p className="empty">Nenhum hino cadastrado ainda.</p>
       ) : hinosFiltrados.length === 0 ? (
         <div className="hinos-empty-search">
@@ -181,35 +102,7 @@ export function ListaRepertorio({
               </thead>
               <tbody>
                 {paginacao.itens.map((hino) => (
-                  <ItemHino
-                    key={hino.id}
-                    hino={hino}
-                    busy={busy}
-                    editando={editandoId === hino.id}
-                    confirmandoRemocao={removendoId === hino.id}
-                    onIniciarEdicao={() => {
-                      setAdicionando(false);
-                      setRemovendoId(null);
-                      setPaginaPendente(null);
-                      setEditandoId(hino.id);
-                    }}
-                    onCancelarEdicao={() => {
-                      setEditandoId(null);
-                      atualizarEdicaoSuja(null);
-                    }}
-                    onAlteracaoSuja={(suja) => {
-                      atualizarEdicaoSuja(suja ? hino.titulo : null);
-                    }}
-                    onSalvar={handleSalvar}
-                    onIniciarRemocao={() => {
-                      setAdicionando(false);
-                      setEditandoId(null);
-                      atualizarEdicaoSuja(null);
-                      setRemovendoId(hino.id);
-                    }}
-                    onCancelarRemocao={() => setRemovendoId(null)}
-                    onConfirmarRemocao={() => handleConfirmarRemocao(hino.id)}
-                  />
+                  <ItemHino key={hino.id} hino={hino} />
                 ))}
               </tbody>
             </table>
@@ -229,5 +122,19 @@ export function ListaRepertorio({
         </>
       )}
     </div>
+  );
+}
+
+export function ListaRepertorio({
+  hinos,
+  onEdicaoSujaChange,
+}: ListaRepertorioProps) {
+  return (
+    <RepertorioListaProvider
+      hinos={hinos}
+      onEdicaoSujaChange={onEdicaoSujaChange}
+    >
+      <ListaRepertorioConteudo totalHinos={hinos.length} />
+    </RepertorioListaProvider>
   );
 }

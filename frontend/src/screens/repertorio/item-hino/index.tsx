@@ -1,42 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import type { ItemHinoProps, RascunhoHino } from "../tipos";
-import {
-  formatarUsoHino,
-  MAX_CHIPS_VISIVEIS,
-  rascunhoAlterado,
-} from "../utilidades";
+import { useRepertorioLista } from "../hooks/useRepertorioLista";
+import type { ItemHinoProps } from "../tipos";
+import { formatarUsoHino, MAX_CHIPS_VISIVEIS } from "../utilidades";
+import { ItemHinoEdicao } from "./ItemHinoEdicao";
+import { ItemHinoRemocao } from "./ItemHinoRemocao";
 
-export function ItemHino({
-  hino,
-  busy,
-  editando,
-  confirmandoRemocao,
-  onIniciarEdicao,
-  onCancelarEdicao,
-  onAlteracaoSuja,
-  onSalvar,
-  onIniciarRemocao,
-  onCancelarRemocao,
-  onConfirmarRemocao,
-}: ItemHinoProps) {
-  const [rascunho, setRascunho] = useState<RascunhoHino>({
-    tomMusical: hino.tomMusical,
-    palavrasChave: hino.palavrasChave.join(", "),
-  });
+export function ItemHino({ hino }: ItemHinoProps) {
+  const {
+    busy,
+    editandoId,
+    removendoId,
+    iniciarEdicao,
+    cancelarEdicao: cancelarEdicaoLista,
+    marcarEdicaoSuja,
+    iniciarRemocao,
+    cancelarRemocao: cancelarRemocaoLista,
+  } = useRepertorioLista();
 
-  const tomInputRef = useRef<HTMLInputElement | null>(null);
+  const editando = editandoId === hino.id;
+  const confirmandoRemocao = removendoId === hino.id;
+
   const editarBtnRef = useRef<HTMLButtonElement | null>(null);
   const removerBtnRef = useRef<HTMLButtonElement | null>(null);
   const focoRetornoRef = useRef<"editar" | "remover" | null>(null);
-
-  useEffect(() => {
-    if (editando) {
-      tomInputRef.current?.focus();
-    }
-  }, [editando]);
 
   useEffect(() => {
     if (editando || confirmandoRemocao) return;
@@ -50,147 +39,34 @@ export function ItemHino({
   }, [editando, confirmandoRemocao]);
 
   const abrirEdicao = (): void => {
-    const inicial: RascunhoHino = {
-      tomMusical: hino.tomMusical,
-      palavrasChave: hino.palavrasChave.join(", "),
-    };
-    setRascunho(inicial);
-    onAlteracaoSuja(false);
-    onIniciarEdicao();
-  };
-
-  const atualizarRascunho = (proximo: RascunhoHino): void => {
-    setRascunho(proximo);
-    onAlteracaoSuja(rascunhoAlterado(hino, proximo));
+    marcarEdicaoSuja(null);
+    iniciarEdicao(hino.id);
   };
 
   const cancelarEdicao = (): void => {
     focoRetornoRef.current = "editar";
-    onAlteracaoSuja(false);
-    onCancelarEdicao();
+    cancelarEdicaoLista();
   };
 
   const cancelarRemocao = (): void => {
     focoRetornoRef.current = "remover";
-    onCancelarRemocao();
-  };
-
-  const salvarEdicao = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    event.preventDefault();
-    if (busy) return;
-    try {
-      focoRetornoRef.current = "editar";
-      await onSalvar({
-        ...hino,
-        tomMusical: rascunho.tomMusical.trim(),
-        palavrasChave: rascunho.palavrasChave
-          .split(",")
-          .map((word) => word.trim())
-          .filter(Boolean),
-      });
-      onAlteracaoSuja(false);
-    } catch {
-      focoRetornoRef.current = null;
-      // Erro já exibido via onErrorMessage em useModificacoes
-    }
-  };
-
-  const confirmarRemocao = async (): Promise<void> => {
-    if (busy) return;
-    try {
-      await onConfirmarRemocao();
-    } catch {
-      // Erro já exibido via onErrorMessage em useModificacoes
-    }
+    cancelarRemocaoLista();
   };
 
   if (editando) {
     return (
-      <tr className="hinos-row hinos-row-editing">
-        <td colSpan={6} className="hinos-edit-cell">
-          <div className="hinos-edit-panel">
-            <strong className="hinos-item-title">{hino.titulo}</strong>
-            <form
-              className="hinos-edit-form"
-              onSubmit={(event) => {
-                void salvarEdicao(event);
-              }}
-            >
-              <label htmlFor={`tom-equipe-${hino.id}`}>
-                Tom da equipe
-                <input
-                  ref={tomInputRef}
-                  id={`tom-equipe-${hino.id}`}
-                  type="text"
-                  value={rascunho.tomMusical}
-                  placeholder="a definir"
-                  disabled={busy}
-                  onChange={(event) =>
-                    atualizarRascunho({
-                      ...rascunho,
-                      tomMusical: event.target.value,
-                    })
-                  }
-                />
-              </label>
-
-              <label htmlFor={`palavras-chave-${hino.id}`}>
-                Palavras-chave (por vírgula)
-                <input
-                  id={`palavras-chave-${hino.id}`}
-                  type="text"
-                  value={rascunho.palavrasChave}
-                  placeholder="Ex.: poder, exaltação"
-                  disabled={busy}
-                  onChange={(event) =>
-                    atualizarRascunho({
-                      ...rascunho,
-                      palavrasChave: event.target.value,
-                    })
-                  }
-                />
-              </label>
-
-              <div className="hinos-edit-actions">
-                <button type="button" disabled={busy} onClick={cancelarEdicao}>
-                  Cancelar
-                </button>
-                <button type="submit" className="primary" disabled={busy}>
-                  Salvar
-                </button>
-              </div>
-            </form>
-          </div>
-        </td>
-      </tr>
+      <ItemHinoEdicao
+        hino={hino}
+        onCancelar={cancelarEdicao}
+        onSalvo={() => {
+          focoRetornoRef.current = "editar";
+        }}
+      />
     );
   }
 
   if (confirmandoRemocao) {
-    return (
-      <tr className="hinos-row hinos-row-confirm">
-        <td colSpan={6} className="hinos-confirm-cell">
-          <div className="hinos-confirm-row" role="alert">
-            <span>Remover &ldquo;{hino.titulo}&rdquo;?</span>
-            <div className="hinos-item-actions">
-              <button type="button" disabled={busy} onClick={cancelarRemocao}>
-                Manter hino
-              </button>
-              <button
-                type="button"
-                className="danger"
-                disabled={busy}
-                onClick={() => void confirmarRemocao()}
-              >
-                Remover
-              </button>
-            </div>
-          </div>
-        </td>
-      </tr>
-    );
+    return <ItemHinoRemocao hino={hino} onCancelar={cancelarRemocao} />;
   }
 
   const tomReferencia =
@@ -256,19 +132,24 @@ export function ItemHino({
           <button
             ref={editarBtnRef}
             type="button"
+            className="hinos-icon-btn"
+            aria-label="Editar"
+            title={`Editar "${hino.titulo}"`}
             disabled={busy}
             onClick={abrirEdicao}
           >
-            <Pencil size={16} aria-hidden /> Editar
+            <Pencil size={18} aria-hidden />
           </button>
           <button
             ref={removerBtnRef}
             type="button"
-            className="danger"
+            className="danger hinos-icon-btn"
+            aria-label="Remover"
+            title={`Remover "${hino.titulo}"`}
             disabled={busy}
-            onClick={onIniciarRemocao}
+            onClick={() => iniciarRemocao(hino.id)}
           >
-            <Trash2 size={16} aria-hidden /> Remover
+            <Trash2 size={18} aria-hidden />
           </button>
         </div>
       </td>

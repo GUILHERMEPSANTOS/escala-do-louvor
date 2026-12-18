@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Mic, Send } from "lucide-react";
 import { obterReconhecimentoVoz } from "../utilidades";
+import { entradaChatEsquema, type EntradaChatFormValues } from "./esquemas";
 
 interface EntradaChatProps {
   carregando: boolean;
@@ -10,16 +13,17 @@ interface EntradaChatProps {
 }
 
 export function EntradaChat({ carregando, onEnviar }: EntradaChatProps) {
-  const [pergunta, setPergunta] = useState("");
+  const { register, handleSubmit, reset } = useForm<EntradaChatFormValues>({
+    resolver: zodResolver(entradaChatEsquema),
+    defaultValues: { pergunta: "" },
+  });
   const [voiceError, setVoiceError] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const trimmed = pergunta.trim();
-    if (trimmed === "" || carregando) return;
+  const onSubmit = (values: EntradaChatFormValues): void => {
+    if (carregando) return;
     setVoiceError("");
-    setPergunta("");
-    onEnviar(trimmed);
+    reset();
+    onEnviar(values.pergunta);
   };
 
   const startVoice = (): void => {
@@ -37,7 +41,7 @@ export function EntradaChat({ carregando, onEnviar }: EntradaChatProps) {
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript.trim();
       if (transcript === "") return;
-      setPergunta("");
+      reset();
       onEnviar(transcript);
     };
     recognition.onerror = () => {
@@ -48,18 +52,22 @@ export function EntradaChat({ carregando, onEnviar }: EntradaChatProps) {
 
   return (
     <div>
-      <form className="ask-row" onSubmit={handleSubmit}>
+      <form
+        className="ask-row"
+        onSubmit={(event) => {
+          void handleSubmit(onSubmit)(event);
+        }}
+      >
         <label htmlFor="chat-pergunta" className="sr-only">
           Sua pergunta para o assistente
         </label>
         <input
           id="chat-pergunta"
           type="text"
-          value={pergunta}
           placeholder="Ex.: por que este domingo tem esses hinos?"
           aria-label="Sua pergunta para o assistente"
           disabled={carregando}
-          onChange={(event) => setPergunta(event.target.value)}
+          {...register("pergunta")}
         />
         <button
           type="button"

@@ -42,7 +42,8 @@ frontend/src/
 
 ### Regras de Fronteira (Boundaries)
 - **`src/app/` é fino e usa rotas por pasta**: cada `page.tsx` é um Server Component mínimo que apenas renderiza a tela de `src/screens/<tela>` **sem passar props**.
-- **Zero prop drilling**: telas (`*Screen`) não devem receber props de estado/callbacks; consomem `useApp()` / hooks diretamente. Quebre telas grandes em subcomponentes pequenos.
+- **Zero prop drilling e sem excesso de props**: telas (`*Screen`) não devem receber props de estado/callbacks; consomem `useApp()` / hooks diretamente. Da mesma forma, evite excesso de props em subcomponentes — quando um subcomponente acumular muitos estados e callbacks do pai, extraia um hook customizado ou contexto local da tela (ex.: `screens/<tela>/hooks/useRepertorioLista.tsx`). Quebre telas grandes em subcomponentes pequenos.
+- **Formulários com React Hook Form + Zod (`esquema.ts`)**: todo formulário do frontend deve usar `react-hook-form` para gerenciamento de estado e envio, com schemas de validação em `zod` centralizados em um arquivo `esquema.ts` na pasta do componente ou da tela.
 - **Subcomponentes em pasta própria com `index.tsx` (1 componente por arquivo)**: não crie subpasta `components/` dentro das telas; coloque cada subcomponente em `<tela>/<nome-do-componente>/index.tsx` (ex.: `dashboard/painel-assistente/index.tsx`). Constantes locais vão em `constantes.ts`, tipos locais em `tipos.ts` e funções auxiliares locais em `utilidades.ts` dentro da pasta do próprio componente.
 - **Camada `api/` por tela com React Query**: quando a tela fizer chamadas HTTP, organize em `screens/<tela>/api/` com `buscas.ts`, `modificacoes.ts` e `tipos.ts`, utilizando **TanStack React Query (`@tanstack/react-query`)** para buscas (`useQuery`), cache e invalidação — nunca `useEffect` manual para fetch.
 - **Isolamento entre telas**: uma tela **não** deve importar arquivos internos de outra tela. Se algo precisa ser compartilhado entre telas, mova para `src/shared/`.
@@ -88,6 +89,7 @@ frontend/src/
 - **HTML semântico primeiro**: use `<main>`, `<nav>`, `<header>`, `<section>`, `<button>`, `<a href>`, `<label htmlFor>` em vez de `<div>` clicável.
 - **Navegação por teclado**: todos os elementos interativos devem ser alcançáveis via `Tab`, acionáveis via `Enter`/`Space` e ter estado `:focus-visible` claro.
 - **Contraste e toque**: contraste mínimo WCAG AA (`≥ 4.5:1` para texto normal, `≥ 3:1` para texto grande/componentes) e alvos de toque `≥ 44x44px`.
+- **Botões de ação somente com ícones**: em tabelas e listas (ex.: Editar e Remover), use apenas ícones nos botões de ação, sempre acompanhados de `aria-label`, `title` descritivo, `aria-hidden` no SVG e área de toque acessível (`≥ 40x40px` desktop / `≥ 44x44px` mobile).
 - **Acessibilidade em formulários**: todo input deve ter `<label>` associado, mensagens de erro vinculadas (`aria-describedby` / `aria-invalid`) e feedback claro.
 - **Tokens centralizados**: cores, espaçamentos, raios e tipografia devem vir de tokens CSS — evite valores mágicos espalhados.
 
@@ -147,4 +149,16 @@ Antes de considerar qualquer tarefa concluída, o agente deve:
   - `Escalas/`
   - `Voluntarios/`
   - `Assistente/`
+
+---
+
+## 11. Mudanças estruturais devem ser registradas aqui
+
+- Toda mudança estrutural (nova pasta, camada, hook compartilhado, biblioteca nova, padrão de formulário/validação ou mudança de contrato entre telas) deve ser registrada neste arquivo na mesma entrega, antes do PR ser considerado concluído.
+- O registro deve dizer o que mudou, onde fica no código e qual regra os próximos agentes devem seguir. Nada de deixar a decisão só no chat ou no PR.
+- Mudanças estruturais já registradas:
+  - **Formulários no frontend com React Hook Form**: estado e envio de formulário via `react-hook-form`, sem estado manual campo a campo.
+  - **Validação com Zod em `esquema.ts`**: regra definida em 18/12/2026 — todo schema de validação do frontend fica num arquivo `esquema.ts` na pasta do componente ou da tela (ver item 1). Implementação nos formulários ainda pendente.
+  - **Botões de ação somente com ícone**: Editar/Remover em listas usam só ícone, com `aria-label`, `title`, `aria-hidden` no SVG e área de toque acessível (ver item 5).
+  - **Menos props, mais hooks**: subcomponente com excesso de props/estado deve consumir hook customizado ou contexto local da tela (ex.: `screens/repertorio/hooks/useRepertorioLista.tsx`), em vez de repassar dezenas de callbacks (ver item 1).
 

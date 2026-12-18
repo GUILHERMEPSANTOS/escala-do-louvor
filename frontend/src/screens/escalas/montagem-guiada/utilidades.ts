@@ -10,3 +10,8 @@ export function nextSundayIso(): string {
 export function brDate(iso: string): string {
   return iso.split("-").reverse().join("/");
 }
+
+export function currentMonthIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}

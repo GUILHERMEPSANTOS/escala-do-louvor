@@ -1,24 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import type { FormularioNovoHinoProps } from "../tipos";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRepertorioLista } from "../hooks/useRepertorioLista";
+import { novoHinoEsquema, type NovoHinoFormValues } from "./esquemas";
 
-export function FormularioNovoHino({
-  busy,
-  onAdicionar,
-  onCancelar,
-}: FormularioNovoHinoProps) {
-  const [titulo, setTitulo] = useState("");
+export function FormularioNovoHino() {
+  const { busy, adicionarHino, fecharAdicionar } = useRepertorioLista();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<NovoHinoFormValues>({
+    resolver: zodResolver(novoHinoEsquema),
+    defaultValues: { titulo: "" },
+  });
 
-  const handleSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    event.preventDefault();
-    const trimmed = titulo.trim();
-    if (trimmed === "" || busy) return;
+  const titulo = watch("titulo");
+
+  const onSubmit = async (values: NovoHinoFormValues): Promise<void> => {
+    if (busy) return;
     try {
-      await onAdicionar(trimmed);
-      setTitulo("");
+      await adicionarHino(values.titulo);
+      reset();
     } catch {
       // Erro já exibido via onErrorMessage em useModificacoes
     }
@@ -28,7 +34,7 @@ export function FormularioNovoHino({
     <form
       className="hinos-add-form"
       onSubmit={(event) => {
-        void handleSubmit(event);
+        void handleSubmit(onSubmit)(event);
       }}
     >
       <label className="hinos-add-field" htmlFor="novo-hino-nome">
@@ -36,15 +42,20 @@ export function FormularioNovoHino({
         <input
           id="novo-hino-nome"
           type="text"
-          value={titulo}
           placeholder="Ex.: Grande é o Senhor"
           disabled={busy}
           autoFocus
-          onChange={(event) => setTitulo(event.target.value)}
+          aria-invalid={errors.titulo ? "true" : undefined}
+          {...register("titulo")}
         />
+        {errors.titulo && (
+          <span className="muted" role="alert">
+            {errors.titulo.message}
+          </span>
+        )}
       </label>
       <div className="hinos-add-actions">
-        <button type="button" disabled={busy} onClick={onCancelar}>
+        <button type="button" disabled={busy} onClick={fecharAdicionar}>
           Cancelar
         </button>
         <button

@@ -2,15 +2,23 @@
 
 import { useState } from "react";
 import { Info, MessageCircle } from "lucide-react";
-import { INSTRUMENTS, type Hymn, type SundayPlan } from "@/shared/types/types";
-import { formatDate, hymnKeyLabel, musicianName, planSummary } from "@/shared/lib/format";
+import { INSTRUMENTS, type Hymn } from "@/shared/types/types";
+import {
+  formatDate,
+  hymnKeyLabel,
+  musicianName,
+  planSummary,
+} from "@/shared/lib/format";
 import { explicarEscala } from "../api/buscas";
 import { useBuscas } from "@/shared/hooks/useBuscas";
 import { fetchState } from "@/shared/lib/api";
 import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useEscalasActions } from "../hooks/useEscalasActions";
+import type { AjusteDomingoFormValues } from "./esquemas";
+import type { DetalheDomingoProps } from "./tipos";
+import { FormularioAjusteDomingo } from "./FormularioAjusteDomingo";
 
-export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
+export function DetalheDomingo({ plano }: DetalheDomingoProps) {
   const { loadState } = useBuscas({
     queryKey: APP_STATE_QUERY_KEY,
     queryFn: fetchState,
@@ -19,16 +27,6 @@ export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [whyLines, setWhyLines] = useState<string[] | null>(null);
-  const [firstHymn, setFirstHymn] = useState<number>(plano.hinosIds[0]);
-  const [secondHymn, setSecondHymn] = useState<number>(plano.hinosIds[1]);
-  const [alocacoes, setAlocacoes] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      INSTRUMENTS.map((instrumento) => [
-        instrumento,
-        String(plano.alocacoes[instrumento] ?? ""),
-      ]),
-    ),
-  );
 
   if (loadState.status !== "success") return null;
   const { hinos, musicos } = loadState.data;
@@ -41,24 +39,34 @@ export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
     setCopied(true);
   };
 
-  const saveAdjustments = async (): Promise<void> => {
+  const saveAdjustments = async (
+    values: AjusteDomingoFormValues,
+  ): Promise<void> => {
     const nextAssignments: Record<string, number> = {};
     for (const instrumento of INSTRUMENTS) {
-      const value = alocacoes[instrumento] ?? "";
+      const value = values.alocacoes[instrumento] ?? "";
       if (value !== "") nextAssignments[instrumento] = Number(value);
     }
-    await atualizar(plano.date, {
-      hinosIds: [firstHymn, secondHymn],
-      alocacoes: nextAssignments,
-    });
-    setEditing(false);
+    try {
+      await atualizar(plano.date, {
+        hinosIds: [Number(values.firstHymn), Number(values.secondHymn)],
+        alocacoes: nextAssignments,
+      });
+      setEditing(false);
+    } catch {
+      // Erro já exibido via onErrorMessage em useModificacoes
+    }
   };
 
   return (
     <section className="card detail" aria-labelledby="detalhe-titulo">
       <div className="detail-header">
         <h2 id="detalhe-titulo">Domingo {formatDate(plano.date)}</h2>
-        <span className={plano.status === "confirmed" ? "badge confirmed" : "badge draft"}>
+        <span
+          className={
+            plano.status === "confirmed" ? "badge confirmed" : "badge draft"
+          }
+        >
           {plano.status === "confirmed" ? "Confirmada" : "Rascunho"}
         </span>
       </div>
@@ -114,7 +122,10 @@ export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
         >
           <Info size={18} aria-hidden /> Por que esta escala?
         </button>
-        <button type="button" onClick={() => setEditing((value) => !value)}>
+        <button
+          type="button"
+          onClick={() => setEditing((value) => !value)}
+        >
           {editing ? "Fechar ajustes" : "Ajustar"}
         </button>
       </div>
@@ -131,66 +142,13 @@ export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
       )}
 
       {editing && (
-        <form
-          className="adjust-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void saveAdjustments();
-          }}
-        >
-          <label>
-            Hino 1
-            <select
-              value={firstHymn}
-              onChange={(event) => setFirstHymn(Number(event.target.value))}
-            >
-              {hinos.map((hymn) => (
-                <option key={hymn.id} value={hymn.id}>
-                  {hymn.titulo}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Hino 2
-            <select
-              value={secondHymn}
-              onChange={(event) => setSecondHymn(Number(event.target.value))}
-            >
-              {hinos.map((hymn) => (
-                <option key={hymn.id} value={hymn.id}>
-                  {hymn.titulo}
-                </option>
-              ))}
-            </select>
-          </label>
-          {INSTRUMENTS.map((instrumento) => (
-            <label key={instrumento}>
-              {instrumento}
-              <select
-                value={alocacoes[instrumento] ?? ""}
-                onChange={(event) =>
-                  setAlocacoes((current) => ({
-                    ...current,
-                    [instrumento]: event.target.value,
-                  }))
-                }
-              >
-                <option value="">— ninguém —</option>
-                {musicos
-                  .filter((musician) => musician.instrumentos.includes(instrumento))
-                  .map((musician) => (
-                    <option key={musician.id} value={musician.id}>
-                      {musician.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          ))}
-          <button type="submit" className="primary" disabled={busy}>
-            Salvar ajustes
-          </button>
-        </form>
+        <FormularioAjusteDomingo
+          plano={plano}
+          hinos={hinos}
+          musicos={musicos}
+          busy={busy}
+          onSalvar={saveAdjustments}
+        />
       )}
     </section>
   );

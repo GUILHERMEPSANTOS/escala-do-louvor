@@ -59,31 +59,11 @@ export interface PaginacaoRepertorioProps {
 
 export interface ItemHinoProps {
   hino: Hymn;
-  busy: boolean;
-  editando: boolean;
-  confirmandoRemocao: boolean;
-  onIniciarEdicao: () => void;
-  onCancelarEdicao: () => void;
-  onAlteracaoSuja: (suja: boolean) => void;
-  onSalvar: (hinoAtualizado: Hymn) => Promise<void>;
-  onIniciarRemocao: () => void;
-  onCancelarRemocao: () => void;
-  onConfirmarRemocao: () => Promise<void>;
-}
-
-export interface FormularioNovoHinoProps {
-  busy: boolean;
-  onAdicionar: (titulo: string) => Promise<void>;
-  onCancelar: () => void;
 }
 
 export interface ListaRepertorioProps {
   hinos: readonly Hymn[];
-  busy: boolean;
   onEdicaoSujaChange: (tituloHino: string | null) => void;
-  onSalvar: (hino: Hymn) => Promise<void>;
-  onCriar: (titulo: string) => Promise<void>;
-  onRemover: (id: number) => Promise<void>;
 }
 
 export interface GrupoDomingoProps {
@@ -93,4 +73,49 @@ export interface GrupoDomingoProps {
 export interface LinhaTempoUsoProps {
   escalas: readonly SundayPlan[];
   hinos: readonly Hymn[];
+}
+
+export type ModoListaRepertorio =
+  | { tipo: "idle" }
+  | { tipo: "adicionando" }
+  | {
+      tipo: "editando";
+      hinoId: number;
+      edicaoSujaTitulo: string | null;
+      paginaPendente: number | null;
+    }
+  | { tipo: "removendo"; hinoId: number };
+
+export interface RepertorioListaContextValue {
+  busy: boolean;
+  adicionando: boolean;
+  editandoId: number | null;
+  removendoId: number | null;
+  busca: string;
+  edicaoSujaTitulo: string | null;
+  paginaPendente: number | null;
+  hinosFiltrados: readonly Hymn[];
+  paginacao: PaginaHinos;
+  resumoContagem: string;
+  abrirAdicionar: () => void;
+  fecharAdicionar: () => void;
+  adicionarHino: (titulo: string) => Promise<void>;
+  iniciarEdicao: (hinoId: number) => void;
+  cancelarEdicao: () => void;
+  marcarEdicaoSuja: (tituloHino: string | null) => void;
+  salvarHino: (hinoAtualizado: Hymn) => Promise<void>;
+  iniciarRemocao: (hinoId: number) => void;
+  cancelarRemocao: () => void;
+  confirmarRemocao: (hinoId: number) => Promise<void>;
+  alterarBusca: (valor: string) => void;
+  limparBusca: () => void;
+  solicitarMudancaPagina: (proximaPagina: number) => void;
+  cancelarMudancaPagina: () => void;
+  descartarEMudarPagina: () => void;
+}
+
+export interface RepertorioListaProviderProps {
+  hinos: readonly Hymn[];
+  onEdicaoSujaChange: (tituloHino: string | null) => void;
+  children: React.ReactNode;
 }

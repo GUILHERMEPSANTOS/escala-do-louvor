@@ -1,18 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Undo2, X } from "lucide-react";
 import {
   INSTRUMENTS,
   type Instrument,
   type ResponseStatus,
 } from "@/shared/types/types";
-import { formatDate, hymnKeyLabel, hymnTitle } from "@/shared/lib/format";
 import { useBuscas } from "@/shared/hooks/useBuscas";
 import { fetchState } from "@/shared/lib/api";
 import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useMinhaEscalaActions } from "./hooks/useMinhaEscalaActions";
 import type { SuggestionState } from "./tipos";
+import { CartaoMeuDomingo } from "./cartao-meu-domingo";
 
 export function MinhaEscalaScreen() {
   const { loadState } = useBuscas({
@@ -23,19 +22,15 @@ export function MinhaEscalaScreen() {
   const [musicoId, setMusicoId] = useState<number | null>(null);
   const [sugestao, setSugestao] = useState<SuggestionState | null>(null);
 
-  const escalas = loadState.status === "success" ? loadState.data.escalas : [];
-  const hinos = loadState.status === "success" ? loadState.data.hinos : [];
-  const musicos = loadState.status === "success" ? loadState.data.musicos : [];
-  const respostas = loadState.status === "success" ? loadState.data.respostas : [];
-
   const myPlans = useMemo(() => {
-    if (musicoId === null) return [];
-    return escalas
+    if (loadState.status !== "success" || musicoId === null) return [];
+    return loadState.data.escalas
       .filter((plan) => Object.values(plan.alocacoes).includes(musicoId))
       .sort((a, b) => a.date.localeCompare(b.date));
-  }, [escalas, musicoId]);
+  }, [loadState, musicoId]);
 
   if (loadState.status !== "success") return null;
+  const { hinos, musicos, respostas } = loadState.data;
 
   const responseOf = (
     date: string,
@@ -70,7 +65,9 @@ export function MinhaEscalaScreen() {
           <button
             key={musician.id}
             type="button"
-            className={musicoId === musician.id ? "name-button active" : "name-button"}
+            className={
+              musicoId === musician.id ? "name-button active" : "name-button"
+            }
             aria-pressed={musicoId === musician.id}
             onClick={() => {
               setMusicoId(musician.id);
@@ -85,87 +82,27 @@ export function MinhaEscalaScreen() {
       {musicoId !== null && (
         <div style={{ marginTop: "1rem" }}>
           {myPlans.length === 0 ? (
-            <p className="empty">Você não está escalado em nenhum domingo por enquanto.</p>
+            <p className="empty">
+              Você não está escalado em nenhum domingo por enquanto.
+            </p>
           ) : (
             myPlans.map((plan) => {
               const instrumento = INSTRUMENTS.find(
                 (item) => plan.alocacoes[item] === musicoId,
               );
               if (instrumento === undefined) return null;
-              const response = responseOf(plan.date, instrumento);
               return (
-                <article className="my-sunday" key={plan.date}>
-                  <div className="my-sunday-head">
-                    <strong>Domingo {formatDate(plan.date)}</strong>
-                    <span className={plan.status === "confirmed" ? "badge confirmed" : "badge draft"}>
-                      {plan.status === "confirmed" ? "Confirmado" : "Rascunho"}
-                    </span>
-                  </div>
-                  <p>
-                    Você toca/canta: <strong>{instrumento}</strong>
-                  </p>
-                  <p className="muted">
-                    Hinos:{" "}
-                    {plan.hinosIds
-                      .map(
-                        (id) =>
-                          `${hymnTitle(hinos, id)} (${hymnKeyLabel(hinos.find((h) => h.id === id))})`,
-                      )
-                      .join(" · ")}
-                  </p>
-
-                  <div className="response-actions">
-                    <button
-                      type="button"
-                      className={response === "can" ? "can-active" : ""}
-                      disabled={busy}
-                      onClick={() => void respond(plan.date, instrumento, "can")}
-                    >
-                      <Check size={18} aria-hidden /> Posso
-                    </button>
-                    <button
-                      type="button"
-                      className={response === "cannot" ? "cannot-active" : ""}
-                      disabled={busy}
-                      onClick={() => void respond(plan.date, instrumento, "cannot")}
-                    >
-                      <X size={18} aria-hidden /> Não posso neste domingo
-                    </button>
-                  </div>
-
-                  {sugestao !== null &&
-                    sugestao.date === plan.date &&
-                    sugestao.instrumento === instrumento && (
-                      <div className="suggestion" role="status">
-                        <p>
-                          Sem problema. <strong>{sugestao.substitute.name}</strong>{" "}
-                          pode tocar {instrumento} neste domingo.
-                        </p>
-                        <div className="actions">
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={busy}
-                            onClick={() =>
-                              void substituir({
-                                date: plan.date,
-                                instrumento,
-                                musicoId: sugestao.substitute.id,
-                              })
-                            }
-                          >
-                            Trocar por {sugestao.substitute.name}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void respond(plan.date, instrumento, "can")}
-                          >
-                            <Undo2 size={18} aria-hidden /> Desfazer (eu posso)
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                </article>
+                <CartaoMeuDomingo
+                  key={plan.date}
+                  plan={plan}
+                  instrumento={instrumento}
+                  hinos={hinos}
+                  response={responseOf(plan.date, instrumento)}
+                  sugestao={sugestao}
+                  busy={busy}
+                  onResponder={respond}
+                  onSubstituir={substituir}
+                />
               );
             })
           )}
