@@ -1,65 +1,71 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APP_STATE_QUERY_KEY } from "@/shared/hooks/useAppState";
 import { useUi } from "@/shared/context/UiContext";
+import { useModificacoes } from "@/shared/hooks/useModificacoes";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
+import { buscarResumoWhatsApp } from "@/screens/dashboard/api/buscas";
 import {
   atualizarEscala,
   exportarExcel,
   gerarEscalas,
 } from "../api/modificacoes";
-import { buscarResumoWhatsApp } from "@/screens/dashboard/api/buscas";
 import type { GeneratePayload } from "../api/tipos";
+
+const INVALIDATE_APP_STATE = [APP_STATE_QUERY_KEY] as const;
 
 export function useEscalasActions() {
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { setActionError, showToast, setSelectedDate, setShowGuided, setWhatsAppText } =
-    useUi();
+  const {
+    setActionError,
+    showToast,
+    setSelectedDate,
+    setShowGuided,
+    setWhatsAppText,
+  } = useUi();
 
-  const onError = (cause: unknown): void => {
-    setActionError(
-      cause instanceof Error ? cause.message : "Algo deu errado. Tente novamente.",
-    );
-  };
+  const limparErro = (): void => setActionError("");
 
-  const gerarMutation = useMutation({
+  const gerarMutation = useModificacoes({
     mutationFn: (payload: GeneratePayload) => gerarEscalas(payload),
-    onMutate: () => setActionError(""),
-    onSuccess: async ({ escalas }) => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
+    onSuccess: ({ escalas }) => {
       if (escalas[0] !== undefined) setSelectedDate(escalas[0].date);
       setShowGuided(false);
       router.push("/escalas");
       showToast({
-        message: "Escala montada. Confira os domingos e confirme quando estiver certo.",
+        message:
+          "Escala montada. Confira os domingos e confirme quando estiver certo.",
       });
     },
-    onError,
   });
 
-  const atualizarMutation = useMutation({
-    mutationFn: ({ date, patch }: { date: string; patch: Record<string, unknown> }) =>
-      atualizarEscala(date, patch),
-    onMutate: () => setActionError(""),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
-    },
-    onError,
+  const atualizarMutation = useModificacoes({
+    mutationFn: ({
+      date,
+      patch,
+    }: {
+      date: string;
+      patch: Record<string, unknown>;
+    }) => atualizarEscala(date, patch),
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const exportarMutation = useMutation({
+  const exportarMutation = useModificacoes({
     mutationFn: exportarExcel,
-    onMutate: () => setActionError(""),
-    onError,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const whatsAppMutation = useMutation({
+  const whatsAppMutation = useModificacoes({
     mutationFn: buscarResumoWhatsApp,
-    onMutate: () => setActionError(""),
+    onStart: limparErro,
+    onErrorMessage: setActionError,
     onSuccess: ({ text }) => setWhatsAppText(text),
-    onError,
   });
 
   return {

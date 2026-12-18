@@ -1,29 +1,29 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APP_STATE_QUERY_KEY } from "@/shared/hooks/useAppState";
+import { useQueryClient } from "@tanstack/react-query";
 import { useUi } from "@/shared/context/UiContext";
+import { useModificacoes } from "@/shared/hooks/useModificacoes";
 import { formatDate } from "@/shared/lib/format";
-import { buscarResumoWhatsApp } from "../api/buscas";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { atualizarEscala } from "@/screens/escalas/api/modificacoes";
 import { aplicarSubstituto } from "@/screens/minha-escala/api/modificacoes";
+import { buscarResumoWhatsApp } from "../api/buscas";
 import type { Problem } from "../api/tipos";
+
+const INVALIDATE_APP_STATE = [APP_STATE_QUERY_KEY] as const;
 
 export function useDashboardActions() {
   const queryClient = useQueryClient();
   const { setActionError, showToast, setWhatsAppText } = useUi();
 
-  const onError = (cause: unknown): void => {
-    setActionError(
-      cause instanceof Error ? cause.message : "Algo deu errado. Tente novamente.",
-    );
-  };
+  const limparErro = (): void => setActionError("");
 
-  const confirmarMutation = useMutation({
+  const confirmarMutation = useModificacoes({
     mutationFn: (date: string) => atualizarEscala(date, { status: "confirmed" }),
-    onMutate: () => setActionError(""),
-    onSuccess: async (_data, date) => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
+    onSuccess: (_data, date) => {
       showToast({
         message: `Domingo ${formatDate(date)} confirmado.`,
         undo: async () => {
@@ -32,24 +32,23 @@ export function useDashboardActions() {
         },
       });
     },
-    onError,
   });
 
-  const whatsAppMutation = useMutation({
+  const whatsAppMutation = useModificacoes({
     mutationFn: buscarResumoWhatsApp,
-    onMutate: () => setActionError(""),
+    onStart: limparErro,
+    onErrorMessage: setActionError,
     onSuccess: ({ text }) => setWhatsAppText(text),
-    onError,
   });
 
-  const substituirMutation = useMutation({
+  const substituirMutation = useModificacoes({
     mutationFn: aplicarSubstituto,
-    onMutate: () => setActionError(""),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
+    onSuccess: () => {
       showToast({ message: "Troca feita. A escala foi atualizada." });
     },
-    onError,
   });
 
   const corrigirProblema = async (problema: Problem): Promise<void> => {

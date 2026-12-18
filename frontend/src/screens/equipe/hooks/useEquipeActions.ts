@@ -1,8 +1,8 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APP_STATE_QUERY_KEY } from "@/shared/hooks/useAppState";
 import { useUi } from "@/shared/context/UiContext";
+import { useModificacoes } from "@/shared/hooks/useModificacoes";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import {
   criarMusico,
   definirIndisponiveis,
@@ -10,36 +10,32 @@ import {
 } from "../api/modificacoes";
 import type { CriarMusicoPayload } from "../api/tipos";
 
+const INVALIDATE_APP_STATE = [APP_STATE_QUERY_KEY] as const;
+
 export function useEquipeActions() {
-  const queryClient = useQueryClient();
   const { setActionError } = useUi();
+  const limparErro = (): void => setActionError("");
 
-  const onError = (cause: unknown): void => {
-    setActionError(
-      cause instanceof Error ? cause.message : "Algo deu errado. Tente novamente.",
-    );
-  };
-
-  const criarMutation = useMutation({
+  const criarMutation = useModificacoes({
     mutationFn: (payload: CriarMusicoPayload) => criarMusico(payload),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const removerMutation = useMutation({
+  const removerMutation = useModificacoes({
     mutationFn: (id: number) => removerMusico(id),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const indisponiveisMutation = useMutation({
+  const indisponiveisMutation = useModificacoes({
     mutationFn: ({ musicoId, datas }: { musicoId: number; datas: string[] }) =>
       definirIndisponiveis(musicoId, datas),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
   return {

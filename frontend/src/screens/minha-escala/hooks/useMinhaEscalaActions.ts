@@ -1,41 +1,37 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APP_STATE_QUERY_KEY } from "@/shared/hooks/useAppState";
 import { useUi } from "@/shared/context/UiContext";
+import { useModificacoes } from "@/shared/hooks/useModificacoes";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { aplicarSubstituto, registrarResposta } from "../api/modificacoes";
 import type {
   AplicarSubstitutoPayload,
   RegistrarRespostaPayload,
 } from "../api/tipos";
 
+const INVALIDATE_APP_STATE = [APP_STATE_QUERY_KEY] as const;
+
 export function useMinhaEscalaActions() {
-  const queryClient = useQueryClient();
   const { setActionError, showToast } = useUi();
+  const limparErro = (): void => setActionError("");
 
-  const onError = (cause: unknown): void => {
-    setActionError(
-      cause instanceof Error ? cause.message : "Algo deu errado. Tente novamente.",
-    );
-  };
-
-  const responderMutation = useMutation({
-    mutationFn: (payload: RegistrarRespostaPayload) => registrarResposta(payload),
-    onMutate: () => setActionError(""),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
-    },
-    onError,
+  const responderMutation = useModificacoes({
+    mutationFn: (payload: RegistrarRespostaPayload) =>
+      registrarResposta(payload),
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const substituirMutation = useMutation({
-    mutationFn: (payload: AplicarSubstitutoPayload) => aplicarSubstituto(payload),
-    onMutate: () => setActionError(""),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
+  const substituirMutation = useModificacoes({
+    mutationFn: (payload: AplicarSubstitutoPayload) =>
+      aplicarSubstituto(payload),
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
+    onSuccess: () => {
       showToast({ message: "Troca feita. A escala foi atualizada." });
     },
-    onError,
   });
 
   return {
