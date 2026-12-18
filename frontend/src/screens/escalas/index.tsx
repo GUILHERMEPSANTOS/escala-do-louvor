@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { FileSpreadsheet } from "lucide-react";
 import { formatDate, hymnTitle } from "@/shared/lib/format";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useUi } from "@/shared/context/UiContext";
+import { useDataSelecionada } from "./hooks/useDataSelecionada";
 import { useEscalasActions } from "./hooks/useEscalasActions";
 import { Calendario } from "./calendario";
 import { MontagemGuiada } from "./montagem-guiada";
@@ -12,10 +15,15 @@ import { DetalheDomingo } from "./detalhe-domingo";
 import type { ViewMode } from "./tipos";
 
 export function EscalasScreen() {
-  const { loadState, selectedDate: defaultDate } = useAppState();
-  const { selectedDate, setSelectedDate, showGuided, setShowGuided } = useUi();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
+  const { showGuided, setShowGuided } = useUi();
   const { busy, exportar } = useEscalasActions();
-  const activeDate = selectedDate ?? defaultDate;
+  const { selectedDate: activeDate, setSelectedDate } = useDataSelecionada(
+    loadState.status === "success" ? loadState.data.escalas : [],
+  );
   const [viewMode, setViewMode] = useState<ViewMode>("calendar");
 
   if (loadState.status !== "success") return null;

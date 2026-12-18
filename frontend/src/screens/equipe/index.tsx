@@ -3,11 +3,16 @@
 import { useState } from "react";
 import { INSTRUMENTS, type Instrument } from "@/shared/types/types";
 import { formatDate } from "@/shared/lib/format";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useEquipeActions } from "./hooks/useEquipeActions";
 
 export function EquipeScreen() {
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { busy, criar, remover, definirIndisponiveis } = useEquipeActions();
   const [name, setName] = useState("");
   const [instrumentos, setInstrumentos] = useState<Instrument[]>([]);

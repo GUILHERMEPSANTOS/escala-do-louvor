@@ -2,17 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { hymnTitle, monthName } from "@/shared/lib/format";
-import { useAppState } from "@/shared/hooks/useAppState";
-import { useUi } from "@/shared/context/UiContext";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
+import { useDataSelecionada } from "../hooks/useDataSelecionada";
 import { WEEKDAYS } from "./constantes";
 import { daysOfMonth, monthKey, shiftMonth } from "./utilidades";
 
 export function Calendario() {
-  const { loadState, selectedDate: defaultDate } = useAppState();
-  const { selectedDate: uiDate, setSelectedDate } = useUi();
-  const selectedDate = uiDate ?? defaultDate;
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const escalas = loadState.status === "success" ? loadState.data.escalas : [];
   const hinos = loadState.status === "success" ? loadState.data.hinos : [];
+  const { selectedDate, setSelectedDate } = useDataSelecionada(escalas);
 
   const initialMonth = useMemo(() => {
     const first = escalas[0];

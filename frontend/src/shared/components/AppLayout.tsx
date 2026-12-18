@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Type } from "lucide-react";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useUi } from "@/shared/context/UiContext";
 import { SidebarNav } from "@/shared/components/SidebarNav";
 import { ToastBanner } from "@/shared/components/ToastBanner";
@@ -11,7 +13,10 @@ import { WhatsAppDialog } from "@/shared/components/WhatsAppDialog";
 import { Tour } from "@/screens/ajuda";
 
 export function AppLayout({ children }: { children: ReactNode }) {
-  const { loadState, retry } = useAppState();
+  const { loadState, refetch } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const {
     actionError,
     setActionError,
@@ -95,7 +100,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <section className="card" role="alert">
             <p>{loadState.message}</p>
             <div className="actions">
-              <button type="button" className="primary" onClick={() => void retry()}>
+              <button type="button" className="primary" onClick={() => void refetch()}>
                 Tentar novamente
               </button>
             </div>

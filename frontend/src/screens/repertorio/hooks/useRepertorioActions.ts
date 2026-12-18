@@ -1,40 +1,36 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { APP_STATE_QUERY_KEY } from "@/shared/hooks/useAppState";
 import { useUi } from "@/shared/context/UiContext";
+import { useModificacoes } from "@/shared/hooks/useModificacoes";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { criarHino, removerHino, salvarHino } from "../api/modificacoes";
 import type { CriarHinoPayload, Hymn } from "../api/tipos";
 
+const INVALIDATE_APP_STATE = [APP_STATE_QUERY_KEY] as const;
+
 export function useRepertorioActions() {
-  const queryClient = useQueryClient();
   const { setActionError } = useUi();
+  const limparErro = (): void => setActionError("");
 
-  const onError = (cause: unknown): void => {
-    setActionError(
-      cause instanceof Error ? cause.message : "Algo deu errado. Tente novamente.",
-    );
-  };
-
-  const salvarMutation = useMutation({
+  const salvarMutation = useModificacoes({
     mutationFn: (hino: Hymn) => salvarHino(hino),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const criarMutation = useMutation({
+  const criarMutation = useModificacoes({
     mutationFn: (payload: CriarHinoPayload) => criarHino(payload),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
-  const removerMutation = useMutation({
+  const removerMutation = useModificacoes({
     mutationFn: (id: number) => removerHino(id),
-    onMutate: () => setActionError(""),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY }),
-    onError,
+    invalidateQueryKeys: INVALIDATE_APP_STATE,
+    onStart: limparErro,
+    onErrorMessage: setActionError,
   });
 
   return {
