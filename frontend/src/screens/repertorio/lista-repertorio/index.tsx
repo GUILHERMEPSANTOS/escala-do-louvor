@@ -10,6 +10,7 @@ import type { ListaRepertorioProps } from "../tipos";
 export function ListaRepertorio({
   hinos,
   busy,
+  onEdicaoSujaChange,
   onSalvar,
   onCriar,
   onRemover,
@@ -26,6 +27,7 @@ export function ListaRepertorio({
   const handleSalvar = async (hinoAtualizado: Hymn): Promise<void> => {
     await onSalvar(hinoAtualizado);
     setEditandoId(null);
+    onEdicaoSujaChange(null);
   };
 
   const handleConfirmarRemocao = async (id: number): Promise<void> => {
@@ -44,6 +46,7 @@ export function ListaRepertorio({
             onClick={() => {
               setEditandoId(null);
               setRemovendoId(null);
+              onEdicaoSujaChange(null);
               setAdicionando(true);
             }}
           >
@@ -76,11 +79,18 @@ export function ListaRepertorio({
                 setRemovendoId(null);
                 setEditandoId(hino.id);
               }}
-              onCancelarEdicao={() => setEditandoId(null)}
+              onCancelarEdicao={() => {
+                setEditandoId(null);
+                onEdicaoSujaChange(null);
+              }}
+              onAlteracaoSuja={(suja) => {
+                onEdicaoSujaChange(suja ? hino.titulo : null);
+              }}
               onSalvar={handleSalvar}
               onIniciarRemocao={() => {
                 setAdicionando(false);
                 setEditandoId(null);
+                onEdicaoSujaChange(null);
                 setRemovendoId(hino.id);
               }}
               onCancelarRemocao={() => setRemovendoId(null)}

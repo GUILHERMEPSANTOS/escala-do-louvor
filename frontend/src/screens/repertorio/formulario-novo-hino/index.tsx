@@ -16,8 +16,12 @@ export function FormularioNovoHino({
     event.preventDefault();
     const trimmed = titulo.trim();
     if (trimmed === "" || busy) return;
-    await onAdicionar(trimmed);
-    setTitulo("");
+    try {
+      await onAdicionar(trimmed);
+      setTitulo("");
+    } catch {
+      // Erro já exibido via onErrorMessage em useModificacoes
+    }
   };
 
   return (

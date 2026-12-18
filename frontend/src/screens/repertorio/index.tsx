@@ -16,9 +16,28 @@ export function RepertorioScreen() {
   });
   const { busy, salvar, criar, remover } = useRepertorioActions();
   const [visao, setVisao] = useState<VisaoHinos>("repertorio");
+  const [edicaoSuja, setEdicaoSuja] = useState<string | null>(null);
+  const [visaoPendente, setVisaoPendente] = useState<VisaoHinos | null>(null);
 
   if (loadState.status !== "success") return null;
   const { hinos, escalas } = loadState.data;
+
+  const solicitarTrocaVisao = (proxima: VisaoHinos): void => {
+    if (proxima === visao) return;
+    if (edicaoSuja !== null) {
+      setVisaoPendente(proxima);
+      return;
+    }
+    setVisaoPendente(null);
+    setVisao(proxima);
+  };
+
+  const descartarETrocar = (): void => {
+    if (visaoPendente === null) return;
+    setVisao(visaoPendente);
+    setVisaoPendente(null);
+    setEdicaoSuja(null);
+  };
 
   const criarPorTitulo = async (titulo: string): Promise<void> => {
     await criar({
@@ -47,7 +66,7 @@ export function RepertorioScreen() {
                 : "hinos-view-btn"
             }
             aria-pressed={visao === "repertorio"}
-            onClick={() => setVisao("repertorio")}
+            onClick={() => solicitarTrocaVisao("repertorio")}
           >
             Repertório
           </button>
@@ -57,17 +76,41 @@ export function RepertorioScreen() {
               visao === "uso" ? "hinos-view-btn active" : "hinos-view-btn"
             }
             aria-pressed={visao === "uso"}
-            onClick={() => setVisao("uso")}
+            onClick={() => solicitarTrocaVisao("uso")}
           >
             Uso nas escalas
           </button>
         </div>
       </div>
 
+      {visaoPendente !== null && edicaoSuja !== null && (
+        <div className="hinos-unsaved-banner" role="alert">
+          <p>
+            Você tem alterações não salvas em &ldquo;{edicaoSuja}&rdquo;.
+          </p>
+          <div className="hinos-item-actions">
+            <button
+              type="button"
+              onClick={() => setVisaoPendente(null)}
+            >
+              Continuar editando
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={descartarETrocar}
+            >
+              Descartar e trocar
+            </button>
+          </div>
+        </div>
+      )}
+
       {visao === "repertorio" ? (
         <ListaRepertorio
           hinos={hinos}
           busy={busy}
+          onEdicaoSujaChange={setEdicaoSuja}
           onSalvar={async (hino) => {
             await salvar(hino);
           }}

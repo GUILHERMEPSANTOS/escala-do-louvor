@@ -40,6 +40,7 @@ export interface ItemHinoProps {
   confirmandoRemocao: boolean;
   onIniciarEdicao: () => void;
   onCancelarEdicao: () => void;
+  onAlteracaoSuja: (suja: boolean) => void;
   onSalvar: (hinoAtualizado: Hymn) => Promise<void>;
   onIniciarRemocao: () => void;
   onCancelarRemocao: () => void;
@@ -55,6 +56,7 @@ export interface FormularioNovoHinoProps {
 export interface ListaRepertorioProps {
   hinos: readonly Hymn[];
   busy: boolean;
+  onEdicaoSujaChange: (tituloHino: string | null) => void;
   onSalvar: (hino: Hymn) => Promise<void>;
   onCriar: (titulo: string) => Promise<void>;
   onRemover: (id: number) => Promise<void>;

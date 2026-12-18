@@ -21,22 +21,17 @@ export function GrupoDomingo({ grupo }: GrupoDomingoProps) {
           </strong>
           <div className="hinos-timeline-badges">
             <span className={statusClass}>{statusLabel}</span>
-            <span
-              className={
-                grupo.estado === "hoje" || grupo.estado === "proximo"
-                  ? "hinos-state-highlight"
-                  : "muted"
-              }
-            >
-              {estadoLabel}
-            </span>
+            <span className="muted">{estadoLabel}</span>
           </div>
         </div>
       </div>
 
       <ol className="hinos-timeline-hymns">
         {grupo.hinos.map((hino) => (
-          <li key={`${grupo.date}-${hino.ordem}-${hino.hinoId}`} className="hinos-timeline-hymn">
+          <li
+            key={`${grupo.date}-${hino.ordem}-${hino.hinoId}`}
+            className="hinos-timeline-hymn"
+          >
             <span className="hinos-timeline-order" aria-hidden="true">
               {hino.ordem}
             </span>
@@ -60,10 +55,7 @@ export function GrupoDomingo({ grupo }: GrupoDomingoProps) {
         ))}
       </ol>
 
-      <div className="hinos-timeline-end">
-        <span className="hinos-timeline-dot hinos-timeline-dot-end" aria-hidden="true" />
-        <span className="muted">fim do domingo</span>
-      </div>
+      <div className="hinos-timeline-end muted">└─ Fim do domingo</div>
     </article>
   );
 }

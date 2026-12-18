@@ -1183,12 +1183,36 @@ button.cannot-active {
   border-color: var(--accent);
 }
 
-.hinos-item-top {
+.hinos-item-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.75rem 1rem;
+}
+
+.hinos-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hinos-unsaved-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--draft-soft);
+  border: 1px solid var(--draft);
+  border-radius: var(--radius-control);
+  color: var(--text);
+}
+
+.hinos-unsaved-banner p {
+  margin: 0;
+  font-weight: 500;
 }
 
 .hinos-item-title {
@@ -1225,16 +1249,13 @@ button.cannot-active {
 }
 
 .hinos-tone-team {
-  font-weight: 600;
   color: var(--text);
 }
 
 .hinos-tone-pending {
-  font-weight: 500;
   color: var(--draft);
   background: var(--draft-soft);
-  padding: 0.125rem 0.5rem;
-  border-radius: 6px;
+  border-color: var(--draft);
 }
 
 .hinos-meta-row {
@@ -1336,11 +1357,6 @@ button.cannot-active {
   border: 2px solid var(--surface);
 }
 
-.hinos-timeline-dot-end {
-  background: var(--border-strong);
-  top: 0.375rem;
-}
-
 .hinos-timeline-head-text {
   display: flex;
   flex-wrap: wrap;
@@ -1362,11 +1378,6 @@ button.cannot-active {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.875rem;
-}
-
-.hinos-state-highlight {
-  color: var(--accent);
-  font-weight: 600;
 }
 
 .hinos-timeline-hymns {
@@ -1414,9 +1425,6 @@ button.cannot-active {
 }
 
 .hinos-timeline-end {
-  position: relative;
-  display: flex;
-  align-items: center;
   font-size: 0.8125rem;
   padding-top: 0.125rem;
 }
@@ -1633,5 +1641,20 @@ button.cannot-active {
 
   .step-actions button {
     flex: 1;
+  }
+
+  .hinos-item-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hinos-item-grid > .hinos-item-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .hinos-item-grid > .hinos-item-actions button {
+    min-height: 44px;
+    width: 100%;
   }
 }

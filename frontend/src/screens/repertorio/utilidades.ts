@@ -1,9 +1,11 @@
+import { formatDate } from "@/shared/lib/format";
 import type { Hymn, SundayPlan } from "@/shared/types/types";
 import type {
   EstadoDomingoTimeline,
   GrupoDomingoUso,
   HinoNaSessao,
   LinhaTempoAgrupada,
+  RascunhoHino,
 } from "./tipos";
 
 export function hojeIso(): string {
@@ -12,6 +14,35 @@ export function hojeIso(): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+export function formatarUsoHino(
+  vezesUsado: number,
+  ultimaDataUso: string | null,
+): string {
+  if (vezesUsado === 0) {
+    return "ainda não cantado";
+  }
+  const contagem =
+    vezesUsado === 1 ? "cantado 1 vez" : `cantado ${vezesUsado} vezes`;
+  return ultimaDataUso !== null
+    ? `${contagem} · último uso em ${formatDate(ultimaDataUso)}`
+    : contagem;
+}
+
+export function rascunhoAlterado(hino: Hymn, rascunho: RascunhoHino): boolean {
+  const tomAtual = hino.tomMusical.trim();
+  const tomNovo = rascunho.tomMusical.trim();
+  if (tomAtual !== tomNovo) return true;
+
+  const palavrasAtuais = hino.palavrasChave.map((word) => word.trim()).filter(Boolean);
+  const palavrasNovas = rascunho.palavrasChave
+    .split(",")
+    .map((word) => word.trim())
+    .filter(Boolean);
+
+  if (palavrasAtuais.length !== palavrasNovas.length) return true;
+  return palavrasAtuais.some((word, index) => word !== palavrasNovas[index]);
 }
 
 export function estadoDerivadoDoDomingo(

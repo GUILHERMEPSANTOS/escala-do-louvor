@@ -42,6 +42,16 @@ const POPULATED_STATE: AppState = {
       vezesUsado: 0,
       ultimaDataUso: null,
     },
+    {
+      id: 3,
+      titulo: "Na unção de Deus",
+      tomMusical: "F",
+      tomReferencia: "F",
+      letra: "",
+      palavrasChave: ["unção"],
+      vezesUsado: 1,
+      ultimaDataUso: "2026-12-07",
+    },
   ],
   escalas: [
     {
@@ -94,7 +104,7 @@ describe("RepertorioScreen", () => {
     expect(screen.getByText("Nenhuma escala montada ainda.")).toBeInTheDocument();
   });
 
-  it("exibe itens em leitura limpa sem inputs abertos e destaca tom pendente", async () => {
+  it("exibe itens em leitura limpa com key-badge e linguagem natural de uso (0, 1 e N vezes)", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
 
     render(
@@ -109,15 +119,19 @@ describe("RepertorioScreen", () => {
 
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText("Referência: G")).toBeInTheDocument();
-    expect(screen.getByText("Equipe: G")).toBeInTheDocument();
-    expect(screen.getByText("Equipe: a definir")).toBeInTheDocument();
+    expect(screen.getByText("Equipe: G")).toHaveClass("key-badge");
+    expect(screen.getByText("Equipe: a definir")).toHaveClass("key-badge");
     expect(screen.getByText("poder")).toBeInTheDocument();
     expect(
-      screen.getByText(/cantado 4× · último uso em 14\/12\/2026/),
+      screen.getByText("cantado 4 vezes · último uso em 14/12/2026"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText("cantado 1 vez · último uso em 07/12/2026"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("ainda não cantado")).toBeInTheDocument();
   });
 
-  it("edita um hino inline: cancelar não chama API e salvar envia payload atual", async () => {
+  it("edita um hino inline com foco por teclado: cancelar restaura foco sem chamar API e salvar envia payload atual", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
     const saveSpy = vi
       .spyOn(repertorioApi, "salvarHino")
@@ -138,12 +152,17 @@ describe("RepertorioScreen", () => {
     await user.click(editButtons[0]!);
 
     const tomInput = screen.getByLabelText("Tom da equipe");
+    expect(document.activeElement).toBe(tomInput);
+
     await user.clear(tomInput);
     await user.type(tomInput, "A");
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(saveSpy).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Tom da equipe")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(
+      screen.getAllByRole("button", { name: "Editar" })[0],
+    );
 
     await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
     const tomInputAgain = screen.getByLabelText("Tom da equipe");
@@ -163,7 +182,54 @@ describe("RepertorioScreen", () => {
     });
   });
 
-  it("pede confirmação inline ao remover: Manter hino não chama API e Remover confirma", async () => {
+  it("troca de visão direto se edição não foi alterada e pede confirmação inline quando há alterações não salvas", async () => {
+    vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
+    const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
+    const user = userEvent.setup();
+
+    render(
+      <TestAppWrapper>
+        <RepertorioScreen />
+      </TestAppWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Ele é exaltado")).toBeInTheDocument();
+    });
+
+    // Abre edição sem alterar -> troca direto
+    await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
+    await user.click(screen.getByRole("button", { name: "Uso nas escalas" }));
+    expect(screen.getByText("Próximos domingos")).toBeInTheDocument();
+
+    // Volta ao Repertório, altera campo -> troca pede confirmação inline
+    await user.click(screen.getByRole("button", { name: "Repertório" }));
+    await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
+    const tomInput = screen.getByLabelText("Tom da equipe");
+    await user.clear(tomInput);
+    await user.type(tomInput, "Bb");
+
+    await user.click(screen.getByRole("button", { name: "Uso nas escalas" }));
+    expect(
+      screen.getByText(/Você tem alterações não salvas em .*Ele é exaltado.*\./),
+    ).toBeInTheDocument();
+
+    // Continuar editando mantém visão e edição
+    await user.click(
+      screen.getByRole("button", { name: "Continuar editando" }),
+    );
+    expect(screen.getByLabelText("Tom da equipe")).toHaveValue("Bb");
+
+    // Descartar e trocar muda de visão sem chamar API
+    await user.click(screen.getByRole("button", { name: "Uso nas escalas" }));
+    await user.click(
+      screen.getByRole("button", { name: "Descartar e trocar" }),
+    );
+    expect(screen.getByText("Próximos domingos")).toBeInTheDocument();
+    expect(saveSpy).not.toHaveBeenCalled();
+  });
+
+  it("pede confirmação inline ao remover: Manter hino restaura foco sem chamar API e Remover confirma", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
     const removeSpy = vi
       .spyOn(repertorioApi, "removerHino")
@@ -185,6 +251,9 @@ describe("RepertorioScreen", () => {
 
     await user.click(screen.getByRole("button", { name: "Manter hino" }));
     expect(removeSpy).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(
+      screen.getAllByRole("button", { name: "Remover" })[0],
+    );
 
     await user.click(screen.getAllByRole("button", { name: "Remover" })[0]!);
     const confirmButton = screen
@@ -195,7 +264,7 @@ describe("RepertorioScreen", () => {
     expect(removeSpy).toHaveBeenCalledWith(1);
   });
 
-  it("adiciona um novo hino pelo fluxo no topo com o payload atual", async () => {
+  it("adiciona um novo hino pelo fluxo no topo com foco inicial no campo Nome do hino", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
     const createSpy = vi
       .spyOn(repertorioApi, "criarHino")
@@ -213,7 +282,10 @@ describe("RepertorioScreen", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Adicionar hino" }));
-    await user.type(screen.getByLabelText("Nome do hino"), "Grande é o Senhor");
+    const nomeInput = screen.getByLabelText("Nome do hino");
+    expect(document.activeElement).toBe(nomeInput);
+
+    await user.type(nomeInput, "Grande é o Senhor");
     await user.click(screen.getByRole("button", { name: "Adicionar" }));
 
     expect(createSpy).toHaveBeenCalledWith({
@@ -225,7 +297,7 @@ describe("RepertorioScreen", () => {
     });
   });
 
-  it("exibe a linha do tempo em Uso nas escalas com próximos domingos, anteriores e hino removido", async () => {
+  it("exibe a linha do tempo com encerramento └─ Fim do domingo e estado derivado sem segundo selo", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
     const user = userEvent.setup();
 
@@ -243,11 +315,11 @@ describe("RepertorioScreen", () => {
 
     expect(screen.getByText("Próximos domingos")).toBeInTheDocument();
     expect(screen.getByText("Domingos anteriores")).toBeInTheDocument();
-    expect(screen.getByText("Confirmada")).toBeInTheDocument();
-    expect(screen.getByText("Rascunho")).toBeInTheDocument();
-    expect(screen.getByText("próximo domingo")).toBeInTheDocument();
-    expect(screen.getByText("utilizado")).toBeInTheDocument();
+    expect(screen.getByText("Confirmada")).toHaveClass("badge");
+    expect(screen.getByText("Rascunho")).toHaveClass("badge");
+    expect(screen.getByText("próximo domingo")).toHaveClass("muted");
+    expect(screen.getByText("utilizado")).toHaveClass("muted");
     expect(screen.getByText("Hino removido")).toBeInTheDocument();
-    expect(screen.getAllByText("fim do domingo")).toHaveLength(2);
+    expect(screen.getAllByText("└─ Fim do domingo")).toHaveLength(2);
   });
 });

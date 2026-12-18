@@ -3,6 +3,8 @@ import type { Hymn, SundayPlan } from "@/shared/types/types";
 import {
   agruparUsoPorDomingo,
   estadoDerivadoDoDomingo,
+  formatarUsoHino,
+  rascunhoAlterado,
   rotuloEstadoDomingo,
 } from "./utilidades";
 
@@ -137,5 +139,32 @@ describe("utilidades de repertório", () => {
       proximos: [],
       anteriores: [],
     });
+  });
+
+  it("formata uso do hino em português natural (0, 1 e N vezes)", () => {
+    expect(formatarUsoHino(0, null)).toBe("ainda não cantado");
+    expect(formatarUsoHino(1, null)).toBe("cantado 1 vez");
+    expect(formatarUsoHino(1, "2026-12-14")).toBe(
+      "cantado 1 vez · último uso em 14/12/2026",
+    );
+    expect(formatarUsoHino(4, "2026-12-14")).toBe(
+      "cantado 4 vezes · último uso em 14/12/2026",
+    );
+  });
+
+  it("detecta corretamente se o rascunho de edição foi alterado", () => {
+    const hino = HINOS[0]!;
+    expect(
+      rascunhoAlterado(hino, { tomMusical: "G", palavrasChave: "poder" }),
+    ).toBe(false);
+    expect(
+      rascunhoAlterado(hino, { tomMusical: "A", palavrasChave: "poder" }),
+    ).toBe(true);
+    expect(
+      rascunhoAlterado(hino, {
+        tomMusical: "G",
+        palavrasChave: "poder, glória",
+      }),
+    ).toBe(true);
   });
 });
