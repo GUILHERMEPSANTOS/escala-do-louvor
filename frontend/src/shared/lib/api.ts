@@ -2,8 +2,8 @@
 export {
   buscarProblemas as assistantProblems,
   buscarResumoWhatsApp as assistantWhatsApp,
-  perguntarAssistente as assistantAsk,
 } from "@/screens/dashboard/api/buscas";
+export { perguntarAssistente as assistantAsk } from "@/screens/chat/api/buscas";
 export { explicarEscala as assistantExplain } from "@/screens/escalas/api/buscas";
 export {
   atualizarEscala as updatePlan,

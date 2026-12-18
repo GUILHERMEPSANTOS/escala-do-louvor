@@ -6,10 +6,6 @@ export interface ProblemasResponse {
   problemas: Problem[];
 }
 
-export interface PerguntaResponse {
-  resposta: string;
-}
-
 export interface WhatsAppResponse {
   text: string;
 }

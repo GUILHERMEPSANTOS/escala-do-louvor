@@ -19,7 +19,8 @@ public sealed class AssistenteUseCase(
     IEscalaRepository escalas,
     IRespostaVoluntarioRepository respostas,
     IValidator<AssistenteRequestDto> validator,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IAssistenteLlmService? llm = null)
 {
     public async Task<Result<ProblemasAssistenteDto>> ProblemasAsync(
         AssistenteRequestDto requisicao,
@@ -57,10 +58,25 @@ public sealed class AssistenteUseCase(
         CancellationToken cancellationToken)
     {
         var contexto = await MontarContextoAsync(requisicao, cancellationToken);
-        return contexto.IsFailure
-            ? Result.Failure<RespostaAssistenteDto>(contexto.Error!)
-            : Result.Success(new RespostaAssistenteDto(
-                PerguntasAssistente.Resposta(contexto.Value, requisicao.Pergunta!)));
+        if (contexto.IsFailure)
+        {
+            return Result.Failure<RespostaAssistenteDto>(contexto.Error!);
+        }
+
+        if (llm is not null)
+        {
+            var respostaLlm = await llm.ResponderAsync(
+                requisicao.Pergunta!,
+                contexto.Value,
+                cancellationToken);
+            if (respostaLlm.IsSuccess && !string.IsNullOrWhiteSpace(respostaLlm.Value))
+            {
+                return Result.Success(new RespostaAssistenteDto(respostaLlm.Value));
+            }
+        }
+
+        return Result.Success(new RespostaAssistenteDto(
+            PerguntasAssistente.Resposta(contexto.Value, requisicao.Pergunta!)));
     }
 
     public async Task<Result<WhatsAppAssistenteDto>> WhatsAppAsync(

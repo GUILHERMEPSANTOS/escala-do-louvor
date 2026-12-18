@@ -1,21 +1,10 @@
 import { requestJson } from "@/shared/lib/http";
-import type {
-  PerguntaResponse,
-  ProblemasResponse,
-  WhatsAppResponse,
-} from "./tipos";
+import type { ProblemasResponse, WhatsAppResponse } from "./tipos";
 
 export function buscarProblemas(): Promise<ProblemasResponse> {
   return requestJson("/api/assistant", {
     method: "POST",
     body: JSON.stringify({ kind: "problems" }),
-  });
-}
-
-export function perguntarAssistente(pergunta: string): Promise<PerguntaResponse> {
-  return requestJson("/api/assistant", {
-    method: "POST",
-    body: JSON.stringify({ kind: "ask", pergunta }),
   });
 }
 

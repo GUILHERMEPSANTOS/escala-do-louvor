@@ -57,7 +57,7 @@ export function useAppState() {
     await queryClient.invalidateQueries({ queryKey: APP_STATE_QUERY_KEY });
   }, [queryClient]);
 
-  const retry = useCallback(async (): Promise<void> => {
+  const retry = useCallback(async (): Promise<void> => {                      
     setActionError("");
     await query.refetch();
   }, [query]);

@@ -1,24 +1,28 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, MessageSquare } from "lucide-react";
 import { useAppState } from "@/shared/hooks/useAppState";
 import { useUi } from "@/shared/context/UiContext";
 import { ProximoDomingo } from "./proximo-domingo";
 import { ListaPendencias } from "./lista-pendencias";
 import { ProximosDomingos } from "./proximos-domingos";
-import { PainelAssistente } from "./painel-assistente";
 import { todayIso } from "./utilidades";
 
 export function DashboardScreen() {
   const router = useRouter();
   const { loadState } = useAppState();
   const { setShowGuided } = useUi();
+    
   if (loadState.status !== "success") return null;
 
   const today = todayIso();
-  const ordered = [...loadState.data.escalas].sort((a, b) => a.date.localeCompare(b.date));
-  const next = ordered.find((plan) => plan.date >= today) ?? ordered[ordered.length - 1];
+  const ordered = [...loadState.data.escalas].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const next =
+    ordered.find((plan) => plan.date >= today) ?? ordered[ordered.length - 1];
   const upcoming = ordered.filter((plan) => plan.date >= today).slice(0, 6);
 
   return (
@@ -48,7 +52,18 @@ export function DashboardScreen() {
         </>
       )}
 
-      <PainelAssistente />
+      <section className="card chat-shortcut" aria-labelledby="atalho-chat">
+        <div>
+          <h2 id="atalho-chat">Pedir ajuda</h2>
+          <p className="muted">
+            Tire dúvidas sobre a escala, confira problemas ou gere o resumo da
+            semana no Chat.
+          </p>
+        </div>
+        <Link href="/chat" className="button-link">
+          <MessageSquare size={18} aria-hidden /> Abrir Chat
+        </Link>
+      </section>
     </>
   );
 }

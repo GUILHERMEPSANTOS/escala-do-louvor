@@ -4,4 +4,4 @@ export const SUGGESTIONS = [
   "Conferir problemas",
   "Resumo para o WhatsApp",
   "Sugerir hinos para a palavra vitória",
-];
+] as const;

@@ -97,6 +97,7 @@ public static class EstadoMapper
                 .OrderBy(data => data)
                 .Select(FormatarData)
                 .ToList();
+
             if (datas.Count > 0)
             {
                 indisponiveis[musico.Id.ToString()] = datas;
