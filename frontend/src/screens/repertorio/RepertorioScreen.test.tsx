@@ -320,13 +320,11 @@ describe("RepertorioScreen", () => {
     });
   });
 
-  it("com 103 hinos: pagina 20 por página, busca sem acentos (inclusive chips ocultos), reseta página ao buscar e protege edição suja ao paginar", async () => {
-    const listaGrande = criarListaGrande(103);
+  it("com 103 hinos: pagina 20 por página com Anterior, Próxima e contadores", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue({
       ...EMPTY_STATE,
-      hinos: listaGrande,
+      hinos: criarListaGrande(103),
     });
-    const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
     const user = userEvent.setup();
 
     render(
@@ -345,15 +343,84 @@ describe("RepertorioScreen", () => {
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Próxima" })).toBeEnabled();
 
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByText("Hino 021")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Mostrando 21–40 de 103 hinos").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeEnabled();
+
+    await user.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+  });
+
+  it("com 103 hinos: busca sem acentos (inclusive chips ocultos), reseta página ao buscar e exibe vazio com Limpar busca", async () => {
+    vi.spyOn(api, "fetchState").mockResolvedValue({
+      ...EMPTY_STATE,
+      hinos: criarListaGrande(103),
+    });
+    const user = userEvent.setup();
+
+    render(
+      <TestAppWrapper>
+        <RepertorioScreen />
+      </TestAppWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByText("Hino 021")).toBeInTheDocument();
+
+    const buscaInput = screen.getByLabelText("Buscar hino");
+    await user.type(buscaInput, "misericordia");
+    expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("1 hino encontrado").length,
+    ).toBeGreaterThanOrEqual(1);
+
+    await user.clear(buscaInput);
+    await user.type(buscaInput, "termo-inexistente-xyz");
+    expect(
+      screen.getByText("Nenhum hino encontrado para sua busca."),
+    ).toBeInTheDocument();
+
+    await user.click(
+      screen.getAllByRole("button", { name: "Limpar busca" })[0]!,
+    );
+    expect(buscaInput).toHaveValue("");
+    expect(
+      screen.getAllByText("Mostrando 1–20 de 103 hinos").length,
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  it("com 103 hinos: protege edição suja ao paginar e troca direto quando edição está limpa", async () => {
+    vi.spyOn(api, "fetchState").mockResolvedValue({
+      ...EMPTY_STATE,
+      hinos: criarListaGrande(103),
+    });
+    const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
+    const user = userEvent.setup();
+
+    render(
+      <TestAppWrapper>
+        <RepertorioScreen />
+      </TestAppWrapper>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Hino 001")).toBeInTheDocument();
+    });
+
     // Edição limpa troca de página direto fechando a edição
     await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
     expect(screen.getByLabelText("Tom da equipe")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Próxima" }));
     expect(screen.queryByLabelText("Tom da equipe")).not.toBeInTheDocument();
     expect(screen.getByText("Hino 021")).toBeInTheDocument();
-    expect(
-      screen.getAllByText("Mostrando 21–40 de 103 hinos").length,
-    ).toBeGreaterThanOrEqual(1);
 
     // Edição suja pede confirmação inline ao paginar
     await user.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
@@ -370,28 +437,6 @@ describe("RepertorioScreen", () => {
     );
     expect(screen.getByText("Hino 001")).toBeInTheDocument();
     expect(saveSpy).not.toHaveBeenCalled();
-
-    // Avança para página 2 e busca por palavra-chave oculta (sem acento) -> reseta para página 1
-    await user.click(screen.getByRole("button", { name: "Próxima" }));
-    const buscaInput = screen.getByLabelText("Buscar hino");
-    await user.type(buscaInput, "misericordia");
-    expect(screen.getByText("Hino 001")).toBeInTheDocument();
-    expect(
-      screen.getAllByText("1 hino encontrado").length,
-    ).toBeGreaterThanOrEqual(1);
-
-    // Busca sem resultado exibe vazio + botão Limpar busca
-    await user.clear(buscaInput);
-    await user.type(buscaInput, "termo-inexistente-xyz");
-    expect(
-      screen.getByText("Nenhum hino encontrado para sua busca."),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getAllByRole("button", { name: "Limpar busca" })[0]!);
-    expect(buscaInput).toHaveValue("");
-    expect(
-      screen.getAllByText("Mostrando 1–20 de 103 hinos").length,
-    ).toBeGreaterThanOrEqual(1);
   });
 
   it("ao remover o último item da página 2, faz clamp automático para a página 1", async () => {
@@ -402,7 +447,9 @@ describe("RepertorioScreen", () => {
       ...EMPTY_STATE,
       hinos: lista21.slice(0, 20),
     });
-    vi.spyOn(repertorioApi, "removerHino").mockResolvedValue({ ok: true });
+    const removeSpy = vi
+      .spyOn(repertorioApi, "removerHino")
+      .mockResolvedValue({ ok: true });
     const user = userEvent.setup();
 
     render(
@@ -426,9 +473,14 @@ describe("RepertorioScreen", () => {
     await user.click(confirmBtn!);
 
     await waitFor(() => {
+      expect(removeSpy).toHaveBeenCalledWith(21);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
       expect(screen.getByText("Página 1 de 1")).toBeInTheDocument();
+      expect(screen.getByText("Hino 001")).toBeInTheDocument();
+      expect(
+        screen.getAllByRole("button", { name: "Remover" })[0],
+      ).toBeEnabled();
     });
-    expect(screen.getByText("Hino 001")).toBeInTheDocument();
   });
 
   it("exibe a linha do tempo com encerramento └─ Fim do domingo e estado derivado sem segundo selo", async () => {
