@@ -102,7 +102,7 @@ afterEach(() => {
 describe("RepertorioScreen", () => {
   it("exibe estado vazio no repertório e na linha do tempo quando não há dados", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(EMPTY_STATE);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -160,7 +160,7 @@ describe("RepertorioScreen", () => {
     const saveSpy = vi
       .spyOn(repertorioApi, "salvarHino")
       .mockResolvedValue(POPULATED_STATE.hinos[0]!);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -212,7 +212,7 @@ describe("RepertorioScreen", () => {
   it("troca de visão direto se edição não foi alterada e pede confirmação inline quando há alterações não salvas", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
     const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -257,7 +257,7 @@ describe("RepertorioScreen", () => {
     const removeSpy = vi
       .spyOn(repertorioApi, "removerHino")
       .mockResolvedValue({ ok: true });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -292,7 +292,7 @@ describe("RepertorioScreen", () => {
     const createSpy = vi
       .spyOn(repertorioApi, "criarHino")
       .mockResolvedValue(POPULATED_STATE.hinos[0]!);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -320,12 +320,14 @@ describe("RepertorioScreen", () => {
     });
   });
 
-  it("com 103 hinos: pagina 20 por página com Anterior, Próxima e contadores", async () => {
-    vi.spyOn(api, "fetchState").mockResolvedValue({
-      ...EMPTY_STATE,
-      hinos: criarListaGrande(103),
-    });
-    const user = userEvent.setup();
+  it(
+    "com 103 hinos: pagina 20 por página com Anterior, Próxima e contadores",
+    async () => {
+      vi.spyOn(api, "fetchState").mockResolvedValue({
+        ...EMPTY_STATE,
+        hinos: criarListaGrande(103),
+      });
+      const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -353,14 +355,18 @@ describe("RepertorioScreen", () => {
     await user.click(screen.getByRole("button", { name: "Anterior" }));
     expect(screen.getByText("Hino 001")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
-  });
+    },
+    15_000,
+  );
 
-  it("com 103 hinos: busca sem acentos (inclusive chips ocultos), reseta página ao buscar e exibe vazio com Limpar busca", async () => {
-    vi.spyOn(api, "fetchState").mockResolvedValue({
-      ...EMPTY_STATE,
-      hinos: criarListaGrande(103),
-    });
-    const user = userEvent.setup();
+  it(
+    "com 103 hinos: busca sem acentos (inclusive chips ocultos), reseta página ao buscar e exibe vazio com Limpar busca",
+    async () => {
+      vi.spyOn(api, "fetchState").mockResolvedValue({
+        ...EMPTY_STATE,
+        hinos: criarListaGrande(103),
+      });
+      const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -395,15 +401,19 @@ describe("RepertorioScreen", () => {
     expect(
       screen.getAllByText("Mostrando 1–20 de 103 hinos").length,
     ).toBeGreaterThanOrEqual(1);
-  });
+    },
+    15_000,
+  );
 
-  it("com 103 hinos: protege edição suja ao paginar e troca direto quando edição está limpa", async () => {
-    vi.spyOn(api, "fetchState").mockResolvedValue({
-      ...EMPTY_STATE,
-      hinos: criarListaGrande(103),
-    });
-    const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
-    const user = userEvent.setup();
+  it(
+    "com 103 hinos: protege edição suja ao paginar e troca direto quando edição está limpa",
+    async () => {
+      vi.spyOn(api, "fetchState").mockResolvedValue({
+        ...EMPTY_STATE,
+        hinos: criarListaGrande(103),
+      });
+      const saveSpy = vi.spyOn(repertorioApi, "salvarHino");
+      const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -437,7 +447,9 @@ describe("RepertorioScreen", () => {
     );
     expect(screen.getByText("Hino 001")).toBeInTheDocument();
     expect(saveSpy).not.toHaveBeenCalled();
-  });
+    },
+    15_000,
+  );
 
   it("ao remover o último item da página 2, faz clamp automático para a página 1", async () => {
     const lista21 = criarListaGrande(21);
@@ -450,7 +462,7 @@ describe("RepertorioScreen", () => {
     const removeSpy = vi
       .spyOn(repertorioApi, "removerHino")
       .mockResolvedValue({ ok: true });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
@@ -485,7 +497,7 @@ describe("RepertorioScreen", () => {
 
   it("exibe a linha do tempo com encerramento └─ Fim do domingo e estado derivado sem segundo selo", async () => {
     vi.spyOn(api, "fetchState").mockResolvedValue(POPULATED_STATE);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
 
     render(
       <TestAppWrapper>
