@@ -1091,6 +1091,336 @@ button.cannot-active {
   border-bottom: none;
 }
 
+/* ------------------------------------------------------------------ */
+/* Aba Hinos (Redesign)                                                */
+/* ------------------------------------------------------------------ */
+
+.hinos-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hinos-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hinos-view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hinos-view-btn {
+  flex: 1;
+  min-width: 150px;
+  min-height: 44px;
+}
+
+.hinos-view-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hinos-repertorio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hinos-toolbar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.hinos-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.hinos-add-field {
+  flex: 1;
+  min-width: 220px;
+}
+
+.hinos-add-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hinos-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hinos-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  padding: 1rem;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hinos-item-editing {
+  background: var(--surface-muted);
+  border-color: var(--accent);
+}
+
+.hinos-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hinos-item-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.hinos-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hinos-confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-control);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.hinos-tones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.hinos-tone-team {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.hinos-tone-pending {
+  font-weight: 500;
+  color: var(--draft);
+  background: var(--draft-soft);
+  padding: 0.125rem 0.5rem;
+  border-radius: 6px;
+}
+
+.hinos-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.hinos-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.hinos-tag {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+}
+
+.hinos-usage {
+  font-size: 0.875rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hinos-edit-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.hinos-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hinos-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hinos-timeline-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hinos-timeline-heading {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0;
+}
+
+.hinos-timeline-track {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  border-left: 2px solid var(--border-strong);
+  margin-left: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.hinos-timeline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hinos-timeline-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.hinos-timeline-dot {
+  position: absolute;
+  left: -1.625rem;
+  top: 0.375rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+}
+
+.hinos-timeline-dot-end {
+  background: var(--border-strong);
+  top: 0.375rem;
+}
+
+.hinos-timeline-head-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  width: 100%;
+}
+
+.hinos-timeline-date {
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hinos-timeline-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.hinos-state-highlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hinos-timeline-hymns {
+  list-style: none;
+  margin: 0.25rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.hinos-timeline-hymn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.hinos-timeline-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-weight: 600;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.hinos-timeline-title {
+  flex: 1;
+  font-weight: 500;
+}
+
+.hinos-timeline-tone {
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hinos-timeline-end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  padding-top: 0.125rem;
+}
+
 .add-row,
 .add-musician {
   display: grid;
