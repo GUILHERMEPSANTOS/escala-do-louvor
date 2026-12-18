@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, MessageSquare } from "lucide-react";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useUi } from "@/shared/context/UiContext";
 import { ProximoDomingo } from "./proximo-domingo";
 import { ListaPendencias } from "./lista-pendencias";
@@ -12,7 +14,10 @@ import { todayIso } from "./utilidades";
 
 export function DashboardScreen() {
   const router = useRouter();
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { setShowGuided } = useUi();
     
   if (loadState.status !== "success") return null;

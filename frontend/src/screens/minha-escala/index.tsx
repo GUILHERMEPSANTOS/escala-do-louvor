@@ -8,12 +8,17 @@ import {
   type ResponseStatus,
 } from "@/shared/types/types";
 import { formatDate, hymnKeyLabel, hymnTitle } from "@/shared/lib/format";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useMinhaEscalaActions } from "./hooks/useMinhaEscalaActions";
 import type { SuggestionState } from "./tipos";
 
 export function MinhaEscalaScreen() {
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { busy, responder, substituir } = useMinhaEscalaActions();
   const [musicoId, setMusicoId] = useState<number | null>(null);
   const [sugestao, setSugestao] = useState<SuggestionState | null>(null);

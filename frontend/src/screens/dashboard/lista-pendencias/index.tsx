@@ -3,11 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Wrench } from "lucide-react";
 import { buscarProblemas } from "../api/buscas";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useDashboardActions } from "../hooks/useDashboardActions";
 
 export function ListaPendencias() {
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { busy, corrigirProblema } = useDashboardActions();
   const escalas = loadState.status === "success" ? loadState.data.escalas : null;
 

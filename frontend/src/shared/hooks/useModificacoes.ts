@@ -1,46 +1,14 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  UseModificacoesOptions,
+  UseModificacoesResult,
+} from "./useModificacoes.tipos";
 import {
-  useMutation,
-  useQueryClient,
-  type QueryKey,
-  type UseMutationOptions,
-  type UseMutationResult,
-} from "@tanstack/react-query";
-
-const DEFAULT_MUTATION_ERROR = "Algo deu errado. Tente novamente.";
-
-export function formatMutationError(
-  cause: unknown,
-  fallback: string = DEFAULT_MUTATION_ERROR,
-): string {
-  return cause instanceof Error ? cause.message : fallback;
-}
-
-export interface UseModificacoesOptions<
-  TData = unknown,
-  TError = Error,
-  TVariables = void,
-  TContext = unknown,
-> extends UseMutationOptions<TData, TError, TVariables, TContext | undefined> {
-  invalidateQueryKeys?: readonly QueryKey[];
-  fallbackErrorMessage?: string;
-  onStart?: (variables: TVariables) => void;
-  onErrorMessage?: (
-    message: string,
-    error: TError,
-    variables: TVariables,
-  ) => void;
-}
-
-export type UseModificacoesResult<
-  TData = unknown,
-  TError = Error,
-  TVariables = void,
-  TContext = unknown,
-> = UseMutationResult<TData, TError, TVariables, TContext | undefined> & {
-  errorMessage: string | null;
-};
+  DEFAULT_MUTATION_ERROR,
+  formatMutationError,
+} from "./useModificacoes.utilidades";
 
 export function useModificacoes<
   TData = unknown,

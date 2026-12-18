@@ -4,12 +4,17 @@ import { useRouter } from "next/navigation";
 import { CalendarCheck, MessageCircle } from "lucide-react";
 import { INSTRUMENTS, type SundayPlan } from "@/shared/types/types";
 import { formatDate, hymnKeyLabel, musicianName } from "@/shared/lib/format";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useDashboardActions } from "../hooks/useDashboardActions";
 
 export function ProximoDomingo({ plano }: { plano: SundayPlan }) {
   const router = useRouter();
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { busy, confirmarDomingo, abrirWhatsApp } = useDashboardActions();
   if (loadState.status !== "success") return null;
 

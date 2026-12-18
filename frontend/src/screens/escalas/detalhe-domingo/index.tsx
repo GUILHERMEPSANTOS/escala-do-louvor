@@ -5,11 +5,16 @@ import { Info, MessageCircle } from "lucide-react";
 import { INSTRUMENTS, type Hymn, type SundayPlan } from "@/shared/types/types";
 import { formatDate, hymnKeyLabel, musicianName, planSummary } from "@/shared/lib/format";
 import { explicarEscala } from "../api/buscas";
-import { useAppState } from "@/shared/hooks/useAppState";
+import { useBuscas } from "@/shared/hooks/useBuscas";
+import { fetchState } from "@/shared/lib/api";
+import { APP_STATE_QUERY_KEY } from "@/shared/lib/queryKeys";
 import { useEscalasActions } from "../hooks/useEscalasActions";
 
 export function DetalheDomingo({ plano }: { plano: SundayPlan }) {
-  const { loadState } = useAppState();
+  const { loadState } = useBuscas({
+    queryKey: APP_STATE_QUERY_KEY,
+    queryFn: fetchState,
+  });
   const { busy, atualizar, abrirWhatsApp } = useEscalasActions();
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);

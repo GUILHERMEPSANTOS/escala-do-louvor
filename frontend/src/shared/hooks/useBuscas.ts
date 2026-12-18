@@ -1,56 +1,9 @@
 "use client";
 
 import { useCallback } from "react";
-import {
-  useQuery,
-  useQueryClient,
-  type QueryKey,
-  type UseQueryOptions,
-  type UseQueryResult,
-} from "@tanstack/react-query";
-
-export type LoadState<TData> =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "success"; data: TData };
-
-export interface UseBuscasOptions<
-  TQueryFnData,
-  TError = Error,
-  TData = TQueryFnData,
-  TQueryKey extends QueryKey = QueryKey,
-> extends UseQueryOptions<TQueryFnData, TError, TData, TQueryKey> {
-  fallbackErrorMessage?: string;
-}
-
-export type UseBuscasResult<TData, TError = Error> = UseQueryResult<
-  TData,
-  TError
-> & {
-  loadState: LoadState<TData>;
-  invalidate: () => Promise<void>;
-};
-
-const DEFAULT_FALLBACK_ERROR = "Não foi possível carregar os dados.";
-
-function resolveLoadState<TData, TError>(
-  query: UseQueryResult<TData, TError>,
-  fallbackErrorMessage: string,
-): LoadState<TData> {
-  if (query.isPending) {
-    return { status: "loading" };
-  }
-  if (query.isError) {
-    return {
-      status: "error",
-      message:
-        query.error instanceof Error
-          ? query.error.message
-          : fallbackErrorMessage,
-    };
-  }
-  return { status: "success", data: query.data };
-}
+import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import type { UseBuscasOptions, UseBuscasResult } from "./useBuscas.tipos";
+import { DEFAULT_BUSCA_ERROR, resolveLoadState } from "./useBuscas.utilidades";
 
 export function useBuscas<
   TQueryFnData,
@@ -60,7 +13,7 @@ export function useBuscas<
 >(
   options: UseBuscasOptions<TQueryFnData, TError, TData, TQueryKey>,
 ): UseBuscasResult<TData, TError> {
-  const { fallbackErrorMessage = DEFAULT_FALLBACK_ERROR, ...queryOptions } =
+  const { fallbackErrorMessage = DEFAULT_BUSCA_ERROR, ...queryOptions } =
     options;
   const queryClient = useQueryClient();
   const query = useQuery(queryOptions);
